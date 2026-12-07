@@ -117,7 +117,7 @@ a { color: var(--accent); }
 .pic-md { --pic: 88px; border-radius: var(--radius-m); }
 .pic-lg { --pic: 128px; border-radius: var(--radius); }
 /* No picture for this exercise: the app's mark on the panel colour, never an empty box. */
-.pic-none, .banner-none { background: var(--raise); display: flex; align-items: center; justify-content: center; }
+.pic.pic-none, .banner.banner-none { background: var(--raise); display: flex; align-items: center; justify-content: center; }
 .pic-mark { width: 64%; height: 64%; fill: var(--muted); }
 .pic-mark-sun { fill: var(--accent); }
 .pic-swap img { position: absolute; inset: 0; }

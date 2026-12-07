@@ -1,6 +1,7 @@
 /* exercise page */
 .ex-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 var(--s4); border-radius: var(--radius); overflow: hidden; background: var(--sky); }
 .ex-pics-1 { grid-template-columns: minmax(0, 360px); justify-content: center; }
+.ex-pics-none { display: block; background: none; }
 .ex-pic { margin: 0; position: relative; }
 /* Fluid square: padding keeps the box square before the picture loads (no aspect-ratio on older iPads). */
 .pic-fill { width: 100%; height: 0; padding-bottom: 100%; border-radius: 0; }

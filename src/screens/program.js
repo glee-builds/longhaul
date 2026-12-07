@@ -98,7 +98,8 @@ export async function render(root, ctx) {
         status.state !== "not-started" && h("p", { class: "program-status-line num" }, h("strong", null, statusLine(status)),
           status.state !== "completed" && status.completions > 0 ? h("span", { class: "muted" }, ` · completed ${plural(status.completions, "time")} before`) : null),
         status.state !== "not-started" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`),
-        status.lastCompletedAt && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
+        // A completed program's status line already has the date.
+        status.lastCompletedAt && status.state !== "completed" && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
         other && !status.active && h("p", { class: "muted small" }, `You are on ${other.name} now. Switching keeps your place there.`),
         primary,
         canRestart && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: restart }, "Restart from session 1"))),
