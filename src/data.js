@@ -14,7 +14,7 @@ export async function loadData(base = "data/") {
   const exercisesById = Object.fromEntries(exercises.map((e) => [e.id, e]));
   return {
     exercises, exercisesById,
-    programPics: programPictures(programs, (id) => !!exercisesById[id]?.images?.length), // programId -> exerciseId
+    programPics: programPictures(programs, (id) => !!exercisesById[id]?.images?.length, (id) => exercisesById[id]?.images?.[0] ?? id), // programId -> exerciseId
     programs, programsById: Object.fromEntries(programs.map((p) => [p.id, p])),
     lines,
   };

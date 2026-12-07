@@ -43,6 +43,25 @@ test('programPictures: first lift, then the next one with a picture that no earl
   assert.deepEqual(pics, { x: 'squat', y: 'row', z: 'squat' });
 });
 
+test('programPictures: two lifts that share a picture file count as one', () => {
+  const p = (id, ...lifts) => ({ id, workouts: [workout('a', ...lifts)] });
+  const pics = programPictures([p('x', 'curl'), p('y', 'curl2', 'row')], () => true, (id) => (id === 'curl2' ? 'curl' : id));
+  assert.deepEqual(pics, { x: 'curl', y: 'row' });
+});
+
+test('programPictures: the 10 real programs each get a different picture file', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = async (f) => JSON.parse(await readFile(new URL(`../data/${f}`, import.meta.url)));
+  const { exercises } = await read('exercises.json');
+  const byId = Object.fromEntries(exercises.map((e) => [e.id, e]));
+  const programs = await Promise.all((await read('programs/index.json')).programs.map((id) => read(`programs/${id}.json`)));
+  const pics = programPictures(programs, (id) => !!byId[id]?.images?.length, (id) => byId[id]?.images?.[0] ?? id);
+  assert.equal(programs.length, 10);
+  const files = programs.map((p) => byId[pics[p.id]]?.images?.[0]);
+  assert.ok(files.every(Boolean), 'every program has a picture');
+  assert.equal(new Set(files).size, 10);
+});
+
 test('workoutCounts: per workout count and newest date, this program only', () => {
   const p = prog('p');
   const s = (workoutId, date, extra = {}) => ({ id: date, programId: 'p', workoutId, date, ...extra });

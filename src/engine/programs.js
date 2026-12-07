@@ -40,13 +40,14 @@ export const firstLiftId = (program) => liftIds(program.workouts[0])[0] ?? progr
 
 // programId -> the exercise whose picture stands for the program. Starts from the first lift, but most
 // programs open with the same lift, so each takes its first lift (with a picture) that no earlier program took.
-export function programPictures(programs, hasPicture = () => true) {
+// keyOf(id) names the picture file, so two lifts that share one file count as the same picture.
+export function programPictures(programs, hasPicture = () => true, keyOf = (id) => id) {
   const taken = new Set();
   const out = {};
   for (const p of programs) {
     const ids = p.workouts.flatMap(liftIds).filter(hasPicture);
-    const id = ids.find((x) => !taken.has(x)) ?? ids[0] ?? firstLiftId(p);
-    taken.add(id);
+    const id = ids.find((x) => !taken.has(keyOf(x))) ?? ids[0] ?? firstLiftId(p);
+    taken.add(keyOf(id));
     out[p.id] = id;
   }
   return out;

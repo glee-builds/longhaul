@@ -22,6 +22,10 @@ const NAV_FOR = { program: "programs", preview: "today", summary: "today", exerc
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
 nav.querySelectorAll("a").forEach((a) => a.prepend(icon(a.dataset.nav)));
+// The tab bar's real height (links + safe-area inset, and larger if text wraps): content and toasts clear exactly this.
+const syncNavHeight = () => document.documentElement.style.setProperty("--nav-real", `${nav.offsetHeight}px`);
+if (window.ResizeObserver) new ResizeObserver(syncNavHeight).observe(nav, { box: "border-box" }); // older browsers ignore box: the resize event covers them
+window.addEventListener("resize", syncNavHeight);
 
 function showError(err) {
   clear(root).append(
@@ -81,6 +85,7 @@ async function boot() {
     const tab = NAV_FOR[name] ?? name;
     nav.hidden = name === "play";
     document.body.classList.toggle("no-nav", name === "play");
+    syncNavHeight();
     nav.querySelectorAll("a").forEach((a) => {
       if (a.dataset.nav === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
