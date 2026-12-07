@@ -1,0 +1,212 @@
+// Glue between the store and the engine: the only place screens read or write workout state.
+// Every function takes store, data and now (ISO string) as arguments; nothing reads the clock.
+import { snapDown, platesFor } from './engine/loads.js';
+import { nextWeight, returnWeight, startingWeight, personalBest } from './engine/progression.js';
+import { expandWorkout, estimateSeconds } from './engine/sequence.js';
+import { nextWorkout, advance } from './engine/schedule.js';
+
+export const DEFAULT_SETTINGS = {
+  id: 'settings',
+  equipment: { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }, maxLb: 45 },
+  voice: 'full',
+  voiceName: null,
+  audioMode: 'ambient',
+  sounds: true,
+  restScale: 1,
+};
+
+const weighted = (ex) => ex?.loadType === 'pair' || ex?.loadType === 'single';
+
+const merge = (base, patch = {}) => ({ ...base, ...patch, equipment: { ...base.equipment, ...patch.equipment } });
+
+// ---- settings ----
+
+export async function getSettings(store) {
+  return merge(DEFAULT_SETTINGS, (await store.get('settings', 'settings')) ?? {});
+}
+
+export async function saveSettings(store, patch, now) {
+  return store.put('settings', merge(await getSettings(store), { ...patch, id: 'settings' }), now);
+}
+
+// ---- enrollments ----
+
+export async function getActive(store, data) {
+  const enrollment = (await store.all('enrollments')).find((e) => e.active);
+  const program = enrollment && data.programsById[enrollment.programId];
+  return program ? { program, enrollment } : null;
+}
+
+// Makes programId the one active enrollment; others keep their progress with active:false.
+async function activate(store, programId, now, reset) {
+  for (const e of await store.all('enrollments')) {
+    if (e.active && e.id !== programId) await store.put('enrollments', { ...e, active: false }, now);
+  }
+  const have = await store.get('enrollments', programId);
+  const base = have ?? { id: programId, programId, startedAt: now, nextWorkoutIndex: 0, sessionsDone: 0 };
+  return store.put('enrollments', { ...base, active: true, ...(reset ? { nextWorkoutIndex: 0, sessionsDone: 0 } : {}) }, now);
+}
+
+export async function join(store, data, programId, now) {
+  if (!data.programsById[programId]) throw new Error(`Unknown program: ${programId}`);
+  return activate(store, programId, now, false);
+}
+
+// Restart also makes the program active, so there is still exactly one.
+export function restart(store, programId, now) {
+  return activate(store, programId, now, true);
+}
+
+// ---- planning ----
+
+export async function planWorkout(store, data, now) {
+  const active = await getActive(store, data);
+  if (!active) return null;
+  const { program, enrollment } = active;
+  const { workout, index, sessionNumber, isLast } = nextWorkout(program, enrollment);
+  const settings = await getSettings(store);
+  const { equipment } = settings;
+  const states = await store.all('exerciseStates');
+  const stateOf = Object.fromEntries(states.map((s) => [s.id, s]));
+  const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale });
+
+  const weights = {};
+  for (const item of workout.blocks.flatMap((b) => b.items)) {
+    if (weights[item.exerciseId]) continue;
+    const exercise = data.exercisesById[item.exerciseId];
+    if (!weighted(exercise)) {
+      weights[item.exerciseId] = { weight: null, source: 'none', eased: false, plates: null };
+      continue;
+    }
+    const exerciseState = stateOf[exercise.id];
+    const similarStates = states.filter((s) => {
+      const other = data.exercisesById[s.id];
+      return s.id !== exercise.id && other?.pattern === exercise.pattern && other.loadType === exercise.loadType;
+    });
+    const start = startingWeight({ exercise, exerciseState, similarStates, equipment });
+    let { weight, eased } = returnWeight({ weight: start.weight, lastDone: exerciseState?.lastDone, now, equipment });
+    if (weight != null && item.loadFactor != null) weight = snapDown(weight * item.loadFactor, equipment);
+    // A weight from before an equipment change may no longer be makeable.
+    if (weight != null && !platesFor(weight, equipment)) weight = snapDown(weight, equipment);
+    weights[item.exerciseId] = { weight, source: start.source, eased, plates: weight == null ? null : platesFor(weight, equipment) };
+  }
+
+  return { program, workout, index, sessionNumber, isLast, steps, minutes: Math.round(estimateSeconds(steps) / 60), weights };
+}
+
+// ---- draft (the workout in progress, kept in localStorage) ----
+
+const DRAFT_KEY = 'longhaul.draft';
+const defaultStorage = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+
+export function loadDraft(storage = defaultStorage()) {
+  try { return JSON.parse(storage?.getItem(DRAFT_KEY) ?? 'null'); } catch { return null; }
+}
+
+export function saveDraft(draft, storage = defaultStorage()) {
+  storage?.setItem(DRAFT_KEY, JSON.stringify(draft));
+  return draft;
+}
+
+export function clearDraft(storage = defaultStorage()) {
+  storage?.removeItem(DRAFT_KEY);
+}
+
+export function startDraft(plan, now, storage = defaultStorage()) {
+  return saveDraft({
+    id: globalThis.crypto.randomUUID(),
+    startedAt: now,
+    programId: plan.program.id,
+    workoutId: plan.workout.id,
+    stepIndex: 0,
+    sets: [],
+    weights: plan.weights,
+  }, storage);
+}
+
+export function logSet(draft, { exerciseId, reps, weight, plannedReps, plannedWeight }, storage = defaultStorage()) {
+  return saveDraft({ ...draft, sets: [...draft.sets, { exerciseId, reps, weight, plannedReps, plannedWeight }] }, storage);
+}
+
+// The weight used for the most sets; ties go to the heavier.
+function mostUsed(weights) {
+  const count = new Map();
+  for (const w of weights) count.set(w, (count.get(w) ?? 0) + 1);
+  let best = null;
+  for (const [w, n] of count) if (best == null || n > count.get(best) || (n === count.get(best) && w > best)) best = w;
+  return best;
+}
+
+// Safe to call twice for the same draft: the session id is draft.id, and every write is
+// skipped once it carries that id, so a reload (or a crash halfway) never applies progression twice.
+export async function finishSession(store, data, draft, now, storage = defaultStorage()) {
+  const done = await store.get('sessions', draft.id);
+  if (done) {
+    clearDraft(storage);
+    return { session: done, changes: done.changes, bests: done.bests };
+  }
+  const program = data.programsById[draft.programId];
+  const workout = program.workouts.find((w) => w.id === draft.workoutId);
+  const { equipment } = await getSettings(store);
+  const earlier = await store.all('sessions');
+  const changes = [];
+  const bests = [];
+
+  const items = new Map();
+  for (const item of workout.blocks.flatMap((b) => b.items)) if (!items.has(item.exerciseId)) items.set(item.exerciseId, item);
+
+  for (const [exerciseId, item] of items) {
+    if (!weighted(data.exercisesById[exerciseId]) || !item.reps) continue;
+    const sets = draft.sets.filter((s) => s.exerciseId === exerciseId);
+    const used = mostUsed(sets.map((s) => s.weight).filter((w) => w != null));
+    if (used == null) continue; // not done: keep its state untouched
+    const next = nextWeight({ weight: used, repRange: item.reps, sets, equipment });
+    changes.push({ exerciseId, from: used, to: next.weight, change: next.change, reason: next.reason });
+    const state = await store.get('exerciseStates', exerciseId);
+    if (state?.lastSessionId !== draft.id) {
+      await store.put('exerciseStates', { id: exerciseId, weight: next.weight, lastDone: now, lastSessionId: draft.id }, now);
+    }
+    const before = personalBest(earlier, exerciseId);
+    const mine = personalBest([{ date: now, sets }], exerciseId);
+    if (mine && (!before || mine.weight > before.weight || (mine.weight === before.weight && mine.reps > before.reps))) {
+      bests.push({ exerciseId, weight: mine.weight, reps: mine.reps });
+    }
+  }
+
+  const enrollment = await store.get('enrollments', draft.programId);
+  if (enrollment && enrollment.lastSessionId !== draft.id) {
+    await store.put('enrollments', { ...advance(program, enrollment, now), lastSessionId: draft.id }, now);
+  }
+  // Written last: its presence means everything above is done.
+  const session = await store.put('sessions', {
+    id: draft.id, date: now, startedAt: draft.startedAt, programId: draft.programId, workoutId: draft.workoutId,
+    sets: draft.sets, changes, bests,
+  }, now);
+  clearDraft(storage);
+  return { session, changes, bests };
+}
+
+// ---- starting weights file ----
+
+export async function importStartingWeights(store, data, file, now) {
+  if (!file || typeof file !== 'object' || file.app !== 'longhaul-start') throw new Error('This file is not a Longhaul starting-weights file.');
+  if (file.version !== 1) throw new Error(`This starting-weights file is version ${file.version}; this app reads version 1 only.`);
+  const { weights } = file;
+  if (!weights || typeof weights !== 'object' || Array.isArray(weights)) throw new Error('This file has no list of weights, so it may be damaged.');
+  for (const [id, lb] of Object.entries(weights)) {
+    if (typeof lb !== 'number' || !Number.isFinite(lb) || lb <= 0) throw new Error(`The weight for "${id}" is not a number of pounds, so the file may be damaged.`);
+  }
+  // Checked everything first: a bad file writes nothing.
+  const { equipment } = await getSettings(store);
+  const set = [];
+  const unknown = [];
+  const kept = [];
+  for (const [exerciseId, lb] of Object.entries(weights)) {
+    if (!weighted(data.exercisesById[exerciseId])) { unknown.push(exerciseId); continue; }
+    if ((await store.get('exerciseStates', exerciseId))?.lastDone) { kept.push(exerciseId); continue; }
+    const weight = snapDown(lb, equipment);
+    await store.put('exerciseStates', { id: exerciseId, weight, lastDone: null }, now);
+    set.push({ exerciseId, weight });
+  }
+  return { set, unknown, kept };
+}
