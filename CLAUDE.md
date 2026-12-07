@@ -14,7 +14,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Hosting:** GitHub Pages from `main`.
 - **Data:** on the device only (IndexedDB in later phases). Starting weights arrive by importing a file on the phone, never through the repo.
 - **Privacy:** no analytics, no ads, no tracking, no external network requests (no CDNs, web fonts, third-party scripts).
-- **Testing:** Node's built-in test runner: `node --test tests/`. (Plain `node --test` treats `src/audio-test.js` as a test file because of its name.)
+- **Testing:** Node's built-in test runner: `node --test "tests/*.test.mjs"`. (Plain `node --test` treats `src/audio-test.js` as a test file because of its name.)
 
 ## Design rules
 
