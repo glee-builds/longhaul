@@ -73,7 +73,13 @@ export async function render(root, ctx) {
   } else {
     const plan = await state.planWorkout(store, data, ctx.now());
     const { program } = active;
-    main.push(h("section", { class: "card hero stack today-next", "aria-labelledby": "next-h" },
+    const sameAsDraft = draft && draft.programId === program.id && draft.workoutId === plan.workout.id;
+    if (sameAsDraft) { // the resume card above already is this session: show only where the program stands
+      main.push(h("section", { class: "card stack", "aria-labelledby": "next-h" },
+        h("h2", { id: "next-h" }, program.name),
+        h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}, in progress`),
+        bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)));
+    } else main.push(h("section", { class: "card hero stack today-next", "aria-labelledby": "next-h" },
       h("p", { class: "kicker" }, program.name),
       h("div", { class: "stack-s" },
         h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}`),

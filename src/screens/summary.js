@@ -62,7 +62,6 @@ export async function render(root, ctx) {
     };
     complete = h("section", { class: "card hero summary-complete stack", "aria-labelledby": "complete-h" },
       h("div", { class: "summary-sun", "aria-hidden": "true" }),
-      h("p", { class: "kicker" }, program.name),
       h("h2", { id: "complete-h" }, "Program complete"),
       h("p", null, `All ${program.sessions} sessions done.${status.completions > 1 ? ` That makes ${plural(status.completions, "time")}.` : ""}`),
       status.state === "completed"

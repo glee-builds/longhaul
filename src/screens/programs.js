@@ -26,7 +26,10 @@ export const levelTag = (level) => {
 
 // One line on where the lifter stands, written out (the bar repeats it visually).
 export function statusLine(status) {
-  if (status.state === "completed") return status.completions > 1 ? `Completed ${plural(status.completions, "time")}` : "Completed";
+  if (status.state === "completed") {
+    const when = status.lastCompletedAt ? new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : null;
+    return [status.completions > 1 ? `Completed ${plural(status.completions, "time")}` : "Completed", when && `last on ${when}`].filter(Boolean).join(", ");
+  }
   if (status.done > 0) return `${status.done} of ${status.total} done`;
   return status.active ? "Starts at session 1" : plural(status.total, "session");
 }
