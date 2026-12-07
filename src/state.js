@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = {
   audioMode: 'ambient',
   sounds: true,
   restScale: 1,
+  liftOrder: 'alternate', // or 'one': all sets of one lift, then the other
 };
 
 const weighted = (ex) => ex?.loadType === 'pair' || ex?.loadType === 'single';
@@ -69,8 +70,6 @@ export async function planWorkout(store, data, now) {
   const { equipment } = settings;
   const states = await store.all('exerciseStates');
   const stateOf = Object.fromEntries(states.map((s) => [s.id, s]));
-  const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale });
-
   const weights = {};
   for (const item of workout.blocks.flatMap((b) => b.items)) {
     if (weights[item.exerciseId]) continue;
@@ -92,7 +91,24 @@ export async function planWorkout(store, data, now) {
     weights[item.exerciseId] = { weight, source: start.source, eased, plates: weight == null ? null : platesFor(weight, equipment) };
   }
 
-  return { program, workout, index, sessionNumber, isLast, steps, minutes: Math.round(estimateSeconds(steps) / 60), weights };
+  const { liftOrder } = settings;
+  const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale, liftOrder, loadOf: (id) => weights[id]?.weight ?? null });
+  return { program, workout, index, sessionNumber, isLast, steps, minutes: Math.round(estimateSeconds(steps) / 60), weights, liftOrder };
+}
+
+// The step options a draft plays with. A draft from before lift order existed keeps its old steps (no effort steps), so its stepIndex still fits.
+export const draftSteps = (draft, restScale, weightOf) => ({
+  restScale, liftOrder: draft.liftOrder ?? 'alternate', effort: !!draft.liftOrder, loadOf: weightOf,
+});
+
+// Reps the lifter logged for each set of exerciseId the last time it was done (warm-up sets left out), or [].
+export function lastReps(sessions, exerciseId) {
+  let best = null;
+  for (const s of sessions) {
+    if (s.deleted || !(s.sets ?? []).some((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null)) continue;
+    if (!best || new Date(s.date) > new Date(best.date)) best = s;
+  }
+  return best ? best.sets.filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null).map((x) => x.reps) : [];
 }
 
 // ---- draft (the workout in progress, kept in localStorage) ----
@@ -122,6 +138,8 @@ export function startDraft(plan, now, storage = defaultStorage()) {
     stepIndex: 0,
     sets: [],
     weights: plan.weights,
+    liftOrder: plan.liftOrder ?? 'alternate', // kept for the whole workout, even if the setting changes
+    effort: {},
   }, storage);
 }
 
@@ -163,7 +181,7 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
     const sets = draft.sets.filter((s) => s.exerciseId === exerciseId);
     const used = mostUsed(sets.map((s) => s.weight).filter((w) => w != null));
     if (used == null) continue; // not done: keep its state untouched
-    const next = nextWeight({ weight: used, repRange: item.reps, sets, equipment });
+    const next = nextWeight({ weight: used, repRange: item.reps, sets, equipment, effort: draft.effort?.[exerciseId] });
     changes.push({ exerciseId, from: used, to: next.weight, change: next.change, reason: next.reason });
     const state = await store.get('exerciseStates', exerciseId);
     if (state?.lastSessionId !== draft.id) {
@@ -185,10 +203,28 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
   // Written last: its presence means everything above is done.
   const session = await store.put('sessions', {
     id: draft.id, date: now, startedAt: draft.startedAt, programId: draft.programId, workoutId: draft.workoutId,
-    sets: draft.sets, changes, bests, ...(programComplete ? { programComplete: true } : {}),
+    sets: draft.sets, changes, bests, effort: { ...draft.effort }, ...(programComplete ? { programComplete: true } : {}),
   }, now);
   clearDraft(storage);
   return { session, changes, bests };
+}
+
+// The lifter answers or changes "How was it?" after the workout (on the Summary): the session's next weight
+// for that lift follows, and so does the saved working weight, unless a later session has already moved it on.
+export async function setEffort(store, data, sessionId, exerciseId, effort, now) {
+  const session = await store.get('sessions', sessionId);
+  const change = session?.changes?.find((c) => c.exerciseId === exerciseId);
+  if (!change) return session;
+  const item = data.programsById[session.programId]?.workouts.find((w) => w.id === session.workoutId)
+    ?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === exerciseId);
+  if (!item?.reps) return session;
+  const { equipment } = await getSettings(store);
+  const sets = session.sets.filter((s) => s.exerciseId === exerciseId);
+  const next = nextWeight({ weight: change.from, repRange: item.reps, sets, equipment, effort });
+  const changes = session.changes.map((c) => (c === change ? { ...c, to: next.weight, change: next.change, reason: next.reason } : c));
+  const state = await store.get('exerciseStates', exerciseId);
+  if (state?.lastSessionId === sessionId) await store.put('exerciseStates', { ...state, weight: next.weight }, now);
+  return store.put('sessions', { ...session, changes, effort: { ...session.effort, [exerciseId]: effort } }, now);
 }
 
 // ---- starting weights file ----

@@ -3,22 +3,26 @@ import { snapDown, stepUp, stepDown } from './loads.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function nextWeight({ weight, repRange: [lo, hi], sets, equipment }) {
+// effort: the lifter's answer after the last set ("easy" | "right" | "hard"), or none.
+// Only "easy" raises the weight: reps logged with a plain Done prove nothing.
+export function nextWeight({ weight, repRange: [lo], sets, equipment, effort = null }) {
   if (weight == null) return { weight: null, change: 'hold', reason: 'No weight to change.' };
   if (!sets.length) return { weight, change: 'hold', reason: 'No sets logged.' };
-  if (sets.every((s) => s.reps >= hi)) {
+  if (effort === 'easy') {
     const up = stepUp(weight, equipment);
     return up > weight
-      ? { weight: up, change: 'up', reason: `Every set reached ${hi} reps.` }
+      ? { weight: up, change: 'up', reason: 'You said it felt easy.' }
       : { weight, change: 'hold', reason: 'Already at the heaviest weight the plates make.' };
   }
-  if (sets.filter((s) => s.reps < lo).length >= 2) {
+  if (effort !== 'right' && sets.filter((s) => s.reps < lo).length >= 2) {
     const down = stepDown(weight, equipment);
     return down < weight
       ? { weight: down, change: 'down', reason: `Two or more sets fell short of ${lo} reps.` }
       : { weight, change: 'hold', reason: 'Already at the lightest weight the plates make.' };
   }
-  return { weight, change: 'hold', reason: `Keep working toward ${hi} reps on every set.` };
+  if (effort === 'right') return { weight, change: 'hold', reason: 'You said it felt about right. Aim for more reps.' };
+  if (effort === 'hard') return { weight, change: 'hold', reason: 'You said it felt hard. Stay until it feels easier.' };
+  return { weight, change: 'hold', reason: 'No answer, so the weight stays. Tap Easy to go up.' };
 }
 
 // now and lastDone: ISO strings or Dates.
