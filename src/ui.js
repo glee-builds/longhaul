@@ -39,6 +39,14 @@ export function fmtWeight(lb) {
   return String(Math.round(lb * 100) / 100);
 }
 
+// Same as h() but for SVG elements (needs the SVG namespace).
+export function svg(tag, attrs, ...children) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (v != null && v !== false) el.setAttribute(k, v === true ? "" : v);
+  children.flat().forEach((c) => c != null && c !== false && el.append(c));
+  return el;
+}
+
 // 95 -> "1:35"
 export function fmtTime(sec) {
   const s = Math.max(0, Math.round(sec));

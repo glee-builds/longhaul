@@ -55,7 +55,7 @@ export async function render(root, ctx) {
     h("h2", null, "What you did"),
     byExercise.size
       ? h("ul", { class: "card summary-list" }, [...byExercise].map(([id, sets]) =>
-        h("li", null, h("strong", null, nameOf(id)), h("span", { class: "muted" }, describeSets(sets, secondsOf(id))))))
+        h("li", null, h("strong", null, exercisesById[id] ? h("a", { href: `#/exercise/${encodeURIComponent(id)}` }, nameOf(id)) : nameOf(id)),h("span", { class: "muted" }, describeSets(sets, secondsOf(id))))))
       : h("p", { class: "muted" }, "No sets were logged."),
     h("h2", null, "Next time"),
     moves.length

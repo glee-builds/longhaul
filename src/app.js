@@ -13,9 +13,10 @@ import * as play from "./screens/play.js";
 import * as summary from "./screens/summary.js";
 import * as progress from "./screens/progress.js";
 import * as settings from "./screens/settings.js";
+import * as exercise from "./screens/exercise.js";
 
-const ROUTES = { today, programs, program, preview, play, summary, progress, settings };
-const NAV_FOR = { program: "programs", preview: "today", summary: "today" }; // which tab stays lit
+const ROUTES = { today, programs, program, preview, play, summary, progress, settings, exercise };
+const NAV_FOR = { program: "programs", preview: "today", summary: "today", exercise: "progress" }; // which tab stays lit
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
 
