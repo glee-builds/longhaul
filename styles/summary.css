@@ -1,18 +1,18 @@
 /* summary screen */
 .summary-program { margin-top: calc(-1 * var(--s3)); }
-.summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s4); }
-.summary-stats .card { display: flex; flex-direction: column; gap: var(--s1); }
+.summary-stats { margin-top: var(--s4); }
+.summary-stats .chip { padding: var(--s4); }
 .summary-done { margin-top: var(--s6); }
 .item .badge { flex: none; }
 
 /* Program complete: the app icon's sun rises over its bar, once. */
-.summary-complete { text-align: center; align-items: center; border: 2px solid var(--amber); margin-top: var(--s4); }
-.summary-complete h2 { margin: 0; font-size: 32px; }
+.summary-complete { text-align: center; align-items: center; margin-top: var(--s4); }
+.summary-complete h2 { margin: 0; font-size: 32px; letter-spacing: -.02em; }
 .summary-complete .btn { align-self: stretch; }
 .summary-sun { position: relative; width: 132px; height: 70px; overflow: hidden; }
 .summary-sun::before {
   content: ""; position: absolute; left: 22px; bottom: 6px; width: 88px; height: 44px;
-  border-radius: 88px 88px 0 0; background: var(--amber); animation: sun-rise 1.2s cubic-bezier(.2, .7, .2, 1) both;
+  border-radius: 88px 88px 0 0; background: var(--accent); animation: sun-rise 1.2s cubic-bezier(.2, .7, .2, 1) both;
 }
-.summary-sun::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px; background: var(--cream); }
+.summary-sun::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px; background: var(--text); }
 @keyframes sun-rise { from { transform: translateY(44px); } }

@@ -1,6 +1,6 @@
 // After a workout: time taken, what was done, weight changes for next time, new bests.
 import { countSets } from "../engine/schedule.js";
-import { h, fmtWeight, picture, icon, toast } from "../ui.js";
+import { h, fmtWeight, picture, icon, toast, chip } from "../ui.js";
 import { programStatus } from "../engine/programs.js";
 import { plural } from "./programs.js";
 
@@ -75,9 +75,9 @@ export async function render(root, ctx) {
     h("h1", null, workout?.name ?? "Workout"),
     program && h("p", { class: "muted summary-program" }, program.name),
     complete,
-    h("div", { class: "summary-stats" },
-      h("div", { class: "card" }, h("span", { class: "big-number" }, String(minutes)), h("span", { class: "muted" }, minutes === 1 ? "minute" : "minutes")),
-      h("div", { class: "card" }, h("span", { class: "big-number" }, String(count)), h("span", { class: "muted" }, count === 1 ? "set done" : "sets done"))),
+    h("div", { class: "chips summary-stats" },
+      chip(String(minutes), minutes === 1 ? "minute" : "minutes", "chip-big"),
+      chip(String(count), count === 1 ? "set done" : "sets done", "chip-big")),
     bests.length ? h("h2", null, "New bests") : null,
     bests.length ? h("ul", { class: "card rows" }, bests.map((b) => row(b.exerciseId, `${fmtWeight(b.weight)} lb for ${b.reps} reps`, h("span", { class: "badge badge-completed" }, icon("check", "icon badge-icon"), "Best")))) : null,
     h("h2", null, "Next time"),

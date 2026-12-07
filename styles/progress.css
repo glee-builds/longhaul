@@ -1,6 +1,6 @@
 /* progress screen */
 .progress-total { font-size: 17px; margin-bottom: var(--s3); }
-.progress-sub { margin: var(--s2) 0 0; font-size: 16px; color: var(--cream-dim); }
+.progress-sub { margin: var(--s2) 0 0; font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .progress-month { margin: var(--s2) 0 var(--s2); font-size: 18px; }
 .cols > section > h2 { margin-top: var(--s6); }
 .cols > section.stack > h2 { margin-bottom: 0; }
@@ -10,24 +10,24 @@
 .ring { position: relative; width: 100%; max-width: 160px; margin: 0 auto; }
 .ring-svg { width: 100%; height: auto; display: block; }
 .ring-track, .ring-bar { fill: none; stroke-width: 10; }
-.ring-track { stroke: rgba(244, 239, 230, .16); }
-.ring-bar { stroke: var(--amber); stroke-linecap: round; }
+.ring-track { stroke: rgba(255, 255, 255, .12); }
+.ring-bar { stroke: var(--accent); stroke-linecap: round; }
 .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.ring-num { font-size: 32px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-num { font-size: 32px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring-goal { font-size: 13px; }
 .ring-cap { margin: var(--s2) 0 0; text-align: center; font-size: 16px; }
 
 .cal-nav { min-width: 44px; min-height: 48px; padding: 8px; font-size: 16px; }
 .cal-title { margin: 0; text-align: center; flex: 1; font-size: 17px; white-space: nowrap; }
 .cal { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
-.cal th { font-size: 14px; color: var(--cream-dim); font-weight: 600; padding-bottom: var(--s2); }
+.cal th { font-size: 14px; color: var(--muted); font-weight: 600; padding-bottom: var(--s2); }
 .cal td { padding: 2px 0; }
 .day { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-variant-numeric: tabular-nums; font-size: 16px; }
-.day.marked { background: var(--amber); color: var(--green); font-weight: 750; }
-.day.today { box-shadow: inset 0 0 0 2px var(--cream); }
+.day.marked { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.day.today { box-shadow: inset 0 0 0 2px var(--text); }
 .cal-key { font-size: 14px; margin: 0; }
 
-.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin: 0; }
-.totals div { display: flex; flex-direction: column-reverse; min-width: 0; }
-.totals dd { margin: 0; font-size: 36px; }
-.totals dt { font-size: 15px; }
+.totals { margin: 0; }
+.totals .chip { flex-direction: column-reverse; justify-content: flex-end; }
+.totals dd { margin: 0; font-size: 32px; letter-spacing: -.03em; }
+.totals dt { font-size: 14px; }

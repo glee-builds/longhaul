@@ -37,6 +37,17 @@ function ring(value, goal, label) {
 // Personal records: heaviest weight first (see records() in engine/stats.js).
 export async function render(root, ctx) {
   const all = await ctx.store.all("sessions");
+  if (!all.length) { // nothing to count yet: say what to do instead of a page of zeros
+    const picked = (await ctx.store.all("enrollments")).length > 0;
+    root.append(h("h1", null, "Progress"),
+      h("section", { class: "card stack empty", "aria-labelledby": "empty-h" },
+        h("h2", { id: "empty-h" }, "No workouts yet"),
+        h("p", { class: "muted" }, "Finish a workout and your weeks, records and history show up here."),
+        picked
+          ? h("a", { class: "btn btn-primary btn-block", href: "#/today" }, "Go to today's workout")
+          : h("a", { class: "btn btn-primary btn-block", href: "#/programs" }, "Pick a program")));
+    return;
+  }
   const sessions = newestFirst(all);
   const now = new Date(ctx.now());
   const week = weekRings(all, now);
@@ -101,10 +112,10 @@ export async function render(root, ctx) {
           h("div", { class: "card" }, ring(week.sets, week.setGoal, "sets"), h("p", { class: "muted ring-cap" }, "Lifting sets")))),
       h("section", { class: "stack", "aria-labelledby": "all-h" },
         h("h2", { id: "all-h" }, "All time"),
-        h("dl", { class: "card totals" },
-          h("div", null, h("dt", { class: "muted" }, "Workouts"), h("dd", { class: "big-number" }, String(total.workouts))),
-          h("div", null, h("dt", { class: "muted" }, "Lifting sets"), h("dd", { class: "big-number" }, String(total.sets))),
-          h("div", null, h("dt", { class: "muted" }, "Minutes"), h("dd", { class: "big-number" }, String(total.minutes)))))),
+        h("dl", { class: "chips totals" },
+          h("div", { class: "chip" }, h("dt", { class: "chip-cap" }, "Workouts"), h("dd", { class: "chip-value" }, String(total.workouts))),
+          h("div", { class: "chip" }, h("dt", { class: "chip-cap" }, "Lifting sets"), h("dd", { class: "chip-value" }, String(total.sets))),
+          h("div", { class: "chip" }, h("dt", { class: "chip-cap" }, "Minutes"), h("dd", { class: "chip-value" }, String(total.minutes)))))),
     h("h2", null, "Programs"),
     programsBox,
     h("div", { class: "cols" },
@@ -117,14 +128,10 @@ export async function render(root, ctx) {
               picture(exOf(r.exerciseId), { size: "xs" }),
               h("span", { class: "item-body" }, h("span", { class: "item-title" }, exOf(r.exerciseId)?.name ?? r.exerciseId)),
               h("span", { class: "item-aside num" }, `${fmtWeight(r.weight)} lb × ${r.reps}`)))))
-          : h("p", { class: "muted" }, "Records appear after a weighted lift done for 8 or more reps."))),
+          : h("div", { class: "card stack empty" },
+            h("p", { class: "muted" }, "No records yet. Lift a weight for 8 or more reps and your best shows up here."),
+            h("a", { class: "btn btn-block", href: "#/today" }, "Go to today's workout")))),
     h("h2", null, "History")));
-  if (!sessions.length) {
-    root.append(h("div", { class: "card stack" },
-      h("p", null, "No workouts yet. Your finished sessions will show up here."),
-      h("a", { class: "btn btn-primary", href: "#/today" }, "Go to Today")));
-    return;
-  }
   root.append(h("p", { class: "muted progress-total" }, totalLine(sessions)));
   // Grouped by month, newest first. The picture is the session's first lift.
   const monthName = (year, month) => new Date(year, month, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
