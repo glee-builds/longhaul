@@ -1,4 +1,4 @@
-import { h, picture, bar, badge } from "../ui.js";
+import { h, banner, bar, badge } from "../ui.js";
 import { groupPrograms } from "../engine/programs.js";
 
 const PATTERNS = {
@@ -36,9 +36,9 @@ export function statusLine(status) {
 
 // The program card used on the list. status comes from programStatus().
 export function programCard(program, status, data) {
-  return h("a", { class: "card tap program-card", href: `#/program/${encodeURIComponent(program.id)}` },
-    picture(data.exercisesById[data.programPics[program.id]], { size: "md" }),
-    h("div", { class: "program-card-body" },
+  return h("a", { class: "card tap lead program-card", href: `#/program/${encodeURIComponent(program.id)}` },
+    banner([data.exercisesById[data.programPics[program.id]]], { size: "sm", lazy: true }),
+    h("div", { class: "lead-body program-card-body" },
       h("div", { class: "program-card-top" }, h("h3", { class: "program-name" }, program.name), badge(status.state)),
       h("p", { class: "program-summary" }, program.summary),
       h("p", { class: "program-meta" }, levelTag(program.level), h("span", null, plural(program.sessions, "session"))),

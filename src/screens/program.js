@@ -1,4 +1,4 @@
-import { h, toast, picture, bar, badge, icon } from "../ui.js";
+import { h, toast, picture, banner, bar, badge, icon } from "../ui.js";
 import { programStatus, workoutCounts } from "../engine/programs.js";
 import { repsText, timedText, plural, levelTag, statusLine, patternWords } from "./programs.js";
 
@@ -87,22 +87,24 @@ export async function render(root, ctx) {
 
   root.append(
     h("a", { class: "back", href: "#/programs" }, icon("back"), "Programs"),
-    h("header", { class: "program-hero" },
-      picture(data.exercisesById[data.programPics[program.id]], { size: "lg", lazy: false }),
-      h("div", { class: "stack-s" },
-        h("h1", null, program.name),
-        h("p", { class: "program-meta" }, badge(status.state), levelTag(program.level)))),
-    h("p", { class: "program-summary-lg" }, program.summary),
-    h("div", { class: "card stack program-status" },
-      h("p", { class: "program-status-line num" }, h("strong", null, statusLine(status)),
-        status.state !== "not-started" && status.state !== "completed" && status.completions > 0 ? h("span", { class: "muted" }, ` · completed ${plural(status.completions, "time")} before`) : null),
-      status.state !== "not-started" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`),
-      status.lastCompletedAt && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
-      other && !status.active && h("p", { class: "muted small" }, `You are on ${other.name} now. Switching keeps your place there.`),
-      primary,
-      canRestart && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: restart }, "Restart from session 1")),
-    h("h2", null, `${plural(program.sessions, "session")}, ${plural(program.workouts.length, "workout")} in rotation`),
-    h("p", { class: "muted" }, patternWords(program.pattern)),
+    h("section", { class: "card lead program-head", "aria-labelledby": "program-h" },
+      banner([data.exercisesById[data.programPics[program.id]]]),
+      h("div", { class: "lead-body stack" },
+        h("div", { class: "stack-s" },
+          h("h1", { id: "program-h" }, program.name),
+          h("p", { class: "program-meta" }, badge(status.state), levelTag(program.level), h("span", { class: "num" }, plural(program.sessions, "session")))),
+        h("p", { class: "program-summary-lg" }, program.summary),
+        // Not started: the meta line above already says how many sessions, so no status line here.
+        status.state !== "not-started" && h("p", { class: "program-status-line num" }, h("strong", null, statusLine(status)),
+          status.state !== "completed" && status.completions > 0 ? h("span", { class: "muted" }, ` · completed ${plural(status.completions, "time")} before`) : null),
+        status.state !== "not-started" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`),
+        // A completed program's status line already has the date.
+        status.lastCompletedAt && status.state !== "completed" && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
+        other && !status.active && h("p", { class: "muted small" }, `You are on ${other.name} now. Switching keeps your place there.`),
+        primary,
+        canRestart && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: restart }, "Restart from session 1"))),
+    h("h2", null, "Workouts"),
+    h("p", { class: "muted" }, `${plural(program.workouts.length, "workout")} in rotation. ${patternWords(program.pattern)}.`),
     h("div", { class: "cols program-workouts" }, program.workouts.map((w, i) => workoutCard(w, data, counts[w.id], i === nextIdx))));
   return () => document.querySelectorAll("[data-dialog]").forEach((d) => d.cancel());
 }

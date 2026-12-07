@@ -25,7 +25,7 @@ export async function render(root, ctx) {
   const { state, data, store } = ctx;
   if (state.loadDraft()) {
     root.append(h("h1", null, "Workout in progress"),
-      h("div", { class: "card hero stack" },
+      h("div", { class: "card stack" },
         h("p", null, "You already have a workout going. Finish it before starting another."),
         h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
     return;
@@ -75,7 +75,7 @@ export async function render(root, ctx) {
       h("p", { class: "kicker" }, `${plan.program.name} · session ${plan.sessionNumber} of ${plan.program.sessions}`),
       h("h1", null, plan.workout.name),
       h("p", { class: "muted preview-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
-      eased && h("p", { class: "card eased" }, "It has been a while, so weights start a little lighter today."),
+      eased && h("div", { class: "card stack-s eased" }, h("p", { class: "kicker" }, "Lighter today"), h("p", null, "It has been a while, so weights start a little lighter.")),
       plan.workout.blocks.map((b) => h("section", { class: "block" },
         h("h2", null, HEADINGS[b.type] ?? "Lifts"),
         h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),

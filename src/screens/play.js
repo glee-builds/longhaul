@@ -1,6 +1,6 @@
 // Workout player: one step at a time from draft.stepIndex. The lifter taps only "Done" after
 // each set; intros, rests and holds move on by themselves. Back, Pause and Skip are always in reach. The pure step machine is exported for tests.
-import { h, fmtWeight, fmtTime, icon, picture } from "../ui.js";
+import { h, fmtWeight, fmtTime, icon, picture, chip } from "../ui.js";
 import { introLine } from "../audio.js";
 import { expandWorkout, estimateSeconds } from "../engine/sequence.js";
 import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
@@ -128,6 +128,9 @@ export function whereText(steps, i, secondsLeft) {
   return `Step ${i + 1} of ${steps.length - 1} · ${min >= 1 ? `about ${min} min left` : "almost done"}`;
 }
 
+// Seconds of rest straight after step j, or null when the next step is not a rest (the second half of a pair, a cooldown).
+export const restAfter = (steps, j) => (steps[j + 1]?.kind === "rest" ? steps[j + 1].seconds : null);
+
 const repsWords = (r) => (r ? (r[0] === r[1] ? `${r[0]}` : `${r[0]} to ${r[1]}`) : null);
 const weighted = (ex) => ex?.loadType === "pair" || ex?.loadType === "single";
 const platesText = (p) => (!p ? "" : p.length ? `plates each end: ${p.map(fmtWeight).join(" + ")}` : "handle only");
@@ -151,6 +154,7 @@ export async function render(root, ctx) {
     return;
   }
   const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale });
+  document.body.classList.add("is-playing"); // the picture runs under the status bar
   draft.stepIndex = Math.min(draft.stepIndex ?? 0, steps.length - 1);
 
   let alive = true;
@@ -205,14 +209,20 @@ export async function render(root, ctx) {
       h("p", { class: "muted small" }, "Ending keeps every set you have logged.")));
 
   const shell = h("div", { class: "play" },
-    h("header", { class: "play-top" }, progress, where),
     h("div", { class: "play-main" }, media, stage),
+    h("header", { class: "play-top" }, progress, where),
     controls, live, sheet);
   root.append(shell);
   shell.addEventListener("pointerup", () => audio.unlock()); // iOS pauses audio after a reload, a call or a lock; any tap brings it back
 
   // Large picture; two pictures alternate start and end position.
-  const showPicture = (ex) => media.replaceChildren(picture(ex, { size: "hero", swap: true, lazy: false }));
+  // has-media: the picture area shows; on-pic: it is a light picture, so the progress over it is dark text.
+  const showPicture = (ex) => {
+    media.replaceChildren(picture(ex, { size: "hero", swap: true, lazy: false }));
+    shell.classList.add("has-media");
+    shell.classList.toggle("on-pic", !!ex?.images?.length);
+  };
+  const clearPicture = () => { media.replaceChildren(); shell.classList.remove("has-media", "on-pic"); };
   const ahead = (i) => exOf(steps.slice(i).find((s) => s.exerciseId)); // the next exercise with a picture to show
 
   // ---- step changes ----
@@ -264,12 +274,15 @@ export async function render(root, ctx) {
     const work = steps[i + 1] ?? {};
     const w = weighted(ex) ? startWeight(ex.id) : null;
     const target = work.reps ? `${repsWords(work.reps)} reps` : `${work.seconds} s`; // a minute-by-minute set has both: reps are the target
+    const rest = restAfter(steps, i + 1);
     showPicture(ex);
     put(
-      h("p", { class: "play-kicker" }, setLine(work) ? `Next · ${setLine(work)}` : "Next"),
+      h("p", { class: "kicker play-kicker" }, setLine(work) || "Up next"),
       h("h1", { class: "play-name" }, ex.name),
-      h("p", { class: "play-target" }, target, ex.sides === 2 ? " each side" : ""),
-      w != null ? h("p", { class: "play-weight" }, weightWords(ex, w)) : null,
+      h("div", { class: "chips play-chips" },
+        work.reps ? chip(repsWords(work.reps), `reps${ex.sides === 2 ? " each side" : ""}`) : chip(`${work.seconds} s`, ex.sides === 2 ? "each side" : "hold"),
+        w != null ? chip(`${fmtWeight(w)} lb`, ex.loadType === "pair" ? "each hand" : "one dumbbell") : null,
+        rest ? chip(`${rest} s`, "rest after") : null),
       tempoWords(work.tempo) ? h("p", { class: "play-tempo" }, tempoWords(work.tempo)) : null,
       ex.tip ? h("p", { class: "play-tip" }, ex.tip) : null,
       primary("Start now", () => { audio.stop(); advance(); }, "play"),
@@ -311,7 +324,7 @@ export async function render(root, ctx) {
     const stepBtn = (label, sign, fn) => h("button", { class: "btn play-step-btn", type: "button", "aria-label": label, onclick: fn }, sign);
     showPicture(ex);
     put(
-      h("p", { class: "play-kicker" }, setLine(step)),
+      h("p", { class: "kicker play-kicker" }, setLine(step)),
       h("h1", { class: "play-name" }, ex.name),
       tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
       h("div", { class: "play-stepper", role: "group", "aria-label": `Reps${each}` },
@@ -388,7 +401,7 @@ export async function render(root, ctx) {
     ].filter(Boolean).join(" · ");
     showPicture(next ?? ahead(i));
     put(
-      h("p", { class: "play-kicker" }, "Rest"),
+      h("p", { class: "kicker play-kicker" }, "Rest"),
       count,
       next ? h("div", { class: "play-next" }, h("p", { class: "play-next-label" }, "Up next"), h("p", { class: "play-next-name" }, next.name), nextWhat ? h("p", { class: "play-next-what num" }, nextWhat) : null) : null,
       h("div", { class: "play-rest-actions" },
@@ -422,13 +435,14 @@ export async function render(root, ctx) {
             h("span", { class: "item-sub" }, [it.reps ? `${repsWords(it.reps)} reps` : null, iw != null ? `${fmtWeight(iw)} lb` : null].filter(Boolean).join(" · "))));
       }))
       : null;
-    if (ex) showPicture(ex); else media.replaceChildren();
+    if (ex) showPicture(ex); else clearPicture();
     put(
-      h("p", { class: "play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes, as many rounds as you can` : "")),
+      h("p", { class: "kicker play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes, as many rounds as you can` : "")),
       h("h1", { class: "play-name" }, ex?.name ?? "Rounds"),
       tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
-      minute ? h("p", { class: "play-target" }, `${repsWords(step.reps)} reps${ex.sides === 2 ? " each side" : ""}`) : null,
-      minute && w != null ? h("p", { class: "play-weight" }, weightWords(ex, w)) : null,
+      minute ? h("div", { class: "chips play-chips" },
+        chip(repsWords(step.reps), `reps${ex.sides === 2 ? " each side" : ""}`),
+        w != null ? chip(`${fmtWeight(w)} lb`, ex.loadType === "pair" ? "each hand" : "one dumbbell") : null) : null,
       minute ? h("p", { class: "play-tip" }, "Then rest until the minute ends.") : null,
       phase, count, items,
       primary("Done early", () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); }, "check"),
@@ -524,7 +538,7 @@ export async function render(root, ctx) {
     audio.stop();
     sheet.hidden = true;
     const msg = h("p", { class: "muted" }, "Saving…");
-    media.replaceChildren();
+    clearPicture();
     stage.replaceChildren(h("h1", { class: "play-name" }, "Workout done"), msg);
     announce("Workout done");
     try {
@@ -554,5 +568,6 @@ export async function render(root, ctx) {
     document.removeEventListener("visibilitychange", onVisible);
     audio.keepAwake(false);
     audio.stop();
+    document.body.classList.remove("is-playing");
   };
 }

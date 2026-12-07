@@ -94,6 +94,13 @@ function filePicker(label, onFile) {
   return [h("button", { type: "button", class: "btn btn-block", onclick: () => input.click() }, label), input];
 }
 
+// A card that opens on tap, for settings used once in a while. The heading stays a real h2.
+function fold(id, title, aside, open, ...body) {
+  return h("details", { class: "card fold", open },
+    h("summary", null, h("h2", { id }, title), aside),
+    h("div", { class: "stack fold-body" }, body));
+}
+
 async function readJson(file) {
   try { return JSON.parse(await file.text()); } catch { throw new Error("That file could not be read as a backup. It may not be a Longhaul file."); }
 }
@@ -137,7 +144,7 @@ export async function render(root, ctx, notes = {}) {
     },
   }, "Test sound and voice");
   const sound = h("section", { class: "card stack", "aria-labelledby": "h-sound" },
-    h("h2", { id: "h-sound" }, "Sound and voice"),
+    h("h2", { id: "h-sound" }, "Sound"),
     h("fieldset", { class: "stack-s checks" }, h("legend", { class: "settings-label" }, "During a workout, play"), choices),
     h("p", { class: "muted settings-help" }, "No sound at all? Check the ring/silent switch and the volume, then tap Test sound and voice."),
     h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Countdown beeps"),
@@ -145,7 +152,7 @@ export async function render(root, ctx, notes = {}) {
     h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Voice volume"),
       segmented("Voice volume", [[1, "Normal"], [2, "Loud"], [3, "Louder"]], s.voiceVolume ?? 2, (voiceVolume) => save({ voiceVolume }))),
     testBtn,
-    h("details", { class: "more" }, h("summary", null, "More"),
+    h("details", { class: "more" }, h("summary", null, "More sound options"),
       h("div", { class: "stack" },
         h("div", { class: "field" }, h("label", { for: "voice-name" }, "Voice"), voiceSelect),
         h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Audio mode"),
@@ -155,7 +162,7 @@ export async function render(root, ctx, notes = {}) {
   // 2. Rest length
   const restOptions = [[0.75, "Shorter"], [1, "Normal"], [1.25, "Longer"]];
   const rest = h("section", { class: "card stack", "aria-labelledby": "h-rest" },
-    h("h2", { id: "h-rest" }, "Rest length"),
+    h("h2", { id: "h-rest" }, "Rest between sets"),
     segmented("Rest length", restOptions, s.restScale, (restScale) => save({ restScale })));
 
   // 3. Equipment
@@ -186,16 +193,18 @@ export async function render(root, ctx, notes = {}) {
   });
   const equipment = h("section", { class: "card stack", "aria-labelledby": "h-eq" },
     h("h2", { id: "h-eq" }, "Equipment"),
+    makeable,
+    h("details", { class: "more" }, h("summary", null, "Change dumbbells and plates"), h("div", { class: "stack" },
     numberField("eq-handle", "Handle weight (lb)", eq.handle, "0.5", (e) => { eq.handle = e.target.value; apply(false); }, () => apply(true)),
     h("div", { class: "stack-s" },
       h("p", { class: "settings-label" }, "Plate pairs per dumbbell"),
       h("p", { class: "muted settings-help" }, "A pair is one plate on each end of the dumbbell. Enter 0 to 6 for each size."),
       steppers),
     numberField("eq-max", "Most per dumbbell (lb)", eq.max, "0.5", (e) => { eq.max = e.target.value; apply(false); }, () => apply(true)),
-    err, makeable);
+    err)));
 
   // 4. Backup
-  const lastBackup = h("p", { class: "muted" }, lastBackupText(store((l) => l.getItem(LAST_BACKUP_KEY)), ctx.now()));
+  const lastBackup = h("span", { class: "fold-aside" }, lastBackupText(store((l) => l.getItem(LAST_BACKUP_KEY)), ctx.now()));
   const backupNote = note(notes.backup ?? "");
   const saveBackup = async () => {
     try {
@@ -228,17 +237,15 @@ export async function render(root, ctx, notes = {}) {
       backupNote.textContent = `Nothing was changed. ${e.message}`;
     }
   });
-  const backup = h("section", { class: "card stack", "aria-labelledby": "h-backup" },
-    h("h2", { id: "h-backup" }, "Backup and second device"),
-    h("p", null, "Save a backup on one device, then open it on the other with “Load a backup file”. Loading merges both histories and never deletes anything."),
-    lastBackup,
+  const backup = fold("h-backup", "Backup", lastBackup, !!notes.backup,
+    h("p", null, "Save a backup file, then load it on another device. Loading merges both histories and never deletes anything."),
     h("button", { type: "button", class: "btn btn-block", onclick: saveBackup }, "Save a backup file"),
     loadBtn, loadInput, backupNote);
 
   // 4b. Sync between devices
   const syncBox = h("div", { class: "stack" });
-  const syncSection = h("section", { class: "card stack", "aria-labelledby": "h-sync" },
-    h("h2", { id: "h-sync" }, "Sync between devices"),
+  const syncAside = h("span", { class: "fold-aside" });
+  const syncSection = fold("h-sync", "Sync between devices", syncAside, !!ctx.sync.status().error,
     h("p", null, "Your workouts are encrypted on this device with the code before they are sent, so the server cannot read them. Anyone with the code can."),
     syncBox);
   const copyBtn = (code) => h("button", {
@@ -256,6 +263,7 @@ export async function render(root, ctx, notes = {}) {
   };
   function drawSync(message = "", showCode = null) {
     const st = ctx.sync.status();
+    syncAside.textContent = st.on ? "On" : "Off";
     const syncNote = note(message);
     if (!st.on) {
       const code = h("input", { id: "sync-code", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
@@ -298,8 +306,7 @@ export async function render(root, ctx, notes = {}) {
       swNote.textContent = `Nothing was changed. ${e.message}`;
     }
   });
-  const starting = h("section", { class: "card stack", "aria-labelledby": "h-start" },
-    h("h2", { id: "h-start" }, "Starting weights"),
+  const starting = fold("h-start", "Starting weights", null, !!notes.weights,
     h("p", null, "Load a file of weights to start from. Lifts you have already trained are left alone."),
     swBtn, swInput, swNote);
 
@@ -323,13 +330,13 @@ export async function render(root, ctx, notes = {}) {
     updateBtn.disabled = false;
   });
   const app = h("section", { class: "card stack", "aria-labelledby": "h-app" },
-    h("h2", { id: "h-app" }, "App"),
+    h("h2", { id: "h-app" }, "About"),
     h("p", null, "Version: ", version),
     updateBtn, updateNote,
     h("p", { class: "muted" }, h("a", { href: "audio-test.html" }, "Audio test page")),
     h("p", { class: "muted" }, "Exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
 
-  // Most used first: sound and equipment, then rest, then the once-in-a-while sections.
-  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, sound, equipment, rest, syncSection, backup, starting, app));
+  // Most used first: sound and rest, then equipment; the once-in-a-while sections are folded; About last.
+  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, sound, rest, equipment, syncSection, backup, starting, app));
   return () => audio.stop();
 }

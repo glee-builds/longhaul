@@ -1,7 +1,7 @@
 // One exercise: how to do it, the working weight, weight over time, and the last sessions.
 import { exerciseHistory } from "../engine/stats.js";
 import { describeSets } from "./summary.js";
-import { h, svg, fmtWeight, icon } from "../ui.js";
+import { h, svg, fmtWeight, icon, banner } from "../ui.js";
 
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -35,8 +35,8 @@ export async function render(root, ctx) {
   const pictures = files.length
     ? h("div", { class: `ex-pics ex-pics-${files.length}` }, files.map((f, i) => h("figure", { class: "ex-pic" },
       h("div", { class: "pic pic-fill" }, h("img", { src: `images/exercises/${f}`, width: "512", height: "512", alt: `${ex.name}, ${captions[i].toLowerCase()} position`, decoding: "async" })),
-      h("figcaption", { class: "muted small" }, captions[i]))))
-    : null;
+      h("figcaption", null, captions[i]))))
+    : h("div", { class: "ex-pics ex-pics-none" }, banner([ex])); // no picture: the app's mark, never an empty box
   // Came here from another screen: go back there. Opened directly: Progress.
   const back = (e) => { if (history.length > 1) { e.preventDefault(); history.back(); } };
 
