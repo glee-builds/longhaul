@@ -11,7 +11,7 @@
     "rest-next": "Rest. Next up: {name}.",
     "halfway": "Halfway there. Keep it steady.",
     "workout-start": "Let's begin with the warmup. Take your time.",
-    "workout-done": "Workout done. Nice work. Enjoy the stretch.",
+    "workout-done": "Workout done. Nice work.",
     "eased-back": "It has been a while, so we are starting a little lighter on {name}.",
     "weight-up": "You hit every rep last time. Go up to {weight} pounds for {name}.",
     "weight-down": "Let's drop to {weight} pounds for {name} and build back up."
