@@ -144,7 +144,7 @@ export async function render(root, ctx) {
       const day = Number.isNaN(+d) ? "" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
       const mins = minutesTaken(s);
       const first = (s.sets ?? []).find((x) => !x.warm)?.exerciseId ?? s.sets?.[0]?.exerciseId;
-      return h("li", null, h("a", { class: "item", href: `#/summary/${encodeURIComponent(s.id)}` },
+      return h("li", null, h("a", { class: "item", href: `#/session/${encodeURIComponent(s.id)}` },
         picture(exOf(first), { size: "sm" }),
         h("span", { class: "item-body" },
           h("span", { class: "item-title" }, workout?.name ?? "Workout"),
