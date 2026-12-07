@@ -58,7 +58,7 @@ export async function render(root, ctx) {
     const weighted = isWeighted(ex);
     return h("li", { class: "ex" },
       h("div", { class: "row spread" },
-        h("div", null, h("strong", null, ex?.name ?? id), h("div", { class: "muted" }, setsText(block, item, ex)),
+        h("div", null, h("strong", null, ex ? h("a", { class: "ex-link", href: `#/exercise/${encodeURIComponent(id)}` }, ex.name) : id),h("div", { class: "muted" }, setsText(block, item, ex)),
           text && h("div", { class: w == null && weighted ? "need" : "" }, text)),
         weighted && w != null && h("button", { type: "button", class: "btn btn-quiet", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
       weighted && (w == null || open.has(id)) && stepper(id, ex));
