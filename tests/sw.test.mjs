@@ -13,19 +13,21 @@ function walk(dir) {
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 }
 const onDisk = [
-  ...["src", "styles", "data", "icons", "sounds"].flatMap(walk),
+  ...["src", "styles", "data", "icons", "sounds", "drawings"].flatMap(walk),
   ...readdirSync(root).filter((f) => /\.(html|css|webmanifest)$/.test(f) || f === "version.json"),
 ].filter((f) => !f.endsWith(".DS_Store"));
 
 // Voice clips are precached from sounds/voice/index.json, not the explicit list.
 const VOICE_INDEX = "sounds/voice/index.json";
+const DRAW_INDEX = "drawings/index.json"; // same for the line drawings
+const isDrawing = (f) => f.startsWith("drawings/") && f !== DRAW_INDEX;
 const isClip = (f) => f.startsWith("sounds/voice/") && f !== VOICE_INDEX;
 
 // Written by a parallel change; they may not be on disk yet in this branch.
 const EXPECTED_ABSENT_OK = ["src/state.js", "src/audio.js"];
 
 test("every app file is in the precache list", () => {
-  const missing = onDisk.filter((f) => !isClip(f) && !list.includes(f));
+  const missing = onDisk.filter((f) => !isClip(f) && !isDrawing(f) && !list.includes(f));
   assert.deepEqual(missing, [], `add to PRECACHE in sw.js: ${missing.join(", ")}`);
 });
 
@@ -55,4 +57,17 @@ test("voice clips on disk and in sounds/voice/index.json match exactly", () => {
   assert.deepEqual(onDisk.filter(isClip).sort(), listed);
   assert.ok(listed.length > 0);
   assert.ok(!list.some(isClip), "clips belong in the index, not PRECACHE");
+});
+
+test("drawings on disk and in drawings/index.json match exactly", () => {
+  assert.ok(list.includes(DRAW_INDEX));
+  assert.ok(sw.includes('"drawings/"') && sw.includes("pics.drawings"), "sw precaches the drawings in the index");
+  const index = JSON.parse(readFileSync(join(root, DRAW_INDEX), "utf8"));
+  assert.deepEqual(onDisk.filter(isDrawing).sort(), index.drawings.map((id) => `drawings/${id}.svg`).sort());
+  const ids = new Set(JSON.parse(readFileSync(join(root, "data/exercises.json"), "utf8")).exercises.map((e) => e.id));
+  for (const id of index.drawings) assert.ok(ids.has(id), `${id} is not an exercise`);
+  for (const id of index.drawings) {
+    const svg = readFileSync(join(root, `drawings/${id}.svg`), "utf8");
+    assert.ok(!/<(script|image|text|linearGradient|radialGradient)|href=|http:\/\/(?!www\.w3\.org)/.test(svg), `${id}.svg has a forbidden element`);
+  }
 });

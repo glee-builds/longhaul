@@ -1,6 +1,6 @@
 // Workout player: one step at a time from draft.stepIndex. The lifter taps only "Done" after
 // each set; intros, rests and holds move on by themselves. The pure step machine is exported for tests.
-import { h, fmtWeight, fmtTime } from "../ui.js";
+import { h, fmtWeight, fmtTime, drawing } from "../ui.js";
 import { introLine } from "../audio.js";
 import { expandWorkout } from "../engine/sequence.js";
 import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
@@ -184,6 +184,7 @@ export async function render(root, ctx) {
     put(
       h("p", { class: "play-kicker" }, setLine(work) || "Next"),
       h("h1", { class: "play-name" }, ex.name),
+      drawing(data, ex.id, "drawing-play"),
       h("p", { class: "play-target" }, [target, ex.sides === 2 ? " each side" : "", w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""].join("")),
       ex.tip ? h("p", { class: "play-tip" }, ex.tip) : null,
       ex.cues?.length ? h("ol", { class: "play-cues" }, ex.cues.map((c) => h("li", null, c))) : null,

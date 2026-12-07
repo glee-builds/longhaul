@@ -27,3 +27,4 @@
 .play-dialog { width: 100%; max-width: 420px; }
 .play-dialog h2 { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .play-progress-fill { transition: none; } }
+.drawing-play { width: min(100%, 220px); margin: 0 auto; }

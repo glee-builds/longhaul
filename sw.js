@@ -49,10 +49,13 @@ const PRECACHE = [
   "icons/icon.svg",
   "sounds/chime.wav",
   "sounds/voice/index.json",
+  "drawings/index.json",
 ];
 
 // The voice clips are listed in sounds/voice/index.json rather than here.
 const VOICE = "sounds/voice/";
+// Likewise the line drawings, listed in drawings/index.json.
+const DRAWINGS = "drawings/";
 
 self.addEventListener("install", (event) => {
   // Not activating here: a new worker waits until the page says so, never mid-workout.
@@ -63,6 +66,8 @@ self.addEventListener("install", (event) => {
     await c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })));
     const index = await (await c.match(VOICE + "index.json")).json();
     await Promise.allSettled(Object.values(index.clips).map((clip) => c.add(new Request(VOICE + clip.file, { cache: "reload" }))));
+    const pics = await (await c.match(DRAWINGS + "index.json")).json();
+    await Promise.allSettled(pics.drawings.map((id) => c.add(new Request(`${DRAWINGS}${id}.svg`, { cache: "reload" }))));
   })());
 });
 

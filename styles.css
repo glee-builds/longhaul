@@ -104,3 +104,6 @@ body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + var(--s3)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Exercise line drawings (img of an svg that colours itself cream); fixed 3:2 box so nothing jumps. */
+.drawing { display: block; aspect-ratio: 3 / 2; height: auto; }

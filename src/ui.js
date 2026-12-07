@@ -18,6 +18,13 @@ export function h(tag, attrs, ...children) {
   return el;
 }
 
+// Decorative picture of an exercise, only when drawings/<id>.svg exists (listed in data.drawings).
+// The box has a fixed aspect ratio (see .drawing in styles.css) so the screen does not jump on load.
+export function drawing(data, id, cls = "") {
+  if (!data?.drawings?.has(id)) return null;
+  return h("img", { class: `drawing ${cls}`.trim(), src: `drawings/${id}.svg`, alt: "", width: 240, height: 160 });
+}
+
 export function clear(node) {
   node.replaceChildren();
   return node;
