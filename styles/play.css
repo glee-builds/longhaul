@@ -2,7 +2,7 @@
    The picture leads, edge to edge across the top, with progress laid over it. Below: label, name, numbers,
    one big coral action, then the fixed Back / Pause / Skip bar. */
 body.is-playing { padding-top: 0; }
-main#app[data-screen="play"] { max-width: none; padding: 0; }
+main#app[data-screen="play"], body.no-nav main#app[data-screen="play"] { max-width: none; padding: 0; } /* the player fills the screen exactly */
 .play {
   --bar-h: calc(80px + env(safe-area-inset-bottom));
   --media-h: 55vh;
@@ -14,7 +14,8 @@ main#app[data-screen="play"] { max-width: none; padding: 0; }
 .play[data-kind="rest"] { --media-h: 34vh; }
 .play[data-kind="work"] { --media-h: 26vh; }
 
-.play-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.play-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; } /* a tall step scrolls, never hides under the bar */
+.play[data-kind="rest"]:not(.has-media) .play-count { font-size: 96px; } /* a rest asking "How was it?" has no picture */
 
 /* The picture: full width on the light blue, never a card. It gives up height first when the step needs room. */
 /* Grows into spare room (more than the step does), so the button still lands at the bottom. */

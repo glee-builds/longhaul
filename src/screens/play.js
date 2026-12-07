@@ -458,7 +458,7 @@ export async function render(root, ctx) {
       nextStep.reps ? `${repsWords(nextStep.reps)} reps${next.sides === 2 ? " each side" : ""}` : nextStep.seconds ? `${nextStep.seconds} s` : null,
       next && weightWords(next, nw),
     ].filter(Boolean).join(" · ");
-    showPicture(next ?? ahead(i));
+    if (step.ask) clearPicture(); else showPicture(next ?? ahead(i)); // the questions need the room
     put(
       h("p", { class: "kicker play-kicker" }, "Rest"),
       count,
