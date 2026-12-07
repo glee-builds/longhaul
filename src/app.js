@@ -1,5 +1,6 @@
 // Boot: open the store, load data, register the service worker, run the hash router.
 import { createStore, indexedDbBackend } from "./store.js";
+import { createSync } from "./sync.js";
 import { loadData } from "./data.js";
 import * as state from "./state.js";
 import { createAudio } from "./audio.js";
@@ -35,8 +36,26 @@ async function boot() {
   let cleanup = null;
   let waitingWorker = false;
 
+  // Background sync: never during a workout, never blocks a screen, failures only show in Settings.
+  const sync = createSync({ store, fetch: (...a) => fetch(...a), storage: (() => { try { return localStorage; } catch { return null; } })(), now: () => new Date().toISOString() });
+  let syncTimer = null, syncPending = false, lastSyncTry = 0;
+  const runSync = async () => {
+    if (parse().name === "play") { syncPending = true; return; }
+    lastSyncTry = Date.now();
+    const r = await sync.syncNow();
+    if (r.changed && ["today", "programs", "progress"].includes(parse().name)) route(); // show what arrived
+  };
+  const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(runSync, 4000); };
+  for (const m of ["put", "remove"]) { // any saved change (finished workout, settings, enrollment) syncs a few seconds later
+    const write = store[m];
+    store[m] = async (...a) => { const r = await write(...a); syncSoon(); return r; };
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - lastSyncTry > 60000) runSync();
+  });
+
   const ctx = {
-    store, data, state,
+    store, data, state, sync,
     audio: createAudio({ getSettings: () => state.getSettings(store), lines: data.lines }),
     go: (hash) => { location.hash = hash; },
     now: () => new Date().toISOString(),
@@ -71,10 +90,12 @@ async function boot() {
       showError(err);
     }
     if (name === "today" && waitingWorker) offerUpdate();
+    if (name !== "play" && syncPending) { syncPending = false; syncSoon(); }
   }
 
   window.addEventListener("hashchange", route);
   await route();
+  runSync();
 
   if ("serviceWorker" in navigator) {
     try {

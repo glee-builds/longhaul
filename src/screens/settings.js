@@ -1,6 +1,7 @@
 import { h, clear, toast, fmtWeight } from "../ui.js";
 import { makeableLoads } from "../engine/loads.js";
 import { getVersion, checkForUpdate, applyUpdate } from "../update.js";
+import { newCode, formatCode } from "../sync.js";
 
 const PLATE_SIZES = ["1.25", "2.5", "5", "10"];
 const MAX_PAIRS = 6;
@@ -53,6 +54,11 @@ export function importResultSentence({ added, updated }) {
 
 export function startingWeightsSentence({ set, kept, unknown }) {
   return `Set ${plural(set.length, "starting weight", "starting weights")}. Kept ${kept.length} you have already trained. ${unknown.length} not recognised.`;
+}
+
+export function syncStatusText({ lastSync, error }) {
+  if (error) return `Last sync failed. ${error}`;
+  return lastSync ? `Last synced: ${new Date(lastSync).toLocaleString()}` : "Not synced yet.";
 }
 
 // ---- small DOM pieces ----
@@ -230,6 +236,60 @@ export async function render(root, ctx, notes = {}) {
     h("button", { type: "button", class: "btn btn-block", onclick: saveBackup }, "Save a backup file"),
     loadBtn, loadInput, backupNote);
 
+  // 4b. Sync between devices
+  const syncBox = h("div", { class: "stack" });
+  const syncSection = h("section", { class: "card stack", "aria-labelledby": "h-sync" },
+    h("h2", { id: "h-sync" }, "Sync between devices"),
+    h("p", null, "Your workouts are encrypted on this device with the code before they are sent, so the server cannot read them. Anyone with the code can."),
+    syncBox);
+  const copyBtn = (code) => h("button", {
+    type: "button", class: "btn btn-block",
+    onclick: () => navigator.clipboard.writeText(code).then(() => toast("Code copied"), () => toast("Could not copy. Select the code and copy it.")),
+  }, "Copy code");
+  const codeBlock = (code) => h("div", { class: "stack-s" },
+    h("p", { class: "settings-label" }, h("code", null, formatCode(code))), copyBtn(code));
+  const runSync = async (status, button, showCode = null) => {
+    if (button) button.disabled = true;
+    status.textContent = "Syncing...";
+    const r = await ctx.sync.syncNow();
+    if (r.ok && r.changed) { toast("New workouts arrived."); clear(root); await render(root, ctx, notes); return; } // settings may have changed
+    drawSync("", showCode); // shows the result, including any error
+  };
+  function drawSync(message = "", showCode = null) {
+    const st = ctx.sync.status();
+    const syncNote = note(message);
+    if (!st.on) {
+      const server = h("input", { id: "sync-server", type: "url", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "https://" });
+      const code = h("input", { id: "sync-code", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+      const begin = (codeText, join) => {
+        const r = ctx.sync.configure({ server: server.value, code: codeText, join });
+        if (!r.ok) { syncNote.textContent = `Sync is not on. ${r.error}`; return; }
+        drawSync("", join ? null : codeText);
+        runSync(syncBox.querySelector("[data-sync-status]"), null, join ? null : codeText);
+      };
+      syncBox.replaceChildren(
+        h("div", { class: "field" }, h("label", { for: "sync-server" }, "Sync server address"), server),
+        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(newCode(), false) }, "Start sync on this device"),
+        h("div", { class: "field" }, h("label", { for: "sync-code" }, "Code from your other device"), code),
+        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(code.value, true) }, "Join with a code"),
+        syncNote);
+      return;
+    }
+    const status = h("p", { class: "muted", role: "status", "data-sync-status": "" }, syncStatusText(st));
+    const nowBtn = h("button", { type: "button", class: "btn btn-block", onclick: () => runSync(status, nowBtn, showCode) }, "Sync now");
+    syncBox.replaceChildren(
+      status,
+      ...(showCode ? [h("p", null, "Enter the same server address and this code on your other device."), codeBlock(showCode)] : []),
+      nowBtn,
+      showCode ? [] : h("button", { type: "button", class: "btn btn-block", onclick: () => drawSync("", st.code) }, "Show code"),
+      h("button", {
+        type: "button", class: "btn btn-block",
+        onclick: () => { ctx.sync.turnOff(); drawSync("Sync is off on this device. Your workouts are still here."); },
+      }, "Turn off sync on this device"),
+      syncNote);
+  }
+  drawSync();
+
   // 5. Starting weights
   const swNote = note(notes.weights ?? "");
   const [swBtn, swInput] = filePicker("Load a starting weights file", async (file) => {
@@ -270,6 +330,6 @@ export async function render(root, ctx, notes = {}) {
     updateBtn, updateNote,
     h("p", { class: "muted" }, h("a", { href: "audio-test.html" }, "Audio test page")));
 
-  root.append(h("h1", null, "Settings"), h("div", { class: "stack" }, sound, rest, equipment, backup, starting, app));
+  root.append(h("h1", null, "Settings"), h("div", { class: "stack" }, sound, rest, equipment, backup, syncSection, starting, app));
   return () => audio.stop();
 }

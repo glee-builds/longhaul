@@ -24,6 +24,7 @@ const PRECACHE = [
   "src/data.js",
   "src/state.js",
   "src/store.js",
+  "src/sync.js",
   "src/ui.js",
   "src/update.js",
   "src/engine/loads.js",
