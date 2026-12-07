@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   equipment: { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }, maxLb: 45 },
   voice: 'full',
   voiceName: null,
+  voiceVolume: 2,
   audioMode: 'ambient',
   sounds: true,
   restScale: 1,

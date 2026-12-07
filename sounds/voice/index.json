@@ -1,0 +1,1640 @@
+{
+ "voice": "af_heart",
+ "clips": {
+  "ex-cat-cow-name": {
+   "file": "ex-cat-cow-name.m4a",
+   "seconds": 0.7,
+   "text": "Cat-cow."
+  },
+  "ex-cat-cow-intro": {
+   "file": "ex-cat-cow-intro.m4a",
+   "seconds": 3.56,
+   "text": "A slow spine wave on hands and knees, rounding then arching."
+  },
+  "ex-cat-cow-tip": {
+   "file": "ex-cat-cow-tip.m4a",
+   "seconds": 4.1,
+   "text": "Move gently and breathe slowly, going only as far as feels comfortable."
+  },
+  "ex-90-90-hip-switch-name": {
+   "file": "ex-90-90-hip-switch-name.m4a",
+   "seconds": 1.79,
+   "text": "90/90 hip switch."
+  },
+  "ex-90-90-hip-switch-intro": {
+   "file": "ex-90-90-hip-switch-intro.m4a",
+   "seconds": 4.19,
+   "text": "Sit with both knees bent at right angles and rotate them side to side."
+  },
+  "ex-90-90-hip-switch-tip": {
+   "file": "ex-90-90-hip-switch-tip.m4a",
+   "seconds": 3.44,
+   "text": "Sit tall and let your knees fall over slowly without forcing them."
+  },
+  "ex-glute-bridge-name": {
+   "file": "ex-glute-bridge-name.m4a",
+   "seconds": 0.88,
+   "text": "Glute bridge."
+  },
+  "ex-glute-bridge-intro": {
+   "file": "ex-glute-bridge-intro.m4a",
+   "seconds": 3.01,
+   "text": "Lie on your back and lift your hips by squeezing your glutes."
+  },
+  "ex-glute-bridge-tip": {
+   "file": "ex-glute-bridge-tip.m4a",
+   "seconds": 4.09,
+   "text": "Press through your heels and stop when your hips line up with your knees and shoulders."
+  },
+  "ex-bird-dog-name": {
+   "file": "ex-bird-dog-name.m4a",
+   "seconds": 0.79,
+   "text": "Bird dog."
+  },
+  "ex-bird-dog-intro": {
+   "file": "ex-bird-dog-intro.m4a",
+   "seconds": 3.6,
+   "text": "On hands and knees, reach one arm and the opposite leg long."
+  },
+  "ex-bird-dog-tip": {
+   "file": "ex-bird-dog-tip.m4a",
+   "seconds": 2.66,
+   "text": "Keep your hips square and your spine still as you reach."
+  },
+  "ex-half-kneeling-hip-flexor-stretch-name": {
+   "file": "ex-half-kneeling-hip-flexor-stretch-name.m4a",
+   "seconds": 1.79,
+   "text": "Half-kneeling hip flexor stretch."
+  },
+  "ex-half-kneeling-hip-flexor-stretch-intro": {
+   "file": "ex-half-kneeling-hip-flexor-stretch-intro.m4a",
+   "seconds": 3.79,
+   "text": "Kneel on one knee and shift your hips forward to stretch the front of the hip."
+  },
+  "ex-half-kneeling-hip-flexor-stretch-tip": {
+   "file": "ex-half-kneeling-hip-flexor-stretch-tip.m4a",
+   "seconds": 4.32,
+   "text": "Tuck your tailbone slightly and keep your ribs down so the stretch stays in the hip."
+  },
+  "ex-lying-hamstring-stretch-name": {
+   "file": "ex-lying-hamstring-stretch-name.m4a",
+   "seconds": 1.44,
+   "text": "Lying hamstring stretch."
+  },
+  "ex-lying-hamstring-stretch-intro": {
+   "file": "ex-lying-hamstring-stretch-intro.m4a",
+   "seconds": 2.73,
+   "text": "Lie on your back and draw one straight leg toward you."
+  },
+  "ex-lying-hamstring-stretch-tip": {
+   "file": "ex-lying-hamstring-stretch-tip.m4a",
+   "seconds": 3.18,
+   "text": "Keep your lower back resting on the floor and relax your neck."
+  },
+  "ex-childs-pose-name": {
+   "file": "ex-childs-pose-name.m4a",
+   "seconds": 1.02,
+   "text": "Child's pose."
+  },
+  "ex-childs-pose-intro": {
+   "file": "ex-childs-pose-intro.m4a",
+   "seconds": 3.27,
+   "text": "Sit your hips back toward your heels and rest your arms forward."
+  },
+  "ex-childs-pose-tip": {
+   "file": "ex-childs-pose-tip.m4a",
+   "seconds": 3.7,
+   "text": "Let your breathing slow down and let your back relax with each exhale."
+  },
+  "ex-open-book-name": {
+   "file": "ex-open-book-name.m4a",
+   "seconds": 0.83,
+   "text": "Open book."
+  },
+  "ex-open-book-intro": {
+   "file": "ex-open-book-intro.m4a",
+   "seconds": 4.28,
+   "text": "Lie on your side with knees bent and rotate your top arm open behind you."
+  },
+  "ex-open-book-tip": {
+   "file": "ex-open-book-tip.m4a",
+   "seconds": 4.42,
+   "text": "Keep your knees stacked and let your chest turn slowly with your eyes following your hand."
+  },
+  "ex-worlds-greatest-stretch-name": {
+   "file": "ex-worlds-greatest-stretch-name.m4a",
+   "seconds": 1.38,
+   "text": "World's greatest stretch."
+  },
+  "ex-worlds-greatest-stretch-intro": {
+   "file": "ex-worlds-greatest-stretch-intro.m4a",
+   "seconds": 3.79,
+   "text": "Step into a deep lunge, then rotate your chest toward the front leg."
+  },
+  "ex-worlds-greatest-stretch-tip": {
+   "file": "ex-worlds-greatest-stretch-tip.m4a",
+   "seconds": 2.99,
+   "text": "Move slowly and keep your back leg strong as you turn."
+  },
+  "ex-thread-the-needle-name": {
+   "file": "ex-thread-the-needle-name.m4a",
+   "seconds": 0.94,
+   "text": "Thread the needle."
+  },
+  "ex-thread-the-needle-intro": {
+   "file": "ex-thread-the-needle-intro.m4a",
+   "seconds": 4.65,
+   "text": "From hands and knees, slide one arm under your body to rotate your upper back."
+  },
+  "ex-thread-the-needle-tip": {
+   "file": "ex-thread-the-needle-tip.m4a",
+   "seconds": 4.04,
+   "text": "Keep your hips over your knees and let the rotation come from your upper back."
+  },
+  "ex-deep-squat-hold-name": {
+   "file": "ex-deep-squat-hold-name.m4a",
+   "seconds": 1.09,
+   "text": "Deep squat hold."
+  },
+  "ex-deep-squat-hold-intro": {
+   "file": "ex-deep-squat-hold-intro.m4a",
+   "seconds": 2.62,
+   "text": "Sink into a comfortable deep squat and rest there."
+  },
+  "ex-deep-squat-hold-tip": {
+   "file": "ex-deep-squat-hold-tip.m4a",
+   "seconds": 3.51,
+   "text": "Keep your whole foot on the floor and your chest tall as you settle in."
+  },
+  "ex-goblet-squat-name": {
+   "file": "ex-goblet-squat-name.m4a",
+   "seconds": 1.0,
+   "text": "Goblet squat."
+  },
+  "ex-goblet-squat-intro": {
+   "file": "ex-goblet-squat-intro.m4a",
+   "seconds": 2.58,
+   "text": "A squat holding one dumbbell against your chest."
+  },
+  "ex-goblet-squat-tip": {
+   "file": "ex-goblet-squat-tip.m4a",
+   "seconds": 4.54,
+   "text": "Brace your core, keep your knees tracking over your toes, and stay tall as you sit down."
+  },
+  "ex-db-bench-press-name": {
+   "file": "ex-db-bench-press-name.m4a",
+   "seconds": 1.24,
+   "text": "Dumbbell bench press."
+  },
+  "ex-db-bench-press-intro": {
+   "file": "ex-db-bench-press-intro.m4a",
+   "seconds": 3.62,
+   "text": "A press with a dumbbell in each hand while lying on a flat bench."
+  },
+  "ex-db-bench-press-tip": {
+   "file": "ex-db-bench-press-tip.m4a",
+   "seconds": 4.07,
+   "text": "Keep your shoulder blades down and back, with your feet planted and wrists straight."
+  },
+  "ex-db-romanian-deadlift-name": {
+   "file": "ex-db-romanian-deadlift-name.m4a",
+   "seconds": 1.71,
+   "text": "Dumbbell Romanian deadlift."
+  },
+  "ex-db-romanian-deadlift-intro": {
+   "file": "ex-db-romanian-deadlift-intro.m4a",
+   "seconds": 3.71,
+   "text": "A hip hinge lowering two dumbbells along your legs with soft knees."
+  },
+  "ex-db-romanian-deadlift-tip": {
+   "file": "ex-db-romanian-deadlift-tip.m4a",
+   "seconds": 3.99,
+   "text": "Push your hips back with a neutral spine and stop when your hamstrings tighten."
+  },
+  "ex-one-arm-row-name": {
+   "file": "ex-one-arm-row-name.m4a",
+   "seconds": 0.9,
+   "text": "One-arm row."
+  },
+  "ex-one-arm-row-intro": {
+   "file": "ex-one-arm-row-intro.m4a",
+   "seconds": 3.61,
+   "text": "A row pulling one dumbbell toward your hip, supported by the bench."
+  },
+  "ex-one-arm-row-tip": {
+   "file": "ex-one-arm-row-tip.m4a",
+   "seconds": 3.93,
+   "text": "Brace your core and pull smoothly without twisting or jerking the weight."
+  },
+  "ex-db-deadlift-name": {
+   "file": "ex-db-deadlift-name.m4a",
+   "seconds": 1.06,
+   "text": "Dumbbell deadlift."
+  },
+  "ex-db-deadlift-intro": {
+   "file": "ex-db-deadlift-intro.m4a",
+   "seconds": 3.39,
+   "text": "A lift from the floor, standing up with a dumbbell in each hand."
+  },
+  "ex-db-deadlift-tip": {
+   "file": "ex-db-deadlift-tip.m4a",
+   "seconds": 4.13,
+   "text": "Brace first, hinge at the hips with a neutral spine, and push the floor away."
+  },
+  "ex-seated-shoulder-press-name": {
+   "file": "ex-seated-shoulder-press-name.m4a",
+   "seconds": 1.22,
+   "text": "Seated shoulder press."
+  },
+  "ex-seated-shoulder-press-intro": {
+   "file": "ex-seated-shoulder-press-intro.m4a",
+   "seconds": 3.42,
+   "text": "A press lifting two dumbbells overhead from a seated position."
+  },
+  "ex-seated-shoulder-press-tip": {
+   "file": "ex-seated-shoulder-press-tip.m4a",
+   "seconds": 4.34,
+   "text": "Sit tall, brace your core, and keep your ribs down rather than arching your back."
+  },
+  "ex-rear-foot-split-squat-name": {
+   "file": "ex-rear-foot-split-squat-name.m4a",
+   "seconds": 1.33,
+   "text": "Rear-foot split squat."
+  },
+  "ex-rear-foot-split-squat-intro": {
+   "file": "ex-rear-foot-split-squat-intro.m4a",
+   "seconds": 3.02,
+   "text": "A single-leg squat with your back foot resting on the bench."
+  },
+  "ex-rear-foot-split-squat-tip": {
+   "file": "ex-rear-foot-split-squat-tip.m4a",
+   "seconds": 3.34,
+   "text": "Keep your front knee tracking over your toes and your torso tall."
+  },
+  "ex-chest-supported-row-name": {
+   "file": "ex-chest-supported-row-name.m4a",
+   "seconds": 1.21,
+   "text": "Chest-supported row."
+  },
+  "ex-chest-supported-row-intro": {
+   "file": "ex-chest-supported-row-intro.m4a",
+   "seconds": 4.16,
+   "text": "A row lying face down on an incline bench with a dumbbell in each hand."
+  },
+  "ex-chest-supported-row-tip": {
+   "file": "ex-chest-supported-row-tip.m4a",
+   "seconds": 4.18,
+   "text": "Squeeze your shoulder blades together and lower under control, with no jerking."
+  },
+  "ex-reverse-lunge-name": {
+   "file": "ex-reverse-lunge-name.m4a",
+   "seconds": 1.0,
+   "text": "Reverse lunge."
+  },
+  "ex-reverse-lunge-intro": {
+   "file": "ex-reverse-lunge-intro.m4a",
+   "seconds": 3.09,
+   "text": "A lunge stepping back while holding a dumbbell in each hand."
+  },
+  "ex-reverse-lunge-tip": {
+   "file": "ex-reverse-lunge-tip.m4a",
+   "seconds": 3.72,
+   "text": "Step back with control and keep your front knee tracking over your toes."
+  },
+  "ex-incline-db-press-name": {
+   "file": "ex-incline-db-press-name.m4a",
+   "seconds": 1.37,
+   "text": "Incline dumbbell press."
+  },
+  "ex-incline-db-press-intro": {
+   "file": "ex-incline-db-press-intro.m4a",
+   "seconds": 3.69,
+   "text": "A press on an incline bench aimed at the upper chest and shoulders."
+  },
+  "ex-incline-db-press-tip": {
+   "file": "ex-incline-db-press-tip.m4a",
+   "seconds": 3.96,
+   "text": "Keep your shoulder blades down and back and your wrists stacked over your elbows."
+  },
+  "ex-db-hip-thrust-name": {
+   "file": "ex-db-hip-thrust-name.m4a",
+   "seconds": 1.2,
+   "text": "Dumbbell hip thrust."
+  },
+  "ex-db-hip-thrust-intro": {
+   "file": "ex-db-hip-thrust-intro.m4a",
+   "seconds": 3.93,
+   "text": "A hip lift with your upper back on the bench and a dumbbell across your hips."
+  },
+  "ex-db-hip-thrust-tip": {
+   "file": "ex-db-hip-thrust-tip.m4a",
+   "seconds": 4.02,
+   "text": "Tuck your chin, ribs down, and finish with your glutes, not your lower back."
+  },
+  "ex-bent-over-row-name": {
+   "file": "ex-bent-over-row-name.m4a",
+   "seconds": 0.98,
+   "text": "Bent-over row."
+  },
+  "ex-bent-over-row-intro": {
+   "file": "ex-bent-over-row-intro.m4a",
+   "seconds": 3.74,
+   "text": "A row hinged forward at the hips, pulling two dumbbells to your sides."
+  },
+  "ex-bent-over-row-tip": {
+   "file": "ex-bent-over-row-tip.m4a",
+   "seconds": 3.51,
+   "text": "Hinge with a neutral spine and pull smoothly without jerking."
+  },
+  "ex-step-up-name": {
+   "file": "ex-step-up-name.m4a",
+   "seconds": 0.7,
+   "text": "Step-up."
+  },
+  "ex-step-up-intro": {
+   "file": "ex-step-up-intro.m4a",
+   "seconds": 2.85,
+   "text": "A step onto the bench holding a dumbbell in each hand."
+  },
+  "ex-step-up-tip": {
+   "file": "ex-step-up-tip.m4a",
+   "seconds": 3.8,
+   "text": "Press through your whole front foot and keep your knee tracking over your toes."
+  },
+  "ex-tricep-extension-name": {
+   "file": "ex-tricep-extension-name.m4a",
+   "seconds": 1.63,
+   "text": "Overhead tricep extension."
+  },
+  "ex-tricep-extension-intro": {
+   "file": "ex-tricep-extension-intro.m4a",
+   "seconds": 3.31,
+   "text": "An overhead press behind the head that works the back of the arm."
+  },
+  "ex-tricep-extension-tip": {
+   "file": "ex-tricep-extension-tip.m4a",
+   "seconds": 4.29,
+   "text": "Brace your core, keep your elbows pointing forward, and avoid arching your back."
+  },
+  "ex-single-leg-hip-thrust-name": {
+   "file": "ex-single-leg-hip-thrust-name.m4a",
+   "seconds": 1.39,
+   "text": "Single-leg hip thrust."
+  },
+  "ex-single-leg-hip-thrust-intro": {
+   "file": "ex-single-leg-hip-thrust-intro.m4a",
+   "seconds": 3.23,
+   "text": "A hip thrust on one leg with a dumbbell across your hips."
+  },
+  "ex-single-leg-hip-thrust-tip": {
+   "file": "ex-single-leg-hip-thrust-tip.m4a",
+   "seconds": 3.14,
+   "text": "Keep your hips level and finish with your glutes, with ribs down."
+  },
+  "ex-db-curl-name": {
+   "file": "ex-db-curl-name.m4a",
+   "seconds": 0.85,
+   "text": "Dumbbell curl."
+  },
+  "ex-db-curl-intro": {
+   "file": "ex-db-curl-intro.m4a",
+   "seconds": 3.79,
+   "text": "A curl bringing two dumbbells toward your shoulders to work the biceps."
+  },
+  "ex-db-curl-tip": {
+   "file": "ex-db-curl-tip.m4a",
+   "seconds": 3.52,
+   "text": "Keep your elbows by your sides and lift without swinging your body."
+  },
+  "ex-db-floor-press-name": {
+   "file": "ex-db-floor-press-name.m4a",
+   "seconds": 1.29,
+   "text": "Dumbbell floor press."
+  },
+  "ex-db-floor-press-intro": {
+   "file": "ex-db-floor-press-intro.m4a",
+   "seconds": 4.04,
+   "text": "A press lying on the floor, with your elbows stopping lightly on the ground."
+  },
+  "ex-db-floor-press-tip": {
+   "file": "ex-db-floor-press-tip.m4a",
+   "seconds": 4.28,
+   "text": "Keep your shoulder blades down and back, and pause briefly when your elbows touch."
+  },
+  "ex-lateral-lunge-name": {
+   "file": "ex-lateral-lunge-name.m4a",
+   "seconds": 0.99,
+   "text": "Lateral lunge."
+  },
+  "ex-lateral-lunge-intro": {
+   "file": "ex-lateral-lunge-intro.m4a",
+   "seconds": 3.96,
+   "text": "A step to the side, sitting back into one hip while holding one dumbbell."
+  },
+  "ex-lateral-lunge-tip": {
+   "file": "ex-lateral-lunge-tip.m4a",
+   "seconds": 3.71,
+   "text": "Keep your knee tracking over your toes and your chest tall as you sit back."
+  },
+  "ex-arnold-press-name": {
+   "file": "ex-arnold-press-name.m4a",
+   "seconds": 0.92,
+   "text": "Arnold press."
+  },
+  "ex-arnold-press-intro": {
+   "file": "ex-arnold-press-intro.m4a",
+   "seconds": 4.35,
+   "text": "A shoulder press that rotates your palms from facing you to facing forward."
+  },
+  "ex-arnold-press-tip": {
+   "file": "ex-arnold-press-tip.m4a",
+   "seconds": 2.99,
+   "text": "Press smoothly, brace your core, and keep your ribs down."
+  },
+  "ex-weighted-glute-bridge-name": {
+   "file": "ex-weighted-glute-bridge-name.m4a",
+   "seconds": 1.23,
+   "text": "Weighted glute bridge."
+  },
+  "ex-weighted-glute-bridge-intro": {
+   "file": "ex-weighted-glute-bridge-intro.m4a",
+   "seconds": 3.58,
+   "text": "A glute bridge on the floor with a dumbbell resting across your hips."
+  },
+  "ex-weighted-glute-bridge-tip": {
+   "file": "ex-weighted-glute-bridge-tip.m4a",
+   "seconds": 3.82,
+   "text": "Press through your heels and stop when your hips line up, keeping your ribs down."
+  },
+  "ex-reverse-fly-name": {
+   "file": "ex-reverse-fly-name.m4a",
+   "seconds": 0.97,
+   "text": "Reverse fly."
+  },
+  "ex-reverse-fly-intro": {
+   "file": "ex-reverse-fly-intro.m4a",
+   "seconds": 3.47,
+   "text": "A hinged raise opening your arms wide to work the upper back."
+  },
+  "ex-reverse-fly-tip": {
+   "file": "ex-reverse-fly-tip.m4a",
+   "seconds": 3.82,
+   "text": "Hinge with a neutral spine and lift with control, using light weights."
+  },
+  "w-2_5-each": {
+   "file": "w-2_5-each.m4a",
+   "seconds": 1.63,
+   "text": "2 and a half pounds in each hand."
+  },
+  "w-2_5": {
+   "file": "w-2_5.m4a",
+   "seconds": 1.2,
+   "text": "2 and a half pounds."
+  },
+  "w-3_75-each": {
+   "file": "w-3_75-each.m4a",
+   "seconds": 2.23,
+   "text": "3 and three quarters pounds in each hand."
+  },
+  "w-3_75": {
+   "file": "w-3_75.m4a",
+   "seconds": 1.56,
+   "text": "3 and three quarters pounds."
+  },
+  "w-5-each": {
+   "file": "w-5-each.m4a",
+   "seconds": 1.46,
+   "text": "5 pounds in each hand."
+  },
+  "w-5": {
+   "file": "w-5.m4a",
+   "seconds": 0.91,
+   "text": "5 pounds."
+  },
+  "w-6_25-each": {
+   "file": "w-6_25-each.m4a",
+   "seconds": 2.07,
+   "text": "6 and a quarter pounds in each hand."
+  },
+  "w-6_25": {
+   "file": "w-6_25.m4a",
+   "seconds": 1.5,
+   "text": "6 and a quarter pounds."
+  },
+  "w-7_5-each": {
+   "file": "w-7_5-each.m4a",
+   "seconds": 1.85,
+   "text": "7 and a half pounds in each hand."
+  },
+  "w-7_5": {
+   "file": "w-7_5.m4a",
+   "seconds": 1.36,
+   "text": "7 and a half pounds."
+  },
+  "w-8_75-each": {
+   "file": "w-8_75-each.m4a",
+   "seconds": 2.17,
+   "text": "8 and three quarters pounds in each hand."
+  },
+  "w-8_75": {
+   "file": "w-8_75.m4a",
+   "seconds": 1.65,
+   "text": "8 and three quarters pounds."
+  },
+  "w-10-each": {
+   "file": "w-10-each.m4a",
+   "seconds": 1.32,
+   "text": "10 pounds in each hand."
+  },
+  "w-10": {
+   "file": "w-10.m4a",
+   "seconds": 0.86,
+   "text": "10 pounds."
+  },
+  "w-11_25-each": {
+   "file": "w-11_25-each.m4a",
+   "seconds": 2.21,
+   "text": "11 and a quarter pounds in each hand."
+  },
+  "w-11_25": {
+   "file": "w-11_25.m4a",
+   "seconds": 1.67,
+   "text": "11 and a quarter pounds."
+  },
+  "w-12_5-each": {
+   "file": "w-12_5-each.m4a",
+   "seconds": 1.8,
+   "text": "12 and a half pounds in each hand."
+  },
+  "w-12_5": {
+   "file": "w-12_5.m4a",
+   "seconds": 1.35,
+   "text": "12 and a half pounds."
+  },
+  "w-13_75-each": {
+   "file": "w-13_75-each.m4a",
+   "seconds": 2.48,
+   "text": "13 and three quarters pounds in each hand."
+  },
+  "w-13_75": {
+   "file": "w-13_75.m4a",
+   "seconds": 1.89,
+   "text": "13 and three quarters pounds."
+  },
+  "w-15-each": {
+   "file": "w-15-each.m4a",
+   "seconds": 1.55,
+   "text": "15 pounds in each hand."
+  },
+  "w-15": {
+   "file": "w-15.m4a",
+   "seconds": 1.03,
+   "text": "15 pounds."
+  },
+  "w-16_25-each": {
+   "file": "w-16_25-each.m4a",
+   "seconds": 2.3,
+   "text": "16 and a quarter pounds in each hand."
+  },
+  "w-16_25": {
+   "file": "w-16_25.m4a",
+   "seconds": 1.68,
+   "text": "16 and a quarter pounds."
+  },
+  "w-17_5-each": {
+   "file": "w-17_5-each.m4a",
+   "seconds": 2.22,
+   "text": "17 and a half pounds in each hand."
+  },
+  "w-17_5": {
+   "file": "w-17_5.m4a",
+   "seconds": 1.65,
+   "text": "17 and a half pounds."
+  },
+  "w-18_75-each": {
+   "file": "w-18_75-each.m4a",
+   "seconds": 2.37,
+   "text": "18 and three quarters pounds in each hand."
+  },
+  "w-18_75": {
+   "file": "w-18_75.m4a",
+   "seconds": 1.79,
+   "text": "18 and three quarters pounds."
+  },
+  "w-20-each": {
+   "file": "w-20-each.m4a",
+   "seconds": 1.43,
+   "text": "20 pounds in each hand."
+  },
+  "w-20": {
+   "file": "w-20.m4a",
+   "seconds": 0.9,
+   "text": "20 pounds."
+  },
+  "w-21_25-each": {
+   "file": "w-21_25-each.m4a",
+   "seconds": 2.46,
+   "text": "21 and a quarter pounds in each hand."
+  },
+  "w-21_25": {
+   "file": "w-21_25.m4a",
+   "seconds": 1.87,
+   "text": "21 and a quarter pounds."
+  },
+  "w-22_5-each": {
+   "file": "w-22_5-each.m4a",
+   "seconds": 2.14,
+   "text": "22 and a half pounds in each hand."
+  },
+  "w-22_5": {
+   "file": "w-22_5.m4a",
+   "seconds": 1.61,
+   "text": "22 and a half pounds."
+  },
+  "w-23_75-each": {
+   "file": "w-23_75-each.m4a",
+   "seconds": 2.71,
+   "text": "23 and three quarters pounds in each hand."
+  },
+  "w-23_75": {
+   "file": "w-23_75.m4a",
+   "seconds": 2.06,
+   "text": "23 and three quarters pounds."
+  },
+  "w-25-each": {
+   "file": "w-25-each.m4a",
+   "seconds": 1.76,
+   "text": "25 pounds in each hand."
+  },
+  "w-25": {
+   "file": "w-25.m4a",
+   "seconds": 1.2,
+   "text": "25 pounds."
+  },
+  "w-26_25-each": {
+   "file": "w-26_25-each.m4a",
+   "seconds": 2.47,
+   "text": "26 and a quarter pounds in each hand."
+  },
+  "w-26_25": {
+   "file": "w-26_25.m4a",
+   "seconds": 1.8,
+   "text": "26 and a quarter pounds."
+  },
+  "w-27_5-each": {
+   "file": "w-27_5-each.m4a",
+   "seconds": 2.39,
+   "text": "27 and a half pounds in each hand."
+  },
+  "w-27_5": {
+   "file": "w-27_5.m4a",
+   "seconds": 1.76,
+   "text": "27 and a half pounds."
+  },
+  "w-28_75-each": {
+   "file": "w-28_75-each.m4a",
+   "seconds": 2.63,
+   "text": "28 and three quarters pounds in each hand."
+  },
+  "w-28_75": {
+   "file": "w-28_75.m4a",
+   "seconds": 1.97,
+   "text": "28 and three quarters pounds."
+  },
+  "w-30-each": {
+   "file": "w-30-each.m4a",
+   "seconds": 1.4,
+   "text": "30 pounds in each hand."
+  },
+  "w-30": {
+   "file": "w-30.m4a",
+   "seconds": 0.91,
+   "text": "30 pounds."
+  },
+  "w-31_25-each": {
+   "file": "w-31_25-each.m4a",
+   "seconds": 2.42,
+   "text": "31 and a quarter pounds in each hand."
+  },
+  "w-31_25": {
+   "file": "w-31_25.m4a",
+   "seconds": 1.84,
+   "text": "31 and a quarter pounds."
+  },
+  "w-32_5-each": {
+   "file": "w-32_5-each.m4a",
+   "seconds": 2.1,
+   "text": "32 and a half pounds in each hand."
+  },
+  "w-32_5": {
+   "file": "w-32_5.m4a",
+   "seconds": 1.57,
+   "text": "32 and a half pounds."
+  },
+  "w-33_75-each": {
+   "file": "w-33_75-each.m4a",
+   "seconds": 2.65,
+   "text": "33 and three quarters pounds in each hand."
+  },
+  "w-33_75": {
+   "file": "w-33_75.m4a",
+   "seconds": 1.92,
+   "text": "33 and three quarters pounds."
+  },
+  "w-35-each": {
+   "file": "w-35-each.m4a",
+   "seconds": 1.71,
+   "text": "35 pounds in each hand."
+  },
+  "w-35": {
+   "file": "w-35.m4a",
+   "seconds": 1.21,
+   "text": "35 pounds."
+  },
+  "w-36_25-each": {
+   "file": "w-36_25-each.m4a",
+   "seconds": 2.46,
+   "text": "36 and a quarter pounds in each hand."
+  },
+  "w-36_25": {
+   "file": "w-36_25.m4a",
+   "seconds": 1.8,
+   "text": "36 and a quarter pounds."
+  },
+  "w-37_5-each": {
+   "file": "w-37_5-each.m4a",
+   "seconds": 2.37,
+   "text": "37 and a half pounds in each hand."
+  },
+  "w-37_5": {
+   "file": "w-37_5.m4a",
+   "seconds": 1.69,
+   "text": "37 and a half pounds."
+  },
+  "w-38_75-each": {
+   "file": "w-38_75-each.m4a",
+   "seconds": 2.61,
+   "text": "38 and three quarters pounds in each hand."
+  },
+  "w-38_75": {
+   "file": "w-38_75.m4a",
+   "seconds": 2.0,
+   "text": "38 and three quarters pounds."
+  },
+  "w-40-each": {
+   "file": "w-40-each.m4a",
+   "seconds": 1.48,
+   "text": "40 pounds in each hand."
+  },
+  "w-40": {
+   "file": "w-40.m4a",
+   "seconds": 0.96,
+   "text": "40 pounds."
+  },
+  "w-41_25-each": {
+   "file": "w-41_25-each.m4a",
+   "seconds": 2.42,
+   "text": "41 and a quarter pounds in each hand."
+  },
+  "w-41_25": {
+   "file": "w-41_25.m4a",
+   "seconds": 1.89,
+   "text": "41 and a quarter pounds."
+  },
+  "w-42_5-each": {
+   "file": "w-42_5-each.m4a",
+   "seconds": 2.2,
+   "text": "42 and a half pounds in each hand."
+  },
+  "w-42_5": {
+   "file": "w-42_5.m4a",
+   "seconds": 1.6,
+   "text": "42 and a half pounds."
+  },
+  "w-43_75-each": {
+   "file": "w-43_75-each.m4a",
+   "seconds": 2.62,
+   "text": "43 and three quarters pounds in each hand."
+  },
+  "w-43_75": {
+   "file": "w-43_75.m4a",
+   "seconds": 2.03,
+   "text": "43 and three quarters pounds."
+  },
+  "w-45-each": {
+   "file": "w-45-each.m4a",
+   "seconds": 1.66,
+   "text": "45 pounds in each hand."
+  },
+  "w-45": {
+   "file": "w-45.m4a",
+   "seconds": 1.24,
+   "text": "45 pounds."
+  },
+  "w-46_25-each": {
+   "file": "w-46_25-each.m4a",
+   "seconds": 2.46,
+   "text": "46 and a quarter pounds in each hand."
+  },
+  "w-46_25": {
+   "file": "w-46_25.m4a",
+   "seconds": 1.79,
+   "text": "46 and a quarter pounds."
+  },
+  "w-47_5-each": {
+   "file": "w-47_5-each.m4a",
+   "seconds": 2.4,
+   "text": "47 and a half pounds in each hand."
+  },
+  "w-47_5": {
+   "file": "w-47_5.m4a",
+   "seconds": 1.72,
+   "text": "47 and a half pounds."
+  },
+  "w-48_75-each": {
+   "file": "w-48_75-each.m4a",
+   "seconds": 2.59,
+   "text": "48 and three quarters pounds in each hand."
+  },
+  "w-48_75": {
+   "file": "w-48_75.m4a",
+   "seconds": 2.0,
+   "text": "48 and three quarters pounds."
+  },
+  "w-50-each": {
+   "file": "w-50-each.m4a",
+   "seconds": 1.45,
+   "text": "50 pounds in each hand."
+  },
+  "w-50": {
+   "file": "w-50.m4a",
+   "seconds": 0.95,
+   "text": "50 pounds."
+  },
+  "w-51_25-each": {
+   "file": "w-51_25-each.m4a",
+   "seconds": 2.45,
+   "text": "51 and a quarter pounds in each hand."
+  },
+  "w-51_25": {
+   "file": "w-51_25.m4a",
+   "seconds": 1.9,
+   "text": "51 and a quarter pounds."
+  },
+  "w-52_5-each": {
+   "file": "w-52_5-each.m4a",
+   "seconds": 2.23,
+   "text": "52 and a half pounds in each hand."
+  },
+  "w-52_5": {
+   "file": "w-52_5.m4a",
+   "seconds": 1.62,
+   "text": "52 and a half pounds."
+  },
+  "w-53_75-each": {
+   "file": "w-53_75-each.m4a",
+   "seconds": 2.75,
+   "text": "53 and three quarters pounds in each hand."
+  },
+  "w-53_75": {
+   "file": "w-53_75.m4a",
+   "seconds": 2.02,
+   "text": "53 and three quarters pounds."
+  },
+  "w-55-each": {
+   "file": "w-55-each.m4a",
+   "seconds": 1.74,
+   "text": "55 pounds in each hand."
+  },
+  "w-55": {
+   "file": "w-55.m4a",
+   "seconds": 1.24,
+   "text": "55 pounds."
+  },
+  "w-56_25-each": {
+   "file": "w-56_25-each.m4a",
+   "seconds": 2.43,
+   "text": "56 and a quarter pounds in each hand."
+  },
+  "w-56_25": {
+   "file": "w-56_25.m4a",
+   "seconds": 1.8,
+   "text": "56 and a quarter pounds."
+  },
+  "w-57_5-each": {
+   "file": "w-57_5-each.m4a",
+   "seconds": 2.42,
+   "text": "57 and a half pounds in each hand."
+  },
+  "w-57_5": {
+   "file": "w-57_5.m4a",
+   "seconds": 1.78,
+   "text": "57 and a half pounds."
+  },
+  "w-58_75-each": {
+   "file": "w-58_75-each.m4a",
+   "seconds": 2.63,
+   "text": "58 and three quarters pounds in each hand."
+  },
+  "w-58_75": {
+   "file": "w-58_75.m4a",
+   "seconds": 2.0,
+   "text": "58 and three quarters pounds."
+  },
+  "w-60-each": {
+   "file": "w-60-each.m4a",
+   "seconds": 1.52,
+   "text": "60 pounds in each hand."
+  },
+  "w-60": {
+   "file": "w-60.m4a",
+   "seconds": 0.99,
+   "text": "60 pounds."
+  },
+  "r-1": {
+   "file": "r-1.m4a",
+   "seconds": 0.73,
+   "text": "1 rep."
+  },
+  "r-1-side": {
+   "file": "r-1-side.m4a",
+   "seconds": 1.23,
+   "text": "1 rep on each side."
+  },
+  "r-2": {
+   "file": "r-2.m4a",
+   "seconds": 0.73,
+   "text": "2 reps."
+  },
+  "r-2-side": {
+   "file": "r-2-side.m4a",
+   "seconds": 1.21,
+   "text": "2 reps on each side."
+  },
+  "r-3": {
+   "file": "r-3.m4a",
+   "seconds": 0.78,
+   "text": "3 reps."
+  },
+  "r-3-side": {
+   "file": "r-3-side.m4a",
+   "seconds": 1.28,
+   "text": "3 reps on each side."
+  },
+  "r-4": {
+   "file": "r-4.m4a",
+   "seconds": 0.82,
+   "text": "4 reps."
+  },
+  "r-4-side": {
+   "file": "r-4-side.m4a",
+   "seconds": 1.32,
+   "text": "4 reps on each side."
+  },
+  "r-5": {
+   "file": "r-5.m4a",
+   "seconds": 0.87,
+   "text": "5 reps."
+  },
+  "r-5-side": {
+   "file": "r-5-side.m4a",
+   "seconds": 1.35,
+   "text": "5 reps on each side."
+  },
+  "r-6": {
+   "file": "r-6.m4a",
+   "seconds": 0.82,
+   "text": "6 reps."
+  },
+  "r-6-side": {
+   "file": "r-6-side.m4a",
+   "seconds": 1.34,
+   "text": "6 reps on each side."
+  },
+  "r-7": {
+   "file": "r-7.m4a",
+   "seconds": 0.89,
+   "text": "7 reps."
+  },
+  "r-7-side": {
+   "file": "r-7-side.m4a",
+   "seconds": 1.38,
+   "text": "7 reps on each side."
+  },
+  "r-8": {
+   "file": "r-8.m4a",
+   "seconds": 0.78,
+   "text": "8 reps."
+  },
+  "r-8-side": {
+   "file": "r-8-side.m4a",
+   "seconds": 1.27,
+   "text": "8 reps on each side."
+  },
+  "r-9": {
+   "file": "r-9.m4a",
+   "seconds": 0.86,
+   "text": "9 reps."
+  },
+  "r-9-side": {
+   "file": "r-9-side.m4a",
+   "seconds": 1.36,
+   "text": "9 reps on each side."
+  },
+  "r-10": {
+   "file": "r-10.m4a",
+   "seconds": 0.77,
+   "text": "10 reps."
+  },
+  "r-10-side": {
+   "file": "r-10-side.m4a",
+   "seconds": 1.25,
+   "text": "10 reps on each side."
+  },
+  "r-11": {
+   "file": "r-11.m4a",
+   "seconds": 0.95,
+   "text": "11 reps."
+  },
+  "r-11-side": {
+   "file": "r-11-side.m4a",
+   "seconds": 1.44,
+   "text": "11 reps on each side."
+  },
+  "r-12": {
+   "file": "r-12.m4a",
+   "seconds": 0.87,
+   "text": "12 reps."
+  },
+  "r-12-side": {
+   "file": "r-12-side.m4a",
+   "seconds": 1.36,
+   "text": "12 reps on each side."
+  },
+  "r-13": {
+   "file": "r-13.m4a",
+   "seconds": 0.99,
+   "text": "13 reps."
+  },
+  "r-13-side": {
+   "file": "r-13-side.m4a",
+   "seconds": 1.48,
+   "text": "13 reps on each side."
+  },
+  "r-14": {
+   "file": "r-14.m4a",
+   "seconds": 1.04,
+   "text": "14 reps."
+  },
+  "r-14-side": {
+   "file": "r-14-side.m4a",
+   "seconds": 1.53,
+   "text": "14 reps on each side."
+  },
+  "r-15": {
+   "file": "r-15.m4a",
+   "seconds": 0.99,
+   "text": "15 reps."
+  },
+  "r-15-side": {
+   "file": "r-15-side.m4a",
+   "seconds": 1.48,
+   "text": "15 reps on each side."
+  },
+  "r-16": {
+   "file": "r-16.m4a",
+   "seconds": 1.01,
+   "text": "16 reps."
+  },
+  "r-16-side": {
+   "file": "r-16-side.m4a",
+   "seconds": 1.49,
+   "text": "16 reps on each side."
+  },
+  "r-17": {
+   "file": "r-17.m4a",
+   "seconds": 1.09,
+   "text": "17 reps."
+  },
+  "r-17-side": {
+   "file": "r-17-side.m4a",
+   "seconds": 1.61,
+   "text": "17 reps on each side."
+  },
+  "r-18": {
+   "file": "r-18.m4a",
+   "seconds": 0.95,
+   "text": "18 reps."
+  },
+  "r-18-side": {
+   "file": "r-18-side.m4a",
+   "seconds": 1.42,
+   "text": "18 reps on each side."
+  },
+  "r-19": {
+   "file": "r-19.m4a",
+   "seconds": 1.05,
+   "text": "19 reps."
+  },
+  "r-19-side": {
+   "file": "r-19-side.m4a",
+   "seconds": 1.48,
+   "text": "19 reps on each side."
+  },
+  "r-20": {
+   "file": "r-20.m4a",
+   "seconds": 0.86,
+   "text": "20 reps."
+  },
+  "r-20-side": {
+   "file": "r-20-side.m4a",
+   "seconds": 1.35,
+   "text": "20 reps on each side."
+  },
+  "r-21": {
+   "file": "r-21.m4a",
+   "seconds": 1.03,
+   "text": "21 reps."
+  },
+  "r-21-side": {
+   "file": "r-21-side.m4a",
+   "seconds": 1.64,
+   "text": "21 reps on each side."
+  },
+  "r-22": {
+   "file": "r-22.m4a",
+   "seconds": 1.03,
+   "text": "22 reps."
+  },
+  "r-22-side": {
+   "file": "r-22-side.m4a",
+   "seconds": 1.55,
+   "text": "22 reps on each side."
+  },
+  "r-23": {
+   "file": "r-23.m4a",
+   "seconds": 1.13,
+   "text": "23 reps."
+  },
+  "r-23-side": {
+   "file": "r-23-side.m4a",
+   "seconds": 1.61,
+   "text": "23 reps on each side."
+  },
+  "r-24": {
+   "file": "r-24.m4a",
+   "seconds": 1.06,
+   "text": "24 reps."
+  },
+  "r-24-side": {
+   "file": "r-24-side.m4a",
+   "seconds": 1.56,
+   "text": "24 reps on each side."
+  },
+  "r-25": {
+   "file": "r-25.m4a",
+   "seconds": 1.12,
+   "text": "25 reps."
+  },
+  "r-25-side": {
+   "file": "r-25-side.m4a",
+   "seconds": 1.66,
+   "text": "25 reps on each side."
+  },
+  "r-26": {
+   "file": "r-26.m4a",
+   "seconds": 1.09,
+   "text": "26 reps."
+  },
+  "r-26-side": {
+   "file": "r-26-side.m4a",
+   "seconds": 1.62,
+   "text": "26 reps on each side."
+  },
+  "r-27": {
+   "file": "r-27.m4a",
+   "seconds": 1.16,
+   "text": "27 reps."
+  },
+  "r-27-side": {
+   "file": "r-27-side.m4a",
+   "seconds": 1.78,
+   "text": "27 reps on each side."
+  },
+  "r-28": {
+   "file": "r-28.m4a",
+   "seconds": 1.08,
+   "text": "28 reps."
+  },
+  "r-28-side": {
+   "file": "r-28-side.m4a",
+   "seconds": 1.6,
+   "text": "28 reps on each side."
+  },
+  "r-29": {
+   "file": "r-29.m4a",
+   "seconds": 1.1,
+   "text": "29 reps."
+  },
+  "r-29-side": {
+   "file": "r-29-side.m4a",
+   "seconds": 1.74,
+   "text": "29 reps on each side."
+  },
+  "r-30": {
+   "file": "r-30.m4a",
+   "seconds": 0.86,
+   "text": "30 reps."
+  },
+  "r-30-side": {
+   "file": "r-30-side.m4a",
+   "seconds": 1.33,
+   "text": "30 reps on each side."
+  },
+  "s-5": {
+   "file": "s-5.m4a",
+   "seconds": 0.94,
+   "text": "5 seconds."
+  },
+  "s-5-side": {
+   "file": "s-5-side.m4a",
+   "seconds": 1.42,
+   "text": "5 seconds on each side."
+  },
+  "s-10": {
+   "file": "s-10.m4a",
+   "seconds": 0.86,
+   "text": "10 seconds."
+  },
+  "s-10-side": {
+   "file": "s-10-side.m4a",
+   "seconds": 1.34,
+   "text": "10 seconds on each side."
+  },
+  "s-15": {
+   "file": "s-15.m4a",
+   "seconds": 1.08,
+   "text": "15 seconds."
+  },
+  "s-15-side": {
+   "file": "s-15-side.m4a",
+   "seconds": 1.57,
+   "text": "15 seconds on each side."
+  },
+  "s-20": {
+   "file": "s-20.m4a",
+   "seconds": 0.92,
+   "text": "20 seconds."
+  },
+  "s-20-side": {
+   "file": "s-20-side.m4a",
+   "seconds": 1.4,
+   "text": "20 seconds on each side."
+  },
+  "s-25": {
+   "file": "s-25.m4a",
+   "seconds": 1.19,
+   "text": "25 seconds."
+  },
+  "s-25-side": {
+   "file": "s-25-side.m4a",
+   "seconds": 1.68,
+   "text": "25 seconds on each side."
+  },
+  "s-30": {
+   "file": "s-30.m4a",
+   "seconds": 0.92,
+   "text": "30 seconds."
+  },
+  "s-30-side": {
+   "file": "s-30-side.m4a",
+   "seconds": 1.35,
+   "text": "30 seconds on each side."
+  },
+  "s-35": {
+   "file": "s-35.m4a",
+   "seconds": 1.2,
+   "text": "35 seconds."
+  },
+  "s-35-side": {
+   "file": "s-35-side.m4a",
+   "seconds": 1.67,
+   "text": "35 seconds on each side."
+  },
+  "s-40": {
+   "file": "s-40.m4a",
+   "seconds": 0.98,
+   "text": "40 seconds."
+  },
+  "s-40-side": {
+   "file": "s-40-side.m4a",
+   "seconds": 1.5,
+   "text": "40 seconds on each side."
+  },
+  "s-45": {
+   "file": "s-45.m4a",
+   "seconds": 1.21,
+   "text": "45 seconds."
+  },
+  "s-45-side": {
+   "file": "s-45-side.m4a",
+   "seconds": 1.69,
+   "text": "45 seconds on each side."
+  },
+  "s-50": {
+   "file": "s-50.m4a",
+   "seconds": 0.98,
+   "text": "50 seconds."
+  },
+  "s-50-side": {
+   "file": "s-50-side.m4a",
+   "seconds": 1.45,
+   "text": "50 seconds on each side."
+  },
+  "s-55": {
+   "file": "s-55.m4a",
+   "seconds": 1.25,
+   "text": "55 seconds."
+  },
+  "s-55-side": {
+   "file": "s-55-side.m4a",
+   "seconds": 1.72,
+   "text": "55 seconds on each side."
+  },
+  "s-60": {
+   "file": "s-60.m4a",
+   "seconds": 1.0,
+   "text": "60 seconds."
+  },
+  "s-60-side": {
+   "file": "s-60-side.m4a",
+   "seconds": 1.48,
+   "text": "60 seconds on each side."
+  },
+  "s-65": {
+   "file": "s-65.m4a",
+   "seconds": 1.3,
+   "text": "65 seconds."
+  },
+  "s-65-side": {
+   "file": "s-65-side.m4a",
+   "seconds": 1.79,
+   "text": "65 seconds on each side."
+  },
+  "s-70": {
+   "file": "s-70.m4a",
+   "seconds": 0.98,
+   "text": "70 seconds."
+  },
+  "s-70-side": {
+   "file": "s-70-side.m4a",
+   "seconds": 1.54,
+   "text": "70 seconds on each side."
+  },
+  "s-75": {
+   "file": "s-75.m4a",
+   "seconds": 1.29,
+   "text": "75 seconds."
+  },
+  "s-75-side": {
+   "file": "s-75-side.m4a",
+   "seconds": 1.77,
+   "text": "75 seconds on each side."
+  },
+  "s-80": {
+   "file": "s-80.m4a",
+   "seconds": 0.89,
+   "text": "80 seconds."
+  },
+  "s-80-side": {
+   "file": "s-80-side.m4a",
+   "seconds": 1.41,
+   "text": "80 seconds on each side."
+  },
+  "s-85": {
+   "file": "s-85.m4a",
+   "seconds": 1.17,
+   "text": "85 seconds."
+  },
+  "s-85-side": {
+   "file": "s-85-side.m4a",
+   "seconds": 1.68,
+   "text": "85 seconds on each side."
+  },
+  "s-90": {
+   "file": "s-90.m4a",
+   "seconds": 1.01,
+   "text": "90 seconds."
+  },
+  "s-90-side": {
+   "file": "s-90-side.m4a",
+   "seconds": 1.53,
+   "text": "90 seconds on each side."
+  },
+  "s-95": {
+   "file": "s-95.m4a",
+   "seconds": 1.26,
+   "text": "95 seconds."
+  },
+  "s-95-side": {
+   "file": "s-95-side.m4a",
+   "seconds": 1.75,
+   "text": "95 seconds on each side."
+  },
+  "s-100": {
+   "file": "s-100.m4a",
+   "seconds": 1.21,
+   "text": "100 seconds."
+  },
+  "s-100-side": {
+   "file": "s-100-side.m4a",
+   "seconds": 1.6,
+   "text": "100 seconds on each side."
+  },
+  "s-105": {
+   "file": "s-105.m4a",
+   "seconds": 1.51,
+   "text": "105 seconds."
+  },
+  "s-105-side": {
+   "file": "s-105-side.m4a",
+   "seconds": 1.92,
+   "text": "105 seconds on each side."
+  },
+  "s-110": {
+   "file": "s-110.m4a",
+   "seconds": 1.44,
+   "text": "110 seconds."
+  },
+  "s-110-side": {
+   "file": "s-110-side.m4a",
+   "seconds": 1.97,
+   "text": "110 seconds on each side."
+  },
+  "s-115": {
+   "file": "s-115.m4a",
+   "seconds": 1.61,
+   "text": "115 seconds."
+  },
+  "s-115-side": {
+   "file": "s-115-side.m4a",
+   "seconds": 2.05,
+   "text": "115 seconds on each side."
+  },
+  "s-120": {
+   "file": "s-120.m4a",
+   "seconds": 1.54,
+   "text": "120 seconds."
+  },
+  "s-120-side": {
+   "file": "s-120-side.m4a",
+   "seconds": 1.9,
+   "text": "120 seconds on each side."
+  },
+  "set-1-of-1": {
+   "file": "set-1-of-1.m4a",
+   "seconds": 0.91,
+   "text": "Set 1 of 1."
+  },
+  "set-1-of-2": {
+   "file": "set-1-of-2.m4a",
+   "seconds": 0.94,
+   "text": "Set 1 of 2."
+  },
+  "set-2-of-2": {
+   "file": "set-2-of-2.m4a",
+   "seconds": 0.97,
+   "text": "Set 2 of 2."
+  },
+  "set-1-of-3": {
+   "file": "set-1-of-3.m4a",
+   "seconds": 0.96,
+   "text": "Set 1 of 3."
+  },
+  "set-2-of-3": {
+   "file": "set-2-of-3.m4a",
+   "seconds": 0.95,
+   "text": "Set 2 of 3."
+  },
+  "set-3-of-3": {
+   "file": "set-3-of-3.m4a",
+   "seconds": 1.07,
+   "text": "Set 3 of 3."
+  },
+  "set-1-of-4": {
+   "file": "set-1-of-4.m4a",
+   "seconds": 0.95,
+   "text": "Set 1 of 4."
+  },
+  "set-2-of-4": {
+   "file": "set-2-of-4.m4a",
+   "seconds": 0.97,
+   "text": "Set 2 of 4."
+  },
+  "set-3-of-4": {
+   "file": "set-3-of-4.m4a",
+   "seconds": 1.01,
+   "text": "Set 3 of 4."
+  },
+  "set-4-of-4": {
+   "file": "set-4-of-4.m4a",
+   "seconds": 0.97,
+   "text": "Set 4 of 4."
+  },
+  "set-1-of-5": {
+   "file": "set-1-of-5.m4a",
+   "seconds": 1.01,
+   "text": "Set 1 of 5."
+  },
+  "set-2-of-5": {
+   "file": "set-2-of-5.m4a",
+   "seconds": 1.04,
+   "text": "Set 2 of 5."
+  },
+  "set-3-of-5": {
+   "file": "set-3-of-5.m4a",
+   "seconds": 1.09,
+   "text": "Set 3 of 5."
+  },
+  "set-4-of-5": {
+   "file": "set-4-of-5.m4a",
+   "seconds": 1.06,
+   "text": "Set 4 of 5."
+  },
+  "set-5-of-5": {
+   "file": "set-5-of-5.m4a",
+   "seconds": 1.11,
+   "text": "Set 5 of 5."
+  },
+  "set-1-of-6": {
+   "file": "set-1-of-6.m4a",
+   "seconds": 1.01,
+   "text": "Set 1 of 6."
+  },
+  "set-2-of-6": {
+   "file": "set-2-of-6.m4a",
+   "seconds": 1.0,
+   "text": "Set 2 of 6."
+  },
+  "set-3-of-6": {
+   "file": "set-3-of-6.m4a",
+   "seconds": 1.08,
+   "text": "Set 3 of 6."
+  },
+  "set-4-of-6": {
+   "file": "set-4-of-6.m4a",
+   "seconds": 1.03,
+   "text": "Set 4 of 6."
+  },
+  "set-5-of-6": {
+   "file": "set-5-of-6.m4a",
+   "seconds": 1.12,
+   "text": "Set 5 of 6."
+  },
+  "set-6-of-6": {
+   "file": "set-6-of-6.m4a",
+   "seconds": 1.12,
+   "text": "Set 6 of 6."
+  },
+  "halfway": {
+   "file": "halfway.m4a",
+   "seconds": 1.64,
+   "text": "Halfway there. Keep it steady."
+  },
+  "workout-start": {
+   "file": "workout-start.m4a",
+   "seconds": 2.34,
+   "text": "Let's begin with the warmup. Take your time."
+  },
+  "workout-done": {
+   "file": "workout-done.m4a",
+   "seconds": 1.66,
+   "text": "Workout done. Nice work."
+  },
+  "rest-next": {
+   "file": "rest-next.m4a",
+   "seconds": 1.18,
+   "text": "Rest. Next up:"
+  },
+  "switch-sides": {
+   "file": "switch-sides.m4a",
+   "seconds": 0.93,
+   "text": "Switch sides."
+  },
+  "eased-back": {
+   "file": "eased-back.m4a",
+   "seconds": 2.66,
+   "text": "It has been a while, so today starts a little lighter."
+  },
+  "last-set": {
+   "file": "last-set.m4a",
+   "seconds": 0.79,
+   "text": "Last set."
+  },
+  "on-each-side": {
+   "file": "on-each-side.m4a",
+   "seconds": 0.9,
+   "text": "On each side."
+  }
+ }
+}
