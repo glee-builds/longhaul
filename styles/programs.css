@@ -29,8 +29,6 @@ h1 + .program-group > h2 { margin-top: 0; }
 
 @media (min-width: 744px) {
   .program-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
-  .card.program-card { flex-direction: column; }
-  .program-card .pic-md { --pic: 72px; }
   .program-hero h1 { font-size: 40px; }
 }
 @media (min-width: 1024px) {
