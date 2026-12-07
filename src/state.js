@@ -158,7 +158,8 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
   for (const item of workout.blocks.flatMap((b) => b.items)) if (!items.has(item.exerciseId)) items.set(item.exerciseId, item);
 
   for (const [exerciseId, item] of items) {
-    if (!weighted(data.exercisesById[exerciseId]) || !item.reps) continue;
+    // A lighter-on-purpose day (loadFactor) must not pull the working weight down.
+    if (!weighted(data.exercisesById[exerciseId]) || !item.reps || item.loadFactor != null) continue;
     const sets = draft.sets.filter((s) => s.exerciseId === exerciseId);
     const used = mostUsed(sets.map((s) => s.weight).filter((w) => w != null));
     if (used == null) continue; // not done: keep its state untouched
