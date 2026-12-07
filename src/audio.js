@@ -80,6 +80,9 @@ export function clipsFor(lineId, values = {}, { exercise, short = false } = {}) 
   } else if (lineId.startsWith('set-short')) {
     ids = [setClip(values.set, values.sets), amount(),
       ex ? load() : weightClip(values.weight, false)];
+  } else if (lineId === 'emom-next') {
+    if (!ex) return null;
+    ids = [`ex-${ex.id}-name`, amount(), load()];
   } else if (lineId === 'rest-next') {
     if (!ex) return null;
     ids = ['rest-next', `ex-${ex.id}-name`];

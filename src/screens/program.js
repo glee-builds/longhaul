@@ -1,5 +1,5 @@
 import { h, toast } from "../ui.js";
-import { repsText, plural } from "./programs.js";
+import { repsText, timedText, plural } from "./programs.js";
 
 // In-page confirm dialog (not window.confirm). Resolves true or false.
 function confirmDialog({ title, body, yes }) {
@@ -27,7 +27,7 @@ function workoutCard(workout, data) {
   const rows = lifts.flatMap((b) => b.items.map((it) => {
     const what = it.seconds != null ? `${it.seconds} seconds` : repsText(it.reps);
     return h("li", null, h("span", null, data.exercisesById[it.exerciseId]?.name ?? it.exerciseId),
-      h("span", null, `${plural(b.rounds ?? 1, "round")} of ${what}`));
+      h("span", null, timedText(b) ? `${what}, ${timedText(b)}` : `${plural(b.rounds ?? 1, "round")} of ${what}`));
   }));
   return h("section", { class: "card workout" }, h("h3", null, workout.name), h("ul", null, rows),
     lifts.length < workout.blocks.length && h("p", { class: "muted extras" }, "Warm-up and cool-down included"));

@@ -148,3 +148,7 @@ test('bodyweight and timed set lines use clips with no weight', () => {
   assert.deepEqual(clipsFor('set-short-body', { set: 2, sets: 3, reps: 12 }, { exercise: { id: 'x', loadType: 'bodyweight' } }), ['set-2-of-3', 'r-12']);
   assert.deepEqual(clipsFor('set-short-timed', { set: 1, sets: 2, seconds: 30 }, { exercise: { id: 'x', loadType: 'timed', sides: 2 } }), ['set-1-of-2', 's-30-side']);
 });
+
+test('minute-by-minute sets name the exercise, reps and weight from clips', () => {
+  assert.deepEqual(clipsFor('emom-next', { reps: 6, weight: 12.5 }, { exercise: { id: 'x', loadType: 'pair', sides: 1 } }), ['ex-x-name', 'r-6', 'w-12_5-each']);
+});

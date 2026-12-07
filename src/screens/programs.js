@@ -13,6 +13,8 @@ export const levelLabel = (level) => LEVELS[Math.min(Math.max(level, 1), 3) - 1]
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // [8, 12] -> "8 to 12", [8, 8] -> "8"
+// Timed blocks: "rounds" is minutes, not sets.
+export const timedText = (block) => ({ emom: `one set a minute, ${block.rounds} min`, rounds: `as many rounds as you can, ${block.rounds} min` })[block.type] ?? null;
 export const repsText = (reps) => (reps[0] === reps[1] ? String(reps[0]) : `${reps[0]} to ${reps[1]}`);
 
 export async function render(root, ctx) {
