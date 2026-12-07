@@ -14,8 +14,6 @@ h1 + .program-group > h2 { margin-top: 0; }
 .program-progress { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 650; }
 
 /* Program page */
-.back { display: inline-flex; align-items: center; gap: var(--s1); min-height: 48px; margin: calc(-1 * var(--s3)) 0 var(--s2) calc(-1 * var(--s1)); font-weight: 650; text-decoration: none; }
-.back .icon { width: 22px; height: 22px; }
 .program-hero { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s4); }
 .program-hero h1 { margin: 0; font-size: 28px; }
 .program-summary-lg { font-size: 18px; }

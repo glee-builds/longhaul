@@ -212,9 +212,7 @@ export async function render(root, ctx) {
   shell.addEventListener("pointerup", () => audio.unlock()); // iOS pauses audio after a reload, a call or a lock; any tap brings it back
 
   // Large picture; two pictures alternate start and end position.
-  const showPicture = (ex, label) => media.replaceChildren(
-    label ? h("p", { class: "play-media-label" }, label) : null,
-    picture(ex, { size: "hero", swap: true, lazy: false }));
+  const showPicture = (ex) => media.replaceChildren(picture(ex, { size: "hero", swap: true, lazy: false }));
   const ahead = (i) => exOf(steps.slice(i).find((s) => s.exerciseId)); // the next exercise with a picture to show
 
   // ---- step changes ----
@@ -290,6 +288,7 @@ export async function render(root, ctx) {
   function showWork(step) {
     const ex = exOf(step);
     const isWeighted = weighted(ex);
+    if (!isWeighted) shell.dataset.kind = "work-light"; // no weight stepper: room for a bigger picture
     let reps = step.reps?.[1] ?? 0;
     let w = isWeighted ? startWeight(ex.id) : null;
     const each = step.perSide ? " each side" : "";
@@ -387,11 +386,11 @@ export async function render(root, ctx) {
       nextStep.reps ? `${repsWords(nextStep.reps)} reps${next.sides === 2 ? " each side" : ""}` : nextStep.seconds ? `${nextStep.seconds} s` : null,
       next && weightWords(next, nw),
     ].filter(Boolean).join(" · ");
-    showPicture(next ?? ahead(i), "Up next");
+    showPicture(next ?? ahead(i));
     put(
       h("p", { class: "play-kicker" }, "Rest"),
       count,
-      next ? h("div", { class: "play-next" }, h("p", { class: "play-next-name" }, next.name), nextWhat ? h("p", { class: "play-next-what num" }, nextWhat) : null) : null,
+      next ? h("div", { class: "play-next" }, h("p", { class: "play-next-label" }, "Up next"), h("p", { class: "play-next-name" }, next.name), nextWhat ? h("p", { class: "play-next-what num" }, nextWhat) : null) : null,
       h("div", { class: "play-rest-actions" },
         h("button", { class: "btn play-more", type: "button", onclick: () => {
           if (!timer) return;

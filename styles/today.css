@@ -14,7 +14,7 @@
 .today-resume h2 { margin: 0; font-size: 24px; }
 .today-resume .today-go { margin-top: 0; }
 
-.today-other-link { color: var(--cream); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.today-other-link { color: var(--cream); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .today-other-link:hover { text-decoration: underline; }
 .today-switch { min-height: 48px; padding: 8px 16px; }
 .item-body .bar { margin-top: var(--s1); }

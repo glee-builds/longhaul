@@ -91,9 +91,10 @@ export function picture(ex, { size = "sm", swap = false, lazy = true, alt = "" }
   return h("div", { class: `pic pic-${size}` }, img(files[0], null));
 }
 
-// A row of small pictures; decorative, because the names are listed elsewhere on the screen.
+// A row of small pictures near the top of a screen; decorative, because the names are listed elsewhere.
+// Tiles that do not fit wrap onto a hidden second line, so none is ever cut in half.
 export const pictureStrip = (exercises, size = "xs") =>
-  h("div", { class: "pic-strip", "aria-hidden": "true" }, exercises.map((ex) => picture(ex, { size })));
+  h("div", { class: `pic-strip pic-strip-${size}`, "aria-hidden": "true" }, exercises.map((ex) => picture(ex, { size, lazy: false })));
 
 // Thin progress bar. The same numbers must also be written as text nearby.
 export function bar(value, max, label) {

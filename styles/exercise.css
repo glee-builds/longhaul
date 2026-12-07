@@ -1,5 +1,4 @@
 /* exercise page */
-.back { display: inline-flex; align-items: center; min-height: 48px; margin-bottom: var(--s2); }
 .ex-sub { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--cream-dim); margin: var(--s2) 0 0; }
 .cues { margin: 0; padding-left: 22px; }
 .ex-weight { margin-top: var(--s4); font-size: 20px; font-weight: 700; color: var(--amber); }
