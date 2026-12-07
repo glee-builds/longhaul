@@ -1,5 +1,5 @@
 // Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
-const VERSION = "2026-12-07-3";
+const VERSION = "2026-12-07-4";
 const CACHE = `longhaul-${VERSION}`;
 
 // Every app file. tests/sw.test.mjs fails if one is missing here.
@@ -64,6 +64,7 @@ const PRECACHE = [
 
 // The voice clips are listed in sounds/voice/index.json rather than here.
 const VOICE = "sounds/voice/";
+const IMAGES = "images/exercises/";
 
 self.addEventListener("install", (event) => {
   // Not activating here: a new worker waits until the page says so, never mid-workout.
@@ -74,6 +75,9 @@ self.addEventListener("install", (event) => {
     await c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })));
     const index = await (await c.match(VOICE + "index.json")).json();
     await Promise.allSettled(Object.values(index.clips).map((clip) => c.add(new Request(VOICE + clip.file, { cache: "reload" }))));
+    // Exercise pictures are listed in data/exercises.json; best effort, like the clips.
+    const { exercises } = await (await c.match("data/exercises.json")).json();
+    await Promise.allSettled(exercises.flatMap((e) => e.images ?? []).map((f) => c.add(IMAGES + f)));
   })());
 });
 
@@ -97,7 +101,7 @@ self.addEventListener("fetch", (event) => {
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res.ok && new URL(req.url).pathname.includes("/" + VOICE)) cache.put(req, res.clone());
+      if (res.ok && [VOICE, IMAGES].some((dir) => new URL(req.url).pathname.includes("/" + dir))) cache.put(req, res.clone());
       return res;
     } catch (err) {
       if (req.mode === "navigate") { const home = await cache.match("index.html"); if (home) return home; }
