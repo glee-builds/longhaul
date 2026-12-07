@@ -113,11 +113,12 @@ test('set-short, rest-next and the fixed lines resolve to recorded clips', () =>
     }
   }
   assert.deepEqual(clipsFor('set-short', { set: 2, sets: 3, reps: 12, weight: 20 }), ['set-2-of-3', 'r-12', 'w-20']);
-  for (const id of ['halfway', 'workout-start', 'workout-done', ...Object.keys(CLIP_TEXT).filter((k) => k !== 'rest-next')]) {
+  for (const id of ['halfway', 'workout-start', 'workout-done', ...Object.keys(CLIP_TEXT).filter((k) => k !== 'rest-next' && k !== 'slow-tempo')]) {
     assert.deepEqual(clipsFor(id, {}), [id]);
     allExist([id], id);
   }
-  for (const [id, text] of Object.entries(CLIP_TEXT)) assert.equal(clips[id].text, text);
+  // slow-tempo is recorded later: until then say() falls back to the built-in voice.
+  for (const [id, text] of Object.entries(CLIP_TEXT)) if (clips[id] || id !== 'slow-tempo') assert.equal(clips[id].text, text);
   for (const id of ['halfway', 'workout-start']) assert.equal(clips[id].text, lines[id]);
 });
 
