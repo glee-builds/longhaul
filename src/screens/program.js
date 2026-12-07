@@ -1,5 +1,8 @@
-import { h, toast } from "../ui.js";
-import { repsText, timedText, plural } from "./programs.js";
+import { h, toast, picture, bar, badge, icon } from "../ui.js";
+import { programStatus, workoutCounts } from "../engine/programs.js";
+import { repsText, timedText, plural, levelTag, statusLine, patternWords } from "./programs.js";
+
+const fmtDay = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 // In-page confirm dialog (not window.confirm). Resolves true or false.
 function confirmDialog({ title, body, yes }) {
@@ -22,60 +25,84 @@ function confirmDialog({ title, body, yes }) {
   });
 }
 
-function workoutCard(workout, data) {
+function workoutCard(workout, data, { count, last }, isNext) {
   const lifts = workout.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown");
   const rows = lifts.flatMap((b) => b.items.map((it) => {
+    const ex = data.exercisesById[it.exerciseId];
     const what = it.seconds != null ? `${it.seconds} seconds` : repsText(it.reps);
-    return h("li", null, h("span", null, data.exercisesById[it.exerciseId]?.name ?? it.exerciseId),
-      h("span", null, timedText(b) ? `${what}, ${timedText(b)}` : `${plural(b.rounds ?? 1, "round")} of ${what}`));
+    return h("li", { class: "item" },
+      picture(ex, { size: "sm" }),
+      h("div", { class: "item-body" },
+        h("span", { class: "item-title" }, ex?.name ?? it.exerciseId),
+        h("span", { class: "item-sub" }, timedText(b) ? `${what}, ${timedText(b)}` : `${plural(b.rounds ?? 1, "round")} of ${what}`)));
   }));
-  return h("section", { class: "card workout" }, h("h3", null, workout.name), h("ul", null, rows),
-    lifts.length < workout.blocks.length && h("p", { class: "muted extras" }, "Warm-up and cool-down included"));
+  return h("section", { class: `card workout${isNext ? " is-next" : ""}`, "aria-label": workout.name },
+    h("div", { class: "workout-top" },
+      h("h3", null, workout.name),
+      isNext && h("span", { class: "badge badge-current" }, icon("play", "icon badge-icon"), "Next")),
+    h("p", { class: "muted small workout-done num" }, count ? `Done ${plural(count, "time")} · last ${fmtDay(last)}` : "Not done yet"),
+    h("ul", { class: "rows" }, rows),
+    lifts.length < workout.blocks.length && h("p", { class: "muted small extras" }, "Warm-up and cool-down included"));
 }
 
 export async function render(root, ctx) {
-  const program = ctx.data.programsById[ctx.params.id];
+  const { data, state, store } = ctx;
+  const program = data.programsById[ctx.params.id];
   if (!program) {
     root.append(h("h1", null, "Program not found"),
       h("div", { class: "card stack" }, h("p", null, "We could not find that program. It may have been removed."),
         h("a", { class: "btn btn-primary", href: "#/programs" }, "See all programs")));
     return;
   }
-  const enrollment = await ctx.store.get("enrollments", program.id);
-  const active = !!enrollment?.active;
-  const done = enrollment?.sessionsDone ?? 0;
+  const enrollment = await store.get("enrollments", program.id);
+  const status = programStatus(program, enrollment);
+  const current = await state.getActive(store, data);
+  const other = current && current.program.id !== program.id ? current.program : null;
+  const counts = workoutCounts(program, await store.all("sessions"));
+  const nextIdx = enrollment && status.state !== "completed" ? enrollment.nextWorkoutIndex % program.workouts.length : -1;
+  const session = status.done + 1;
 
-  const run = async (fn) => {
-    try { await fn(); ctx.go("#/today"); } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
+  const run = async (fn, msg) => {
+    try { await fn(); if (msg) toast(msg); ctx.go("#/today"); } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
   };
-  const act = async () => {
-    const now = ctx.now();
-    if (!enrollment) return run(() => ctx.state.join(ctx.store, ctx.data, program.id, now));
-    if (!active) {
-      const yes = await confirmDialog({
-        title: `Switch to ${program.name}?`,
-        body: `Your current program is paused, not erased. ${program.name} picks up where you left off, at session ${done + 1}. No workout history is deleted.`,
-        yes: "Switch to this program",
-      });
-      return yes && run(() => ctx.state.join(ctx.store, ctx.data, program.id, now));
-    }
+  const kept = other ? ` Your place in ${other.name} is kept.` : "";
+  const join = () => run(() => state.join(store, data, program.id, ctx.now()), `Now on ${program.name}, session ${session}.${kept}`);
+  const again = () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.${kept}`);
+  const restart = async () => {
     const yes = await confirmDialog({
       title: "Restart from session 1?",
-      body: `You will go back to session 1 of ${program.name}. No workout history is deleted; past workouts stay in your Progress list.`,
+      body: `You are at session ${session} of ${program.sessions}. Restarting goes back to session 1 of ${program.name}. No workout history is deleted; past workouts stay in Progress.`,
       yes: "Restart from session 1",
     });
-    return yes && run(() => ctx.state.restart(ctx.store, program.id, now));
+    if (yes) again();
   };
 
-  root.append(h("div", null,
-    h("h1", null, program.name),
-    h("p", null, program.summary),
-    done > 0 && h("p", { class: "muted" }, `${Math.min(done, program.sessions)} of ${program.sessions} done`),
-    h("div", { class: "stack" },
-      h("button", { type: "button", class: `btn btn-block ${active ? "" : "btn-primary"}`, onclick: act },
-        !enrollment ? "Start this program" : active ? "Restart from session 1" : "Switch to this program"),
-      enrollment && !active && h("p", { class: "muted" }, "Switching resumes where you left off in this program."),
-      h("h2", null, `${plural(program.sessions, "session")}, ${plural(program.workouts.length, "workout")}`),
-      program.workouts.map((w) => workoutCard(w, ctx.data)))));
+  // One primary action; restarting a program with progress is a separate, quieter step with a confirm.
+  let primary;
+  if (status.state === "completed") primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: again }, "Do it again");
+  else if (status.active) primary = h("a", { class: "btn btn-primary btn-block", href: "#/preview" }, icon("play"), `Go to session ${session}`);
+  else if (status.done > 0) primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: join }, `Resume at session ${session} of ${program.sessions}`);
+  else primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: join }, "Start this program");
+  const canRestart = status.done > 0 && status.state !== "completed";
+
+  root.append(
+    h("a", { class: "back", href: "#/programs" }, icon("back"), "Programs"),
+    h("header", { class: "program-hero" },
+      picture(data.exercisesById[data.programPics[program.id]], { size: "lg", lazy: false }),
+      h("div", { class: "stack-s" },
+        h("h1", null, program.name),
+        h("p", { class: "program-meta" }, badge(status.state), levelTag(program.level)))),
+    h("p", { class: "program-summary-lg" }, program.summary),
+    h("div", { class: "card stack program-status" },
+      h("p", { class: "program-status-line num" }, h("strong", null, statusLine(status)),
+        status.state !== "not-started" && status.state !== "completed" && status.completions > 0 ? h("span", { class: "muted" }, ` · completed ${plural(status.completions, "time")} before`) : null),
+      status.state !== "not-started" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`),
+      status.lastCompletedAt && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
+      other && !status.active && h("p", { class: "muted small" }, `You are on ${other.name} now. Switching keeps your place there.`),
+      primary,
+      canRestart && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: restart }, "Restart from session 1")),
+    h("h2", null, `${plural(program.sessions, "session")}, ${plural(program.workouts.length, "workout")} in rotation`),
+    h("p", { class: "muted" }, patternWords(program.pattern)),
+    h("div", { class: "cols program-workouts" }, program.workouts.map((w, i) => workoutCard(w, data, counts[w.id], i === nextIdx))));
   return () => document.querySelectorAll("[data-dialog]").forEach((d) => d.cancel());
 }

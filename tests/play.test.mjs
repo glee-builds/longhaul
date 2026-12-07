@@ -6,7 +6,7 @@ import * as state from '../src/state.js';
 import {
   loggable, nextIndex, backIndex, setsBefore, remaining, duration, holdPhase, dueCues,
   applyWeightOverride, weightOf, setFor, backDraft, SWITCH_SEC,
-  tempoWords, safeSpeak, timerToDraft, timerFromDraft,
+  tempoWords, safeSpeak, timerToDraft, timerFromDraft, skipDraft, whereText,
 } from '../src/screens/play.js';
 import { expandWorkout } from '../src/engine/sequence.js';
 import { CLIP_TEXT, clipsFor } from '../src/audio.js';
@@ -188,4 +188,33 @@ test('safeSpeak swallows a throw and a rejection', async () => {
   const ok = safeSpeak((a) => Promise.resolve(a));
   await unknown('x'); await rejects('x');
   assert.equal(await ok(7), 7);
+});
+
+test('Skip passes a set without logging it, and Back past it stays exact', async () => {
+  const { plan, draft: d0 } = await setup();
+  const steps = plan.steps;
+  const doStep = (draft) => (loggable(steps[draft.stepIndex])
+    ? { ...draft, stepIndex: nextIndex(steps, draft.stepIndex), sets: [...draft.sets, setFor(steps[draft.stepIndex], draft)] }
+    : { ...draft, stepIndex: nextIndex(steps, draft.stepIndex) });
+  let draft = d0;
+  while (!loggable(steps[draft.stepIndex])) draft = skipDraft(steps, draft); // skipping intros logs nothing, marks nothing
+  assert.equal(draft.skipped, undefined);
+  const first = draft.stepIndex;
+  draft = skipDraft(steps, draft); // skip the first set
+  assert.deepEqual([draft.sets.length, draft.skipped], [0, [first]]);
+  while (!loggable(steps[draft.stepIndex])) draft = doStep(draft);
+  const second = draft.stepIndex;
+  draft = doStep(draft); // log the second
+  assert.equal(draft.sets.length, 1);
+  const back1 = backDraft(steps, draft);
+  assert.deepEqual([back1.stepIndex, back1.sets.length, back1.skipped], [second, 0, [first]]);
+  const back2 = backDraft(steps, back1);
+  assert.deepEqual([back2.stepIndex, back2.sets.length, back2.skipped], [first, 0, []]);
+  assert.equal(setsBefore(steps, second, [first]), setsBefore(steps, second) - 1);
+});
+
+test('whereText counts steps without the done step and rounds the minutes', () => {
+  const steps = [{}, {}, {}, { kind: 'done' }];
+  assert.equal(whereText(steps, 0, 18 * 60 + 10), 'Step 1 of 3 · about 18 min left');
+  assert.equal(whereText(steps, 2, 20), 'Step 3 of 3 · almost done');
 });

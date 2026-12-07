@@ -1,12 +1,23 @@
-/* preview screen styles */
-.block h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--cream-dim); margin: var(--s5) 0 var(--s2); }
-.ex-list { list-style: none; margin: 0; padding: 0; }
-.ex { padding: var(--s3) 0; border-top: 1px solid var(--green-3); }
-.ex:first-child { border-top: 0; }
-.ex-link { display: inline-block; min-height: 44px; line-height: 44px; color: inherit; }
-.ex .need { color: var(--amber); font-weight: 650; }
+/* preview screen */
+.preview-mins { display: flex; align-items: center; gap: var(--s2); }
+.preview-mins .icon { width: 20px; height: 20px; }
+.block h2 { margin: var(--s5) 0 var(--s2); }
+.ex-list { padding-top: var(--s1); padding-bottom: var(--s1); }
+.ex + .ex { border-top: 1px solid var(--green-3); }
+.ex-link { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.ex-link:hover { text-decoration: underline; }
+.ex-weight { font-size: 16px; font-weight: 700; color: var(--amber); }
+.ex-weight.need::before { content: "\26A0\FE0E  "; }
+.ex-change { flex: none; min-height: 48px; padding: 8px 10px; color: var(--amber); }
 .eased { border-left: 6px solid var(--amber); }
-.stepper { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); }
-.stepper .btn { min-width: 56px; font-size: 24px; }
+.ex .stepper { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s3); }
+.ex .stepper .btn { min-width: 56px; font-size: 24px; }
 .stepper-value { flex: 1; text-align: center; font-size: 22px; font-weight: 700; }
-.start { margin-top: var(--s5); }
+/* The start button stays in reach above the tab bar while the list scrolls. */
+.preview-go {
+  position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 5;
+  margin: var(--s5) calc(-1 * var(--s4)) 0; padding: var(--s3) var(--s4);
+  background: linear-gradient(to top, var(--green) 70%, rgba(20, 52, 47, 0));
+  display: flex; flex-direction: column; gap: var(--s2);
+}
+.preview-go > * { margin: 0; }

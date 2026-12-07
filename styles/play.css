@@ -1,54 +1,132 @@
-/* play screen: readable from two meters away; fits 375x667 without scrolling on work and rest steps */
-.play { display: flex; flex-direction: column; gap: var(--s3); min-height: calc(100vh - var(--s5) - var(--s6) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-.play-progress { height: 6px; border-radius: 3px; background: var(--green-3); overflow: hidden; }
-.play-progress-fill { height: 100%; width: 0; background: var(--amber); transition: width .3s ease; }
-.play-bar { display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--s3)); }
-.play-stage { flex: 1; display: flex; flex-direction: column; gap: var(--s3); text-align: center; }
+/* Workout player: read from a metre or two away, worked with one thumb.
+   Top: progress. Middle: picture, then the step. Bottom: one big action, then the fixed Back / Pause / Skip bar. */
+body.no-nav main#app[data-screen="play"] { padding-top: var(--s3); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.play {
+  --bar-h: 80px;
+  display: flex; flex-direction: column; gap: var(--s3);
+  min-height: calc(100vh - var(--s3) - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.play-top { display: flex; flex-direction: column; gap: 6px; }
+.play-progress .bar-fill { transition: width .3s ease; }
+.play-where { margin: 0; font-size: 15px; font-weight: 600; color: var(--cream-dim); }
+
+.play-main { flex: 1; display: flex; flex-direction: column; gap: var(--s3); }
+.play-media { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+.play-media:empty { display: none; }
+/* Picture size by step: lifter-paced sets need room for the steppers, other steps can show more picture. */
+.pic-hero { --pic: min(calc(100vw - 32px), 40vh, 440px); border-radius: 22px; }
+.play[data-kind="work"] .pic-hero { --pic: min(calc(100vw - 32px), 27vh, 440px); }
+.play[data-kind="rest"] .pic-hero { --pic: min(calc(100vw - 32px), 30vh, 440px); }
+
+.play-stage { flex: 1; display: flex; flex-direction: column; gap: var(--s2); text-align: center; }
 .play-stage > * { margin: 0; }
 .play-kicker { font-size: 20px; font-weight: 650; color: var(--cream-dim); min-height: 1.45em; }
-.play-name { font-size: clamp(34px, 10vw, 48px); line-height: 1.1; margin: 0; }
-.play-target, .play-next, .play-phase { font-size: 22px; font-weight: 600; }
-.play-tip { color: var(--cream-dim); text-align: left; }
-.play-cues { text-align: left; margin: 0; padding-left: 1.4em; display: grid; gap: var(--s1); }
-.play-num { font-size: 96px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.play-count { font-size: clamp(96px, 30vw, 160px); }
-.play-stepper { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: var(--s2); }
+.play-name { font-size: clamp(30px, 8.5vw, 48px); line-height: 1.08; margin: 0; letter-spacing: -.02em; }
+.play-target { font-size: clamp(40px, 12vw, 64px); font-weight: 780; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.play-weight { font-size: 28px; font-weight: 720; color: var(--amber); font-variant-numeric: tabular-nums; }
+.play-phase { font-size: 24px; font-weight: 650; }
+.play-phase:empty { display: none; }
+.play-tip { color: var(--cream-dim); font-size: 18px; max-width: 34em; margin-left: auto; margin-right: auto; }
+.play-tempo { font-size: 18px; font-weight: 650; color: var(--amber); }
+.play-num { font-size: 96px; font-weight: 780; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.play-count { font-size: clamp(104px, 32vw, 168px); }
+.play-stepper { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: var(--s2); }
 .play-stepper-value { display: flex; flex-direction: column; align-items: center; }
-.play-step-btn { min-height: 72px; padding: 0; font-size: 36px; }
-.play-unit { font-size: 16px; color: var(--cream-dim); }
-.play-weight-num { font-size: 40px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.play-plates { font-size: 15px; margin-top: calc(-1 * var(--s2)); }
-.play-done { min-height: 72px; font-size: 26px; margin-top: auto; }
-.play-rest-actions { justify-content: center; }
-.play-rest-actions .btn { flex: 1; }
+.play-step-btn { min-height: 76px; padding: 0; font-size: 38px; border-radius: 18px; border-color: var(--green-3); background: var(--green-2); }
+.play-unit { font-size: 16px; color: var(--cream-dim); font-weight: 600; }
+.play-weight-num { font-size: 40px; font-weight: 760; line-height: 1.1; color: var(--amber); }
+.play-stepper-weight .play-step-btn { min-height: 60px; font-size: 32px; }
+.play-plates { font-size: 15px; margin-top: calc(-1 * var(--s1)); }
+.play-primary { min-height: 76px; font-size: 26px; margin-top: auto; border-radius: 18px; }
+.play-primary .icon { width: 28px; height: 28px; stroke-width: 2.6; }
+.play-next { display: flex; flex-direction: column; gap: 2px; }
+.play-next > * { margin: 0; }
+.play-next-label { font-size: 16px; font-weight: 700; color: var(--amber); }
+.play-next-name { font-size: 28px; font-weight: 750; line-height: 1.15; }
+.play-next-what { font-size: 20px; font-weight: 600; color: var(--cream-dim); }
+.play-rest-actions { display: grid; grid-template-columns: 112px 1fr; gap: var(--s2); margin-top: auto; }
+.play-rest-actions .play-primary { margin-top: 0; }
+.play-more { min-height: 76px; border-radius: 18px; font-size: 20px; }
+.play-items { text-align: left; }
 .play.is-paused .play-count, .play.is-paused .play-phase { opacity: .4; }
 .play-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.play-dialog-backdrop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: var(--s4); background: rgba(0, 0, 0, .55); }
+
+/* The fixed bar: always the same three buttons in the same place. */
+.play-controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s2);
+  padding: var(--s2) calc(var(--s3) + env(safe-area-inset-right)) calc(var(--s2) + env(safe-area-inset-bottom)) calc(var(--s3) + env(safe-area-inset-left));
+  background: var(--green-deep); border-top: 1px solid var(--green-3);
+}
+.play-ctrl {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 64px; border: 0; border-radius: 14px; background: var(--green-2); color: var(--cream);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.play-ctrl .icon { width: 26px; height: 26px; stroke-width: 2.4; }
+.play-ctrl[aria-pressed="true"] { background: var(--amber); color: var(--green); }
+.play-ctrl[aria-pressed="true"] .icon { fill: currentColor; }
+.play-ctrl[disabled] { opacity: .4; cursor: default; }
+.play-ctrl:active { transform: scale(.97); }
+
+/* Paused: a full-screen sheet with the one way back in on top. */
+.play-sheet {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));
+  background: var(--sunrise), var(--green-deep);
+}
+.play-sheet[hidden] { display: none; }
+.play-sheet-box { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: var(--s4); text-align: center; }
+.play-sheet-box > * { margin: 0; }
+.play-sheet-title { display: flex; align-items: center; justify-content: center; gap: var(--s3); font-size: 56px; font-weight: 800; letter-spacing: -.02em; }
+.play-sheet-title .icon { width: 48px; height: 48px; stroke-width: 3; color: var(--amber); }
+.play-sheet-name { font-size: 26px; font-weight: 700; }
+.play-sheet-name:empty, .play-sheet-time:empty { display: none; }
+.play-sheet-resume { min-height: 88px; font-size: 30px; border-radius: 20px; margin-top: var(--s4); }
+.play-sheet-resume .icon { width: 32px; height: 32px; fill: currentColor; }
+
+.play-dialog-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--s4); background: rgba(5, 15, 13, .7); }
 .play-dialog { width: 100%; max-width: 420px; }
 .play-dialog h2 { margin: 0; }
-@media (prefers-reduced-motion: reduce) { .play-progress-fill { transition: none; } }
-.play-tempo { font-size: 18px; font-weight: 600; color: var(--amber); }
+@media (prefers-reduced-motion: reduce) { .play-progress .bar-fill { transition: none; } }
 
-/* Small tablets: bigger numerals and name, same single centred column. */
+/* Short phones: less picture, never push the action off screen. */
+@media (max-height: 700px) {
+  .play[data-kind="work"] .pic-hero { --pic: 20vh; }
+  .play-num { font-size: 80px; }
+  .play-step-btn { min-height: 64px; }
+}
+
+/* Small tablets, portrait: the same column, bigger everything. */
 @media (min-width: 744px) {
-  .play { gap: var(--s4); }
-  .play-stage { gap: var(--s4); }
-  .play-name { font-size: 60px; }
+  main#app[data-screen="play"] { max-width: 720px; }
+  .play-controls { left: 50%; right: auto; width: min(100%, 760px); transform: translateX(-50%); border: 1px solid var(--green-3); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+  .play-ctrl { min-height: 72px; font-size: 18px; }
+  .pic-hero { --pic: min(560px, 40vh); }
+  .play[data-kind="work"] .pic-hero { --pic: min(560px, 30vh); }
+  .play-name { font-size: 56px; }
   .play-kicker { font-size: 24px; }
-  .play-target, .play-next, .play-phase { font-size: 28px; }
-  .play-tempo { font-size: 22px; }
+  .play-target { font-size: 76px; }
+  .play-weight { font-size: 34px; }
   .play-num { font-size: 128px; }
   .play-count { font-size: 200px; }
-  .play-stepper { grid-template-columns: 88px 1fr 88px; }
+  .play-stepper { grid-template-columns: 96px 1fr 96px; }
   .play-step-btn { min-height: 88px; font-size: 44px; }
   .play-weight-num { font-size: 52px; }
-  .play-unit { font-size: 18px; }
-  .play-done { min-height: 88px; font-size: 32px; }
-  .play-bar { margin: 0 calc(-1 * var(--s4)); }
+  .play-primary { min-height: 88px; font-size: 32px; }
+  .play-more { min-height: 88px; }
+  .play-rest-actions { grid-template-columns: 160px 1fr; }
 }
-/* Landscape tablets are short: keep the numerals from pushing the buttons off screen. */
-@media (min-width: 1024px) and (max-height: 860px) {
+
+/* Landscape tablets: picture on the left, the step and its action on the right. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  main#app[data-screen="play"] { max-width: 1100px; }
+  .play-controls { width: min(100%, 1100px); }
+  .play-main { flex-direction: row; align-items: stretch; gap: var(--s6); }
+  .play-media { flex: none; justify-content: center; }
+  .pic-hero, .play[data-kind="work"] .pic-hero, .play[data-kind="rest"] .pic-hero { --pic: min(480px, calc(100vh - 230px)); }
+  .play-stage { justify-content: center; }
   .play-name { font-size: 48px; }
-  .play-count { font-size: 150px; }
+  .play-count { font-size: 160px; }
   .play-num { font-size: 104px; }
 }

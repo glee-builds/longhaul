@@ -1,4 +1,4 @@
-import { h, clear, fmtWeight } from "../ui.js";
+import { h, clear, fmtWeight, picture, icon } from "../ui.js";
 import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
 import { repsText, timedText, plural } from "./programs.js";
 
@@ -25,9 +25,9 @@ export async function render(root, ctx) {
   const { state, data, store } = ctx;
   if (state.loadDraft()) {
     root.append(h("h1", null, "Workout in progress"),
-      h("div", { class: "card stack" },
+      h("div", { class: "card hero stack" },
         h("p", null, "You already have a workout going. Finish it before starting another."),
-        h("a", { class: "btn btn-primary btn-block", href: "#/play" }, "Resume")));
+        h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
     return;
   }
   const plan = await state.planWorkout(store, data, ctx.now());
@@ -57,10 +57,13 @@ export async function render(root, ctx) {
     const text = weightText(ex, w);
     const weighted = isWeighted(ex);
     return h("li", { class: "ex" },
-      h("div", { class: "row spread" },
-        h("div", null, h("strong", null, ex ? h("a", { class: "ex-link", href: `#/exercise/${encodeURIComponent(id)}` }, ex.name) : id),h("div", { class: "muted" }, setsText(block, item, ex)),
-          text && h("div", { class: w == null && weighted ? "need" : "" }, text)),
-        weighted && w != null && h("button", { type: "button", class: "btn btn-quiet", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
+      h("div", { class: "item" },
+        picture(ex, { size: "sm" }),
+        h("div", { class: "item-body" },
+          ex ? h("a", { class: "item-title ex-link", href: `#/exercise/${encodeURIComponent(id)}` }, ex.name) : h("span", { class: "item-title" }, id),
+          h("span", { class: "item-sub" }, setsText(block, item, ex)),
+          text && h("span", { class: weighted ? `ex-weight${w == null ? " need" : ""}` : "item-sub" }, w == null && weighted ? "Needs a starting weight" : text)),
+        weighted && w != null && h("button", { type: "button", class: "btn btn-quiet ex-change", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
       weighted && (w == null || open.has(id)) && stepper(id, ex));
   };
 
@@ -68,14 +71,17 @@ export async function render(root, ctx) {
     const y = window.scrollY;
     clear(root);
     root.append(h("div", null,
+      h("a", { class: "back", href: "#/today" }, icon("back"), "Today"),
+      h("p", { class: "kicker" }, `${plan.program.name} · session ${plan.sessionNumber} of ${plan.program.sessions}`),
       h("h1", null, plan.workout.name),
-      h("p", { class: "muted" }, `About ${plural(plan.minutes, "minute")}`),
+      h("p", { class: "muted preview-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
       eased && h("p", { class: "card eased" }, "It has been a while, so weights start a little lighter today."),
       plan.workout.blocks.map((b) => h("section", { class: "block" },
         h("h2", null, HEADINGS[b.type] ?? "Lifts"),
-        h("ul", { class: "ex-list" }, b.items.map((it) => row(b, it))))),
-      h("button", { type: "button", class: "btn btn-primary btn-block start", disabled: needsChoice(), onclick: start }, "Start workout"),
-      needsChoice() && h("p", { class: "muted" }, "Choose a starting weight for each lift marked above to begin.")));
+        h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),
+      h("div", { class: "preview-go" },
+        needsChoice() && h("p", { class: "muted small" }, "Choose a starting weight for each lift marked above to begin."),
+        h("button", { type: "button", class: "btn btn-primary btn-block start", disabled: needsChoice(), onclick: start }, icon("play"), "Start workout"))));
     window.scrollTo(0, y);
   }
 

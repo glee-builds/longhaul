@@ -1,5 +1,8 @@
-import { h } from "../ui.js";
+import { h, clear, toast, picture, pictureStrip, bar, icon } from "../ui.js";
 import { weekSummary } from "../engine/schedule.js";
+import { weekRings } from "../engine/stats.js";
+import { groupPrograms, liftIds, programStatus } from "../engine/programs.js";
+import { expandWorkout } from "../engine/sequence.js";
 import { plural } from "./programs.js";
 
 const ago = (d) => (d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`);
@@ -13,40 +16,103 @@ export function weekLine({ sessions, sets, daysSinceLast }) {
   return parts.join(" · ");
 }
 
+// The workout left mid-way: where it stands and what is on screen when it resumes.
+function resumeCard(ctx, draft, restScale) {
+  const { data } = ctx;
+  const program = data.programsById[draft.programId];
+  const workout = program?.workouts.find((w) => w.id === draft.workoutId);
+  let where = null, ex = null;
+  try {
+    const steps = expandWorkout(workout, data.exercisesById, { restScale });
+    const i = Math.min(draft.stepIndex ?? 0, steps.length - 1);
+    where = `Step ${i + 1} of ${steps.length - 1}`;
+    ex = data.exercisesById[steps.slice(i).find((s) => s.exerciseId)?.exerciseId];
+  } catch { /* an old or removed workout: the player explains */ }
+  return h("section", { class: "card hero today-resume", "aria-labelledby": "resume-h" },
+    h("div", { class: "today-resume-top" },
+      picture(ex, { size: "md", lazy: false }),
+      h("div", { class: "stack-s" },
+        h("h2", { id: "resume-h" }, "Workout in progress"),
+        h("p", { class: "muted" }, [workout?.name, where].filter(Boolean).join(" · ")))),
+    h("a", { class: "btn btn-primary btn-block today-go", href: "#/play" }, icon("play"), "Resume workout"));
+}
+
 export async function render(root, ctx) {
   const { store, data, state } = ctx;
   const draft = state.loadDraft();
+  const settings = await state.getSettings(store);
   const active = await state.getActive(store, data);
   const sessions = await store.all("sessions");
-  const week = h("p", { class: "muted week-line" }, weekLine(weekSummary(sessions, ctx.now())));
+  const enrollments = await store.all("enrollments");
+  const exOf = (id) => data.exercisesById[id];
+  const rerender = async () => { clear(root); await render(root, ctx); };
+  const run = async (fn, msg) => {
+    try { await fn(); toast(msg); await rerender(); } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
+  };
 
-  const out = [h("h1", null, "Today")];
-  if (draft) {
-    out.push(h("section", { class: "card stack resume-card" },
-      h("h2", null, "Workout in progress"),
-      h("p", null, "You have a workout waiting. Pick up right where you stopped."),
-      h("a", { class: "btn btn-primary btn-block", href: "#/play" }, "Resume workout")));
-  }
+  const main = [];
+  if (draft) main.push(resumeCard(ctx, draft, settings.restScale));
 
+  const status = active && programStatus(active.program, active.enrollment);
   if (!active) {
-    out.push(h("section", { class: "card stack" },
-      h("h2", null, "Pick a program"),
-      h("p", null, "Choose a program and Longhaul will plan each workout for you, one session at a time."),
+    main.push(h("section", { class: "card hero stack", "aria-labelledby": "pick-h" },
+      h("h2", { id: "pick-h" }, "Pick a program"),
+      h("p", null, "Choose a program and Longhaul plans each workout for you, one session at a time."),
+      pictureStrip(data.programs.slice(0, 6).map((p) => exOf(data.programPics[p.id])), "sm"),
       h("a", { class: `btn btn-block ${draft ? "" : "btn-primary"}`, href: "#/programs" }, "Browse programs")));
-  } else if (active.enrollment.sessionsDone >= active.program.sessions) {
-    out.push(h("section", { class: "card stack" },
-      h("h2", null, "Program complete"),
-      h("p", null, `You finished all ${active.program.sessions} sessions of ${active.program.name}. Well done.`),
-      h("a", { class: "btn btn-primary btn-block", href: "#/programs" }, "Pick the next program"),
-      h("a", { class: "btn btn-block", href: "#/preview" }, "Keep going with this one")));
+  } else if (status.state === "completed") {
+    const { program } = active;
+    main.push(h("section", { class: "card hero stack", "aria-labelledby": "done-h" },
+      h("p", { class: "kicker" }, program.name),
+      h("h2", { id: "done-h", class: "today-title" }, "Program complete"),
+      h("p", null, `You finished all ${program.sessions} sessions. Well done.${status.completions > 1 ? ` Completed ${plural(status.completions, "time")} so far.` : ""}`),
+      bar(status.done, status.total, "Sessions done"),
+      h("button", { type: "button", class: `btn btn-block ${draft ? "" : "btn-primary"}`, onclick: () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.`) }, "Do it again"),
+      h("a", { class: "btn btn-block", href: "#/programs" }, "Pick another program"),
+      h("a", { class: "btn btn-quiet btn-block", href: "#/preview" }, "Keep going with this one")));
   } else {
     const plan = await state.planWorkout(store, data, ctx.now());
-    out.push(h("section", { class: "card stack" },
-      h("p", { class: "muted today-program" }, active.program.name),
-      h("h2", { class: "today-session" }, `Session ${plan.sessionNumber} of ${active.program.sessions}`),
-      h("p", { class: "today-workout" }, `${plan.workout.name} · about ${plural(plan.minutes, "minute")}`),
-      h("a", { class: `btn btn-block ${draft ? "" : "btn-primary"}`, href: "#/preview" }, "Start")));
+    const { program } = active;
+    const sameAsDraft = draft && draft.programId === program.id && draft.workoutId === plan.workout.id;
+    if (sameAsDraft) { // the resume card above already is this session: show only where the program stands
+      main.push(h("section", { class: "card stack", "aria-labelledby": "next-h" },
+        h("h2", { id: "next-h" }, program.name),
+        h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}, in progress`),
+        bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)));
+    } else main.push(h("section", { class: "card hero stack today-next", "aria-labelledby": "next-h" },
+      h("p", { class: "kicker" }, program.name),
+      h("div", { class: "stack-s" },
+        h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}`),
+        bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)),
+      h("h2", { id: "next-h", class: "today-title" }, plan.workout.name),
+      h("p", { class: "muted today-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
+      pictureStrip(liftIds(plan.workout).map(exOf), "sm"),
+      h("a", { class: `btn btn-block today-go ${draft ? "" : "btn-primary"}`, href: "#/preview" }, !draft && icon("play"), "Start")));
   }
-  out.push(week);
-  root.append(...out);
+
+  // This week, from the same numbers as the Progress rings.
+  const week = weekRings(sessions, ctx.now());
+  const side = [h("section", { class: "card stack", "aria-labelledby": "week-h" },
+    h("h2", { id: "week-h" }, "This week"),
+    h("div", { class: "stack-s" },
+      h("p", { class: "today-week num" }, h("strong", null, `${week.sessions} of ${week.sessionGoal}`), " workouts"),
+      bar(Math.min(week.sessions, week.sessionGoal), week.sessionGoal, "Workouts this week")),
+    h("p", { class: "muted small" }, weekLine(weekSummary(sessions, ctx.now()))))];
+
+  // Programs with progress that are not the current one: one tap to switch back.
+  const others = groupPrograms(data.programs, enrollments).inProgress;
+  if (others.length) {
+    side.push(h("section", { class: "card", "aria-labelledby": "others-h" },
+      h("h2", { id: "others-h" }, "Your other programs"),
+      h("ul", { class: "rows" }, others.map(({ program, status: st }) => h("li", { class: "item" },
+        picture(exOf(data.programPics[program.id]), { size: "sm" }),
+        h("div", { class: "item-body" },
+          h("a", { class: "item-title today-other-link", href: `#/program/${encodeURIComponent(program.id)}` }, program.name),
+          h("span", { class: "item-sub num" }, `${st.done} of ${st.total} done`),
+          bar(st.done, st.total, `${program.name}: ${st.done} of ${st.total} sessions done`)),
+        h("button", { type: "button", class: "btn today-switch", "aria-label": `Resume ${program.name} at session ${st.done + 1}`,
+          onclick: () => run(() => state.join(store, data, program.id, ctx.now()), `Back to ${program.name}, session ${st.done + 1}.`) }, "Resume"))))));
+  }
+
+  root.append(h("h1", null, "Today"), h("div", { class: "cols today-cols" }, h("div", { class: "stack" }, main), h("div", { class: "stack" }, side)));
 }

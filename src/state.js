@@ -176,14 +176,16 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
     }
   }
 
-  const enrollment = await store.get('enrollments', draft.programId);
+  let enrollment = await store.get('enrollments', draft.programId);
   if (enrollment && enrollment.lastSessionId !== draft.id) {
-    await store.put('enrollments', { ...advance(program, enrollment, now), lastSessionId: draft.id }, now);
+    enrollment = await store.put('enrollments', { ...advance(program, enrollment, now), lastSessionId: draft.id }, now);
   }
+  // This session finished the program (also true after a crash between the two writes).
+  const programComplete = enrollment?.lastSessionId === draft.id && enrollment.sessionsDone === program.sessions;
   // Written last: its presence means everything above is done.
   const session = await store.put('sessions', {
     id: draft.id, date: now, startedAt: draft.startedAt, programId: draft.programId, workoutId: draft.workoutId,
-    sets: draft.sets, changes, bests,
+    sets: draft.sets, changes, bests, ...(programComplete ? { programComplete: true } : {}),
   }, now);
   clearDraft(storage);
   return { session, changes, bests };

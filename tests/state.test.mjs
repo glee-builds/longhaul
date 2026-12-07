@@ -364,3 +364,36 @@ test('a light day (loadFactor) uses a lighter weight and leaves the working weig
   assert.ok(light < heavy, `${light} < ${heavy}`);
   assert.equal((await store.get('exerciseStates', 'goblet-squat')).weight, heavy);
 });
+
+// ---- program progress across switches and completions ----
+
+test('starting another program never wipes progress; resuming picks up the same session', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  await session(store, day(1));
+  await session(store, day(2));
+  await state.join(store, data, 'push-pull-strength', day(3));
+  await session(store, day(4));
+  const fbf = await store.get('enrollments', FBF);
+  assert.deepEqual([fbf.active, fbf.sessionsDone, fbf.nextWorkoutIndex], [false, 2, 2]);
+  await state.join(store, data, FBF, day(5));
+  assert.equal((await state.planWorkout(store, data, day(5))).sessionNumber, 3);
+  const pps = await store.get('enrollments', 'push-pull-strength');
+  assert.deepEqual([pps.active, pps.sessionsDone], [false, 1]);
+});
+
+test('finishing the last session records the completion; restart keeps it', async () => {
+  const store = fresh();
+  const program = data.programsById[FBF];
+  await state.join(store, data, FBF, T0);
+  await store.put('enrollments', { ...(await store.get('enrollments', FBF)), sessionsDone: program.sessions - 1 }, T0);
+  const { result } = await session(store, day(1));
+  assert.equal(result.session.programComplete, true);
+  const e = await store.get('enrollments', FBF);
+  assert.deepEqual([e.sessionsDone, e.completions, e.lastCompletedAt, typeof e.updatedAt], [program.sessions, 1, day(1), 'string']);
+  await state.restart(store, FBF, day(2));
+  const again = await store.get('enrollments', FBF);
+  assert.deepEqual([again.sessionsDone, again.completions, again.active], [0, 1, true]);
+  const next = await session(store, day(3));
+  assert.equal(next.result.session.programComplete, undefined);
+});

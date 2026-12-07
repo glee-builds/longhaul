@@ -1,6 +1,7 @@
 import { countSets } from "../engine/schedule.js";
 import { weekRings, monthGrid, workoutDays, dayKey, allTime, records } from "../engine/stats.js";
-import { h, svg, fmtWeight } from "../ui.js";
+import { groupPrograms, byMonth } from "../engine/programs.js";
+import { h, svg, fmtWeight, picture, bar } from "../ui.js";
 
 const when = (s) => s.date ?? s.startedAt ?? s.updatedAt;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -46,7 +47,7 @@ export async function render(root, ctx) {
   const recs = records(all, exercises);
   let year = now.getFullYear(), month = now.getMonth();
 
-  const calendar = h("section", { class: "card stack", "aria-labelledby": "cal-h" });
+  const calendar = h("div", { class: "card stack" });
   function drawCalendar() {
     const name = new Date(year, month, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
     const step = (n) => () => { month += n; if (month < 0) { month = 11; year--; } else if (month > 11) { month = 0; year++; } drawCalendar(); document.getElementById(n < 0 ? "cal-prev" : "cal-next")?.focus(); };
@@ -71,29 +72,53 @@ export async function render(root, ctx) {
   }
   drawCalendar();
 
-  root.append(
+  // Programs: the current one and any with progress, then the completed ones with their dates.
+  const g = groupPrograms(ctx.data.programs, await ctx.store.all("enrollments"));
+  const going = [...g.current, ...g.inProgress].filter(({ status }) => status.state !== "completed");
+  const finished = [...g.current, ...g.completed].filter(({ status }) => status.state === "completed");
+  const exOf = (id) => ctx.data.exercisesById[id];
+  const longDate = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const programRow = ({ program, status }) => h("li", null, h("a", { class: "item", href: `#/program/${encodeURIComponent(program.id)}` },
+    picture(exOf(ctx.data.programPics[program.id]), { size: "sm" }),
+    h("span", { class: "item-body" },
+      h("span", { class: "item-title" }, program.name),
+      status.state === "completed"
+        ? h("span", { class: "item-sub" }, `${status.completions > 1 ? `Completed ${plural(status.completions, "time", "times")}` : "Completed"}${status.lastCompletedAt ? `, last on ${longDate(status.lastCompletedAt)}` : ""}`)
+        : [h("span", { class: "item-sub num" }, `${status.done} of ${status.total} done${status.active ? " · current" : ""}`), bar(status.done, status.total, `${program.name}: ${status.done} of ${status.total} sessions done`)])));
+  const programsBox = going.length || finished.length
+    ? h("div", { class: "card stack-s" },
+      going.length ? [h("h3", { class: "progress-sub" }, "In progress"), h("ul", { class: "rows" }, going.map(programRow))] : null,
+      finished.length ? [h("h3", { class: "progress-sub" }, "Completed"), h("ul", { class: "rows" }, finished.map(programRow))] : null)
+    : h("div", { class: "card stack" }, h("p", { class: "muted" }, "Programs you start show their progress here."), h("a", { class: "btn", href: "#/programs" }, "Browse programs"));
+
+  root.append(h("div", null,
     h("h1", null, "Progress"),
-    h("section", { class: "stack", "aria-labelledby": "wk-h" },
-      h("h2", { id: "wk-h" }, "This week"),
-      h("div", { class: "rings" },
-        h("div", { class: "card" }, ring(week.sessions, week.sessionGoal, "workouts"), h("p", { class: "muted ring-cap" }, "Workouts")),
-        h("div", { class: "card" }, ring(week.sets, week.setGoal, "sets"), h("p", { class: "muted ring-cap" }, "Lifting sets")))),
-    h("h2", null, "Calendar"),
-    calendar,
-    h("h2", null, "Personal records"),
-    recs.length
-      ? h("ul", { class: "card records" }, recs.map((r) => h("li", null,
-        h("a", { class: "record", href: `#/exercise/${encodeURIComponent(r.exerciseId)}` },
-          h("strong", null, ctx.data.exercisesById[r.exerciseId]?.name ?? r.exerciseId),
-          h("span", { class: "muted" }, `${fmtWeight(r.weight)} lb for ${plural(r.reps, "rep", "reps")}`)))))
-      : h("p", { class: "muted" }, "Records appear after a weighted lift done for 8 or more reps."),
-    h("h2", null, "All time"),
-    h("dl", { class: "card totals" },
-      h("div", null, h("dt", { class: "muted" }, "Workouts"), h("dd", { class: "big-number" }, String(total.workouts))),
-      h("div", null, h("dt", { class: "muted" }, "Lifting sets"), h("dd", { class: "big-number" }, String(total.sets))),
-      h("div", null, h("dt", { class: "muted" }, "Minutes"), h("dd", { class: "big-number" }, String(total.minutes)))),
-    h("h2", null, "History"),
-  );
+    h("div", { class: "cols" },
+      h("section", { class: "stack", "aria-labelledby": "wk-h" },
+        h("h2", { id: "wk-h" }, "This week"),
+        h("div", { class: "rings" },
+          h("div", { class: "card" }, ring(week.sessions, week.sessionGoal, "workouts"), h("p", { class: "muted ring-cap" }, "Workouts")),
+          h("div", { class: "card" }, ring(week.sets, week.setGoal, "sets"), h("p", { class: "muted ring-cap" }, "Lifting sets")))),
+      h("section", { class: "stack", "aria-labelledby": "all-h" },
+        h("h2", { id: "all-h" }, "All time"),
+        h("dl", { class: "card totals" },
+          h("div", null, h("dt", { class: "muted" }, "Workouts"), h("dd", { class: "big-number" }, String(total.workouts))),
+          h("div", null, h("dt", { class: "muted" }, "Lifting sets"), h("dd", { class: "big-number" }, String(total.sets))),
+          h("div", null, h("dt", { class: "muted" }, "Minutes"), h("dd", { class: "big-number" }, String(total.minutes)))))),
+    h("h2", null, "Programs"),
+    programsBox,
+    h("div", { class: "cols" },
+      h("section", { "aria-labelledby": "cal-sec" }, h("h2", { id: "cal-sec" }, "Calendar"), calendar),
+      h("section", { "aria-labelledby": "rec-h" },
+        h("h2", { id: "rec-h" }, "Personal records"),
+        recs.length
+          ? h("ul", { class: "card rows" }, recs.map((r) => h("li", null,
+            h("a", { class: "item", href: `#/exercise/${encodeURIComponent(r.exerciseId)}` },
+              picture(exOf(r.exerciseId), { size: "xs" }),
+              h("span", { class: "item-body" }, h("span", { class: "item-title" }, exOf(r.exerciseId)?.name ?? r.exerciseId)),
+              h("span", { class: "item-aside num" }, `${fmtWeight(r.weight)} lb × ${r.reps}`)))))
+          : h("p", { class: "muted" }, "Records appear after a weighted lift done for 8 or more reps."))),
+    h("h2", null, "History")));
   if (!sessions.length) {
     root.append(h("div", { class: "card stack" },
       h("p", null, "No workouts yet. Your finished sessions will show up here."),
@@ -101,16 +126,22 @@ export async function render(root, ctx) {
     return;
   }
   root.append(h("p", { class: "muted progress-total" }, totalLine(sessions)));
-  root.append(h("div", { class: "stack" }, sessions.map((s) => {
-    const program = ctx.data.programsById[s.programId];
-    const workout = program?.workouts.find((w) => w.id === s.workoutId);
-    const d = new Date(when(s));
-    const day = Number.isNaN(+d) ? "" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    const mins = minutesTaken(s);
-    const facts = [day, plural(countSets(s), "set", "sets"), mins ? `${mins} min` : ""].filter(Boolean).join(" · ");
-    return h("a", { class: "card tap", href: `#/summary/${encodeURIComponent(s.id)}` },
-      h("h3", null, workout?.name ?? "Workout"),
-      program ? h("p", { class: "muted progress-program" }, program.name) : null,
-      h("p", { class: "muted progress-facts" }, facts));
-  })));
+  // Grouped by month, newest first. The picture is the session's first lift.
+  const monthName = (year, month) => new Date(year, month, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  root.append(h("div", { class: "stack" }, byMonth(sessions).map(({ year, month, sessions: list }) => h("section", { "aria-label": monthName(year, month) },
+    h("h3", { class: "progress-month" }, monthName(year, month)),
+    h("ul", { class: "card rows" }, list.map((s) => {
+      const program = ctx.data.programsById[s.programId];
+      const workout = program?.workouts.find((w) => w.id === s.workoutId);
+      const d = new Date(when(s));
+      const day = Number.isNaN(+d) ? "" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      const mins = minutesTaken(s);
+      const first = (s.sets ?? []).find((x) => !x.warm)?.exerciseId ?? s.sets?.[0]?.exerciseId;
+      return h("li", null, h("a", { class: "item", href: `#/summary/${encodeURIComponent(s.id)}` },
+        picture(exOf(first), { size: "sm" }),
+        h("span", { class: "item-body" },
+          h("span", { class: "item-title" }, workout?.name ?? "Workout"),
+          h("span", { class: "item-sub" }, [program?.name, day].filter(Boolean).join(" · "))),
+        h("span", { class: "item-aside num" }, plural(countSets(s), "set", "sets"), h("br"), mins ? `${mins} min` : "")));
+    }))))));
 }

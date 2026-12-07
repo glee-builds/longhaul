@@ -6,11 +6,15 @@ export function nextWorkout(program, enrollment) {
   return { workout: program.workouts[index], index, sessionNumber, isLast: sessionNumber >= program.sessions };
 }
 
+// Finishing the last session also records the completion (completions, lastCompletedAt); old records have neither.
 export function advance(program, enrollment, now) {
+  const sessionsDone = enrollment.sessionsDone + 1;
+  const finished = sessionsDone === program.sessions;
   return {
     ...enrollment,
     nextWorkoutIndex: enrollment.nextWorkoutIndex + 1,
-    sessionsDone: enrollment.sessionsDone + 1,
+    sessionsDone,
+    ...(finished ? { completions: (enrollment.completions ?? 0) + 1, lastCompletedAt: now } : {}),
     updatedAt: now,
   };
 }
