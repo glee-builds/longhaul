@@ -341,3 +341,26 @@ test('six sessions of full-body-foundation: order a,b,c,a,b,c and one step up pe
   assert.equal((await store.all('sessions')).length, 6);
   assert.equal((await state.getActive(store, data)).enrollment.sessionsDone, 6);
 });
+
+test('a light day (loadFactor) uses a lighter weight and leaves the working weight alone', async () => {
+  const item = (id, extra = {}) => ({ exerciseId: id, reps: [6, 8], ...extra });
+  const wk = (id, extra) => ({ id, name: id, focus: id, blocks: [
+    { type: 'warmup', rounds: 1, restSec: 0, items: [{ exerciseId: 'cat-cow', seconds: 30 }] },
+    { type: 'straight', rounds: 2, restSec: 60, items: [item('goblet-squat', extra)] },
+    { type: 'cooldown', rounds: 1, restSec: 0, items: [{ exerciseId: 'childs-pose', seconds: 30 }] }] });
+  const prog = { id: 'hl', name: 'HL', summary: 's', pattern: 'heavy-light', level: 1, sessions: 4, workouts: [wk('heavy'), wk('light', { loadFactor: 0.8 })] };
+  const d = makeData(realExercises, [prog]);
+  const store = fresh();
+  await state.join(store, d, 'hl', T0);
+  const run = async (now) => {
+    const storage = fakeStorage();
+    const plan = await state.planWorkout(store, d, now);
+    const draft = runSteps(plan, state.startDraft(plan, now, storage), storage, { reps: () => 6 });
+    await state.finishSession(store, d, draft, now, storage);
+    return plan.weights['goblet-squat'].weight;
+  };
+  const heavy = await run(day(1));
+  const light = await run(day(3));
+  assert.ok(light < heavy, `${light} < ${heavy}`);
+  assert.equal((await store.get('exerciseStates', 'goblet-squat')).weight, heavy);
+});
