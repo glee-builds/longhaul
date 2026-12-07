@@ -20,7 +20,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 
 - Adult app: the kids' app rules in `../CLAUDE.md` do not apply (timers and the system keyboard are fine), except the privacy rule above.
 - Phone first, portrait, tap targets at least 48px, real `<button>`s, visible focus.
-- Colors: green `#14342F`, cream `#F4EFE6`, amber `#F2A541`.
+- Colors (studio look): page `#101418`, panel `#1c232b`, text white, muted `#93a0ad`, one coral accent `#ff8a5c`, pictures on light blue `#d8effd`. Use the CSS variables in `styles.css`, never raw colours.
 - Audio must start from a user tap (iOS requirement).
 
 ## Repo layout

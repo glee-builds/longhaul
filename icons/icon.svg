@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#14342F"/>
+  <rect width="1024" height="1024" fill="#101418"/>
   <!-- rising sun on the horizon -->
-  <path d="M312 560 A200 200 0 0 1 712 560 Z" fill="#F2A541"/>
+  <path d="M312 560 A200 200 0 0 1 712 560 Z" fill="#FF8A5C"/>
   <!-- the bar is the horizon -->
-  <rect x="112" y="540" width="800" height="40" rx="20" fill="#F4EFE6"/>
+  <rect x="112" y="540" width="800" height="40" rx="20" fill="#FFFFFF"/>
   <!-- plates -->
-  <rect x="196" y="400" width="72" height="320" rx="28" fill="#F4EFE6"/>
-  <rect x="756" y="400" width="72" height="320" rx="28" fill="#F4EFE6"/>
-  <rect x="132" y="450" width="48" height="220" rx="22" fill="#F4EFE6"/>
-  <rect x="844" y="450" width="48" height="220" rx="22" fill="#F4EFE6"/>
+  <rect x="196" y="400" width="72" height="320" rx="28" fill="#FFFFFF"/>
+  <rect x="756" y="400" width="72" height="320" rx="28" fill="#FFFFFF"/>
+  <rect x="132" y="450" width="48" height="220" rx="22" fill="#FFFFFF"/>
+  <rect x="844" y="450" width="48" height="220" rx="22" fill="#FFFFFF"/>
 </svg>

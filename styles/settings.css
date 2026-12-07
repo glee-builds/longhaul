@@ -50,3 +50,4 @@ p.settings-help { padding-left: 0; }
 .more summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); cursor: pointer; font-weight: 650; list-style: none; }
 .more[open] summary { margin-bottom: var(--s3); }
 .field select { min-height: 52px; }
+section[aria-labelledby="h-app"] a { display: inline-flex; align-items: center; min-height: 44px; }

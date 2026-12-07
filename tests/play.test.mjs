@@ -6,7 +6,7 @@ import * as state from '../src/state.js';
 import {
   loggable, nextIndex, backIndex, setsBefore, remaining, duration, holdPhase, dueCues,
   applyWeightOverride, weightOf, setFor, backDraft, SWITCH_SEC,
-  tempoWords, safeSpeak, timerToDraft, timerFromDraft, skipDraft, whereText,
+  tempoWords, safeSpeak, timerToDraft, timerFromDraft, skipDraft, whereText, restAfter,
 } from '../src/screens/play.js';
 import { expandWorkout } from '../src/engine/sequence.js';
 import { CLIP_TEXT, clipsFor } from '../src/audio.js';
@@ -217,4 +217,11 @@ test('whereText counts steps without the done step and rounds the minutes', () =
   const steps = [{}, {}, {}, { kind: 'done' }];
   assert.equal(whereText(steps, 0, 18 * 60 + 10), 'Step 1 of 3 · about 18 min left');
   assert.equal(whereText(steps, 2, 20), 'Step 3 of 3 · almost done');
+});
+
+test('restAfter reads the rest that follows a set, or null', () => {
+  const steps = [{ kind: 'work' }, { kind: 'work' }, { kind: 'rest', seconds: 75 }, { kind: 'done' }];
+  assert.equal(restAfter(steps, 1), 75);
+  assert.equal(restAfter(steps, 0), null); // first half of a pair goes straight on
+  assert.equal(restAfter(steps, 3), null);
 });
