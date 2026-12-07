@@ -1,5 +1,94 @@
-import { h } from "../ui.js";
+import { h, clear, fmtWeight } from "../ui.js";
+import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
+import { repsText, plural } from "./programs.js";
 
-export function render(root) {
-  root.append(h("h1", null, "Workout preview"), h("p", { class: "muted" }, "Coming in this phase"));
+const HEADINGS = { warmup: "Warm-up", cooldown: "Cool-down" };
+const isWeighted = (ex) => ex?.loadType === "pair" || ex?.loadType === "single";
+
+// "3 sets of 8 to 12 reps, each side", "45 s", "12 reps"
+export function setsText(block, item, ex) {
+  const rounds = block.rounds ?? 1;
+  const unit = item.seconds != null ? `${item.seconds} s` : `${repsText(item.reps)} reps`;
+  const text = rounds > 1 ? `${plural(rounds, "set")} of ${unit}` : unit;
+  return ex?.sides === 2 ? `${text}, each side` : text;
+}
+
+// Weight in plain words; null when the exercise has no weight line.
+export function weightText(ex, weight) {
+  if (ex?.loadType === "bodyweight") return "bodyweight";
+  if (!isWeighted(ex)) return null;
+  if (weight == null) return "Choose a weight";
+  return `${fmtWeight(weight)} lb${ex.loadType === "pair" ? " each hand" : ""}`;
+}
+
+export async function render(root, ctx) {
+  const { state, data, store } = ctx;
+  if (state.loadDraft()) {
+    root.append(h("h1", null, "Workout in progress"),
+      h("div", { class: "card stack" },
+        h("p", null, "You already have a workout going. Finish it before starting another."),
+        h("a", { class: "btn btn-primary btn-block", href: "#/play" }, "Resume")));
+    return;
+  }
+  const plan = await state.planWorkout(store, data, ctx.now());
+  if (!plan) { ctx.go("#/programs"); return; }
+  const { equipment } = await state.getSettings(store);
+  const loads = makeableLoads(equipment);
+  const chosen = {}; // exerciseId -> weight chosen or changed here
+  const open = new Set(); // exercises whose stepper is showing
+  const weightOf = (id) => (id in chosen ? chosen[id] : plan.weights[id]?.weight ?? null);
+  const items = plan.workout.blocks.flatMap((b) => b.items);
+  const needsChoice = () => items.some((it) => isWeighted(data.exercisesById[it.exerciseId]) && weightOf(it.exerciseId) == null);
+  const eased = items.some((it) => plan.weights[it.exerciseId]?.eased);
+
+  const stepper = (id, ex) => {
+    const w = weightOf(id);
+    const set = (v) => { chosen[id] = v; draw(); document.getElementById(`step-${id}`)?.querySelector("[data-focus]")?.focus(); };
+    return h("div", { class: "stepper", id: `step-${id}`, role: "group", "aria-label": `Weight for ${ex.name}` },
+      h("button", { type: "button", class: "btn", "aria-label": "Lighter", onclick: () => set(w == null ? loads[0] : stepDown(w, equipment)), disabled: w != null && w <= loads[0] }, "−"),
+      h("span", { class: "stepper-value", "data-focus": "", tabindex: "-1" }, w == null ? "Not chosen" : weightText(ex, w)),
+      h("button", { type: "button", class: "btn", "aria-label": "Heavier", onclick: () => set(w == null ? loads[0] : stepUp(w, equipment)), disabled: w != null && w >= loads[loads.length - 1] }, "+"));
+  };
+
+  const row = (block, item) => {
+    const ex = data.exercisesById[item.exerciseId];
+    const id = item.exerciseId;
+    const w = weightOf(id);
+    const text = weightText(ex, w);
+    const weighted = isWeighted(ex);
+    return h("li", { class: "ex" },
+      h("div", { class: "row spread" },
+        h("div", null, h("strong", null, ex?.name ?? id), h("div", { class: "muted" }, setsText(block, item, ex)),
+          text && h("div", { class: w == null && weighted ? "need" : "" }, text)),
+        weighted && w != null && h("button", { type: "button", class: "btn btn-quiet", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
+      weighted && (w == null || open.has(id)) && stepper(id, ex));
+  };
+
+  function draw() {
+    const y = window.scrollY;
+    clear(root);
+    root.append(h("div", null,
+      h("h1", null, plan.workout.name),
+      h("p", { class: "muted" }, `About ${plural(plan.minutes, "minute")}`),
+      eased && h("p", { class: "card eased" }, "It has been a while, so weights start a little lighter today."),
+      plan.workout.blocks.map((b) => h("section", { class: "block" },
+        h("h2", null, HEADINGS[b.type] ?? "Lifts"),
+        h("ul", { class: "ex-list" }, b.items.map((it) => row(b, it))))),
+      h("button", { type: "button", class: "btn btn-primary btn-block start", disabled: needsChoice(), onclick: start }, "Start workout"),
+      needsChoice() && h("p", { class: "muted" }, "Choose a starting weight for each lift marked above to begin.")));
+    window.scrollTo(0, y);
+  }
+
+  function start() {
+    ctx.audio.unlock(); // must run inside the tap
+    const weights = {};
+    for (const [id, w] of Object.entries(plan.weights)) {
+      const weight = weightOf(id);
+      weights[id] = weight === w.weight ? w : { ...w, weight, plates: weight == null ? null : platesFor(weight, equipment) };
+    }
+    state.startDraft({ ...plan, weights }, ctx.now());
+    ctx.go("#/play");
+  }
+
+  draw();
 }

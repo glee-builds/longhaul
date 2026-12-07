@@ -1,1 +1,8 @@
 /* today screen styles */
+.today-session { margin: 0; font-size: 28px; }
+.today-workout { font-size: 20px; margin: 0; }
+.today-program { margin: 0; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; font-weight: 650; }
+.resume-card { border-color: var(--amber); border-width: 2px; }
+.resume-card h2 { margin: 0; }
+.week-line { margin-top: var(--s5); }
+main#app > .card { margin-bottom: var(--s4); }

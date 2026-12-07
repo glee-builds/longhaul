@@ -1,1 +1,17 @@
-/* programs screen styles */
+/* programs and program-detail screens */
+.program-card .program-name { margin: 0; font-size: 22px; }
+.program-card p { margin-bottom: var(--s2); }
+.program-card .level .dots { letter-spacing: 3px; color: var(--amber); }
+.program-card .program-progress { font-weight: 650; margin-bottom: 0; }
+.workout h3 { font-size: 20px; margin-bottom: var(--s3); }
+.workout ul { list-style: none; margin: 0; padding: 0; }
+.workout li { padding: var(--s2) 0; border-top: 1px solid var(--green-3); display: flex; justify-content: space-between; gap: var(--s3); }
+.workout li:first-child { border-top: 0; }
+.workout li span:last-child { color: var(--cream-dim); text-align: right; }
+.workout .extras { margin: var(--s3) 0 0; }
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .6);
+  display: flex; align-items: center; justify-content: center; padding: var(--s4);
+}
+.dialog { max-width: 480px; width: 100%; background: var(--green-2); border: 2px solid var(--green-3); border-radius: var(--radius); padding: var(--s5); }
+.dialog h2 { margin-top: 0; }
