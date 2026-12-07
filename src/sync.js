@@ -30,6 +30,9 @@ export function normalizeCode(text) {
 
 export const formatCode = (code) => code.match(/.{1,5}/g).join(" ");
 
+// The app's own sync server, so there is no address to type. It only ever stores encrypted blobs.
+export const DEFAULT_SERVER = "https://longhaul-sync.glee-builds.workers.dev";
+
 // https only, except http://localhost for tests. Returns the address without a trailing slash, or null.
 export function normalizeServer(text) {
   let u;
@@ -136,7 +139,7 @@ export function createSync({ store, fetch, storage, now }) {
         : { on: false };
     },
     // join: true means data must already be on the server for this code.
-    configure({ server, code, join = false }) {
+    configure({ server = DEFAULT_SERVER, code, join = false }) {
       const s = normalizeServer(server);
       if (!s) return { ok: false, error: "The server address must start with https://." };
       const c = normalizeCode(code);

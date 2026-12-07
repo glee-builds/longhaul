@@ -204,3 +204,8 @@ body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + 112px); }
 @media (min-width: 1024px) {
   main#app[data-screen="today"], main#app[data-screen="programs"], main#app[data-screen="progress"], main#app[data-screen="settings"] { max-width: 1040px; }
 }
+
+/* Settings: audio choices */
+.checks { border: 0; padding: 0; margin: 0; }
+.check { flex-wrap: nowrap; gap: 0.75rem; min-height: 44px; align-items: center; }
+.check input { width: 1.4rem; height: 1.4rem; flex: none; }

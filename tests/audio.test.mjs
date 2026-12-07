@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fillLine, introLine, createAudio, clipsFor, CLIP_TEXT } from '../src/audio.js';
+import { fillLine, introLine, createAudio, clipsFor, CLIP_TEXT, audioOn } from '../src/audio.js';
 import { DEFAULT_SETTINGS } from '../src/state.js';
 import { makeableLoads } from '../src/engine/loads.js';
 
@@ -152,4 +152,18 @@ test('bodyweight and timed set lines use clips with no weight', () => {
 
 test('minute-by-minute sets name the exercise, reps and weight from clips', () => {
   assert.deepEqual(clipsFor('emom-next', { reps: 6, weight: 12.5 }, { exercise: { id: 'x', loadType: 'pair', sides: 1 } }), ['ex-x-name', 'r-6', 'w-12_5-each']);
+});
+
+test('audio choices: each part can be turned off, and old voice settings still apply', () => {
+  const ex = { id: 'goblet-squat', loadType: 'single', sides: 1 };
+  const v = { weight: 20, reps: 8 };
+  assert.deepEqual(clipsFor('exercise-intro-single', v, { exercise: ex, explain: false }),
+    ['ex-goblet-squat-name', 'w-20', 'r-8', 'ex-goblet-squat-tip']);
+  assert.deepEqual(clipsFor('exercise-intro-single', v, { exercise: ex, short: true }), ['ex-goblet-squat-name', 'w-20', 'r-8']);
+  assert.equal(audioOn({ voice: 'full' }, 'tips'), true);
+  assert.equal(audioOn({ voice: 'full', say: { tips: false } }, 'tips'), false);
+  assert.equal(audioOn({ voice: 'short' }, 'explain'), false);
+  assert.equal(audioOn({ voice: 'short' }, 'sets'), true);
+  assert.equal(audioOn({ voice: 'off' }, 'announce'), false);
+  assert.equal(audioOn({ voice: 'off' }, 'ticks'), true);
 });

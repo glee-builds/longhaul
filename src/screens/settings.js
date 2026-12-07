@@ -2,6 +2,7 @@ import { h, clear, toast, fmtWeight } from "../ui.js";
 import { makeableLoads } from "../engine/loads.js";
 import { getVersion, checkForUpdate, applyUpdate } from "../update.js";
 import { newCode, formatCode } from "../sync.js";
+import { AUDIO_CHOICES, audioOn } from "../audio.js";
 
 const PLATE_SIZES = ["1.25", "2.5", "5", "10"];
 const MAX_PAIRS = 6;
@@ -112,11 +113,10 @@ export async function render(root, ctx, notes = {}) {
   const note = (text) => h("p", { class: "settings-note", role: "status" }, text);
 
   // 1. Sound and voice
-  const voiceLines = [
-    ["Full", "explains each exercise and gives a form tip."],
-    ["Short", "only the set and rep numbers."],
-    ["Off", "no speech. Beeps still play if sounds are on."],
-  ];
+  const say = Object.fromEntries(AUDIO_CHOICES.map(([k]) => [k, audioOn(s, k)]));
+  const choices = AUDIO_CHOICES.map(([k, label]) => h("label", { class: "row check" },
+    h("input", { type: "checkbox", ...(say[k] ? { checked: "" } : {}), onchange: (e) => { say[k] = e.target.checked; save({ voice: "full", say: { ...say } }); } }),
+    h("span", null, label)));
   const voiceSelect = h("select", { id: "voice-name", onchange: (e) => save({ voiceName: e.target.value || null }) }, h("option", { value: "" }, "Automatic"));
   audio.voices().then((list) => {
     const names = list.map((v) => v.name);
@@ -138,9 +138,8 @@ export async function render(root, ctx, notes = {}) {
   }, "Test sound and voice");
   const sound = h("section", { class: "card stack", "aria-labelledby": "h-sound" },
     h("h2", { id: "h-sound" }, "Sound and voice"),
-    h("div", { class: "stack-s" }, h("p", { class: "settings-label", id: "l-voice" }, "Voice"),
-      segmented("Voice", [["full", "Full"], ["short", "Short"], ["off", "Off"]], s.voice, (voice) => save({ voice })),
-      h("ul", { class: "settings-help" }, voiceLines.map(([n, t]) => h("li", null, h("strong", null, `${n}: `), t)))),
+    h("fieldset", { class: "stack-s checks" }, h("legend", { class: "settings-label" }, "During a workout, play"), choices),
+    h("p", { class: "muted settings-help" }, "No sound at all? Check the ring/silent switch and the volume, then tap Test sound and voice."),
     h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Countdown beeps"),
       segmented("Countdown beeps", [["on", "On"], ["off", "Off"]], s.sounds ? "on" : "off", (v) => save({ sounds: v === "on" }))),
     h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Voice volume"),
@@ -259,17 +258,16 @@ export async function render(root, ctx, notes = {}) {
     const st = ctx.sync.status();
     const syncNote = note(message);
     if (!st.on) {
-      const server = h("input", { id: "sync-server", type: "url", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "https://" });
       const code = h("input", { id: "sync-code", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
       const begin = (codeText, join) => {
-        const r = ctx.sync.configure({ server: server.value, code: codeText, join });
+        const r = ctx.sync.configure({ code: codeText, join });
         if (!r.ok) { syncNote.textContent = `Sync is not on. ${r.error}`; return; }
         drawSync("", join ? null : codeText);
         runSync(syncBox.querySelector("[data-sync-status]"), null, join ? null : codeText);
       };
       syncBox.replaceChildren(
-        h("div", { class: "field" }, h("label", { for: "sync-server" }, "Sync server address"), server),
-        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(newCode(), false) }, "Start sync on this device"),
+        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(newCode(), false) }, "Turn on sync"),
+        h("p", { class: "muted" }, "Already on for another device? Open Settings there, tap Show code, and enter it here."),
         h("div", { class: "field" }, h("label", { for: "sync-code" }, "Code from your other device"), code),
         h("button", { type: "button", class: "btn btn-block", onclick: () => begin(code.value, true) }, "Join with a code"),
         syncNote);
@@ -279,7 +277,7 @@ export async function render(root, ctx, notes = {}) {
     const nowBtn = h("button", { type: "button", class: "btn btn-block", onclick: () => runSync(status, nowBtn, showCode) }, "Sync now");
     syncBox.replaceChildren(
       status,
-      ...(showCode ? [h("p", null, "Enter the same server address and this code on your other device."), codeBlock(showCode)] : []),
+      ...(showCode ? [h("p", null, "On your other device, open Settings and enter this code under Sync between devices."), codeBlock(showCode)] : []),
       nowBtn,
       showCode ? [] : h("button", { type: "button", class: "btn btn-block", onclick: () => drawSync("", st.code) }, "Show code"),
       h("button", {

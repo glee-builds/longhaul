@@ -165,7 +165,7 @@ export async function render(root, ctx) {
   const live = h("p", { class: "play-sr", "aria-live": "polite" });
   const shell = h("div", { class: "play" }, progress, h("div", { class: "play-bar" }, backBtn, pauseBtn, endBtn), stage, live);
   root.append(shell);
-  shell.addEventListener("pointerdown", () => audio.unlock(), { once: true }); // after a reload, audio waits for a tap (iOS)
+  shell.addEventListener("pointerup", () => audio.unlock()); // iOS pauses audio after a reload, a call or a lock; any tap brings it back
 
   // ---- step changes ----
   function show(i) {
@@ -225,7 +225,6 @@ export async function render(root, ctx) {
     );
     announce(`${ex.name}. ${target}`);
     const { lineId, values } = introLine(ex, { weight: w, reps: repsWords(work.reps), seconds: work.seconds });
-    if (settings.voice === "short") values.intro = values.tip = null;
     const my = token;
     // A short floor so the screen can be read when the voice is off.
     const slow = i === firstTempo && work.tempo === "3-1-1";
