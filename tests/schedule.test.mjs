@@ -70,3 +70,9 @@ test('weekSummary: daysSinceLast uses the most recent session across all time', 
   const sessions = [sess(at(2026, 10, 1), 3), sess(at(2026, 10, 20), 3)];
   assert.deepEqual(weekSummary(sessions, at(2026, 12, 9)), { sessions: 0, sets: 0, daysSinceLast: 50 });
 });
+
+test('warm-up and cool-down moves are not counted as sets', async () => {
+  const { countSets } = await import('../src/engine/schedule.js');
+  assert.equal(countSets({ sets: [{ warm: true }, {}, {}, { warm: true }] }), 2);
+  assert.equal(countSets({}), 0);
+});

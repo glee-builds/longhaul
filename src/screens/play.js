@@ -51,7 +51,7 @@ export function cueList(step, total = duration(step)) {
       if (half) out.push({ id: `halfway-${n}`, at: start + half, line: "halfway" });
       countdown(start + s, `countdown-${n}`);
     });
-    if (step.perSide) out.push({ id: "switch", at: s, text: "Switch sides." });
+    if (step.perSide) out.push({ id: "switch", at: s, line: "switch-sides" });
   } else if (total != null) {
     countdown(total, "countdown");
   }
@@ -76,6 +76,7 @@ export function setFor(step, draft, { reps = step.reps?.[1] ?? null, weight = we
   const hold = step.kind === "hold";
   return {
     exerciseId: step.exerciseId,
+    ...(step.blockType === "warmup" || step.blockType === "cooldown" ? { warm: true } : {}), // not counted as a set
     reps: hold ? null : reps,
     weight: hold ? null : weight,
     plannedReps: step.reps?.[1] ?? null,
@@ -240,7 +241,7 @@ export async function render(root, ctx) {
     audio.tone("go");
     if (!step.first) {
       if (isWeighted) audio.say("set-short", { set: step.set, sets: step.sets, reps, weight: w });
-      else audio.sayText(`Set ${step.set} of ${step.sets}. ${reps} reps${each}.`);
+      else audio.say("set-short-body", { set: step.set, sets: step.sets, reps, exercise: ex });
     }
   }
 
@@ -312,7 +313,7 @@ export async function render(root, ctx) {
     );
     announce(`${ex?.name ?? "Rounds"}. ${step.seconds} seconds${step.perSide ? " each side" : ""}.`);
     audio.tone("go");
-    if (!step.first && step.sets > 1) audio.sayText(`Set ${step.set} of ${step.sets}. ${step.seconds} seconds${step.perSide ? " each side" : ""}.`);
+    if (!step.first && step.sets > 1) audio.say("set-short-timed", { set: step.set, sets: step.sets, seconds: step.seconds, exercise: ex });
     startTimer(step, (left, elapsed) => {
       if (step.kind !== "hold") { count.textContent = fmtTime(Math.ceil(left)); return; }
       const p = holdPhase(step, elapsed);
@@ -391,7 +392,7 @@ export async function render(root, ctx) {
   document.addEventListener("visibilitychange", onVisible);
   const interval = setInterval(tick, 250);
   audio.keepAwake(true);
-  audio.preload?.(["set-short", "rest-next", "halfway", "workout-done"]); // optional: not every audio build has it
+  audio.preload?.(["rest-next", "halfway", "workout-done", "switch-sides"]); // optional: not every audio build has it
   show(draft.stepIndex);
 
   return () => {

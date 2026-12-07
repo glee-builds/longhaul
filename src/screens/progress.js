@@ -1,3 +1,4 @@
+import { countSets } from "../engine/schedule.js";
 import { h } from "../ui.js";
 
 const when = (s) => s.date ?? s.startedAt ?? s.updatedAt;
@@ -5,7 +6,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // "14 workouts · 310 sets"
 export function totalLine(sessions) {
-  const sets = sessions.reduce((sum, s) => sum + (s.sets?.length ?? 0), 0);
+  const sets = sessions.reduce((sum, s) => sum + countSets(s), 0);
   return `${plural(sessions.length, "workout", "workouts")} · ${plural(sets, "set", "sets")}`;
 }
 
@@ -35,7 +36,7 @@ export async function render(root, ctx) {
     const d = new Date(when(s));
     const day = Number.isNaN(+d) ? "" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     const mins = minutesTaken(s);
-    const facts = [day, plural(s.sets?.length ?? 0, "set", "sets"), mins ? `${mins} min` : ""].filter(Boolean).join(" · ");
+    const facts = [day, plural(countSets(s), "set", "sets"), mins ? `${mins} min` : ""].filter(Boolean).join(" · ");
     return h("a", { class: "card tap", href: `#/summary/${encodeURIComponent(s.id)}` },
       h("h3", null, workout?.name ?? "Workout"),
       program ? h("p", { class: "muted progress-program" }, program.name) : null,

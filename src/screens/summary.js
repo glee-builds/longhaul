@@ -1,4 +1,5 @@
 // After a workout: time taken, what was done, weight changes for next time, new bests.
+import { countSets } from "../engine/schedule.js";
 import { h, fmtWeight } from "../ui.js";
 
 // "12, 12, 11 reps at 20 lb"; a weight change mid-exercise starts a new group: "12, 12 reps at 20 lb; 10 reps at 22.5 lb".
@@ -43,7 +44,7 @@ export async function render(root, ctx) {
   }
   const moves = (session.changes ?? []).filter((c) => c.change === "up" || c.change === "down");
   const bests = session.bests ?? [];
-  const count = session.sets?.length ?? 0;
+  const count = countSets(session);
 
   root.append(
     h("p", { class: "muted summary-date" }, date),

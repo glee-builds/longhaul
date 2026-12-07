@@ -21,6 +21,9 @@ export function isComplete(program, enrollment) {
 
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
+// Lifting sets only: warm-up and cool-down moves are logged but not counted.
+export const countSets = (session) => (session.sets ?? []).filter((s) => !s.warm).length;
+
 export function weekSummary(sessions, now) {
   const today = startOfDay(new Date(now));
   const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
@@ -35,5 +38,5 @@ export function weekSummary(sessions, now) {
     const last = Math.max(...live.map((s) => new Date(s.date).getTime()));
     daysSinceLast = Math.max(0, Math.round((today - startOfDay(new Date(last))) / 86400000));
   }
-  return { sessions: inWeek.length, sets: inWeek.reduce((n, s) => n + s.sets.length, 0), daysSinceLast };
+  return { sessions: inWeek.length, sets: inWeek.reduce((n, s) => n + countSets(s), 0), daysSinceLast };
 }

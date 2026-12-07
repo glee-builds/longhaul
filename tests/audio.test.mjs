@@ -143,3 +143,8 @@ test('a value with no clip returns null so the caller falls back to speech', () 
   // A missing value is left out, like the spoken template.
   assert.deepEqual(clipsFor('set-short', { set: 1, sets: 2, reps: 5 }), ['set-1-of-2', 'r-5']);
 });
+
+test('bodyweight and timed set lines use clips with no weight', () => {
+  assert.deepEqual(clipsFor('set-short-body', { set: 2, sets: 3, reps: 12 }, { exercise: { id: 'x', loadType: 'bodyweight' } }), ['set-2-of-3', 'r-12']);
+  assert.deepEqual(clipsFor('set-short-timed', { set: 1, sets: 2, seconds: 30 }, { exercise: { id: 'x', loadType: 'timed', sides: 2 } }), ['set-1-of-2', 's-30-side']);
+});

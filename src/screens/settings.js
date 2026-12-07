@@ -125,7 +125,7 @@ export async function render(root, ctx, notes = {}) {
       try {
         await audio.unlock();
         await audio.tone("countdown");
-        await audio.sayText("This is how your workout voice sounds.");
+        await audio.say("workout-start");
       } catch (e) { toast("Could not play a sound on this device."); }
       testBtn.disabled = false;
     },
@@ -137,6 +137,8 @@ export async function render(root, ctx, notes = {}) {
       h("ul", { class: "settings-help" }, voiceLines.map(([n, t]) => h("li", null, h("strong", null, `${n}: `), t)))),
     h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Countdown beeps"),
       segmented("Countdown beeps", [["on", "On"], ["off", "Off"]], s.sounds ? "on" : "off", (v) => save({ sounds: v === "on" }))),
+    h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Voice volume"),
+      segmented("Voice volume", [[1, "Normal"], [2, "Loud"], [3, "Louder"]], s.voiceVolume ?? 2, (voiceVolume) => save({ voiceVolume }))),
     testBtn,
     h("details", { class: "more" }, h("summary", null, "More"),
       h("div", { class: "stack" },

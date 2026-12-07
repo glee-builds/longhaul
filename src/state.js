@@ -125,8 +125,9 @@ export function startDraft(plan, now, storage = defaultStorage()) {
   }, storage);
 }
 
-export function logSet(draft, { exerciseId, reps, weight, plannedReps, plannedWeight }, storage = defaultStorage()) {
-  return saveDraft({ ...draft, sets: [...draft.sets, { exerciseId, reps, weight, plannedReps, plannedWeight }] }, storage);
+export function logSet(draft, { exerciseId, reps, weight, plannedReps, plannedWeight, warm }, storage = defaultStorage()) {
+  const set = { exerciseId, reps, weight, plannedReps, plannedWeight, ...(warm ? { warm } : {}) };
+  return saveDraft({ ...draft, sets: [...draft.sets, set] }, storage);
 }
 
 // The weight used for the most sets; ties go to the heavier.

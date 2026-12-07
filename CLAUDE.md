@@ -33,6 +33,7 @@ audio-test.html/.css       the Phase 0 audio test page, at /audio-test.html
 manifest.webmanifest       Home Screen install info
 icons/                     app icon (svg and png)
 sounds/chime.wav           short chime clip, made by tools/make-chime.mjs
+sounds/voice/              recorded voice clips + index.json, made by tools/voice-script.mjs and tools/make-voice.py
 data/                      exercises, programs (index.json lists them), spoken lines
 src/app.js                 boot and hash router
 src/screens/<name>.js      one file per screen: render(root, ctx) -> optional cleanup
