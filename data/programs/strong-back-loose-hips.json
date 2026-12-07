@@ -1,0 +1,361 @@
+{
+  "id": "strong-back-loose-hips",
+  "name": "Strong Back, Loose Hips",
+  "summary": "Full-body lifting with extra mobility for the lower back and hips, and one core move each day.",
+  "pattern": "full-body",
+  "level": 1,
+  "sessions": 15,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Workout A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [
+                5,
+                5
+              ]
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "deep-squat-hold",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "db-romanian-deadlift",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "goblet-squat",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "chest-supported-row",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "db-floor-press",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "dead-bug",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Workout B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [
+                5,
+                5
+              ]
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "deep-squat-hold",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "db-hip-thrust",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "db-bench-press",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "step-up",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "one-arm-row",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "side-plank",
+              "seconds": 20
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Workout C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [
+                5,
+                5
+              ]
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "deep-squat-hold",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "b-stance-rdl",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "rear-foot-split-squat",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "incline-db-press",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "chest-supported-row",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -626,6 +626,459 @@
         "Mistake: swinging the weights"
       ],
       "startHint": 5
+    },
+    {
+      "id": "b-stance-rdl",
+      "name": "B-stance Romanian deadlift",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 2,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A hip hinge with your back foot set slightly behind, so the front leg does most of the work.",
+      "tip": "Hinge at the hips with a neutral spine, keep most weight on the front leg, and stop when your hamstring tightens.",
+      "cues": [
+        "Back toes level with the front heel",
+        "Hips go back, spine stays flat",
+        "Dumbbells slide down the front leg",
+        "Mistake: rounding your back or hopping the back foot"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "pattern": "core",
+      "compound": false,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lie on your back and lower the opposite arm and leg toward the floor while your core stays still.",
+      "tip": "Press your lower back gently into the floor and move slowly. Stop the reach if your back lifts.",
+      "cues": [
+        "Lie on your back, knees over hips, arms up",
+        "Lower opposite arm and leg slowly",
+        "Lower back stays pressed down",
+        "Mistake: arching your back as you reach"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "A straight line hold on your forearms and toes.",
+      "tip": "Squeeze your glutes and keep your ribs down so your back stays flat. End the set if you sag.",
+      "cues": [
+        "Forearms down, elbows under shoulders",
+        "Body in one straight line",
+        "Squeeze glutes and brace your core",
+        "Mistake: hips sagging or piking up"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "side-plank",
+      "name": "Side plank",
+      "pattern": "core",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "A sideways hold on one forearm with your body in a straight line.",
+      "tip": "Stack your feet, lift your hips, and keep your body in one line. Drop to your knees if needed.",
+      "cues": [
+        "Forearm down, elbow under shoulder",
+        "Lift hips so your body is one line",
+        "Top hand on hip, ribs stay in",
+        "Mistake: hips dropping toward the floor"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "plank-up",
+      "name": "Plank up",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "From a forearm plank, press up to your hands one arm at a time, then lower back down.",
+      "tip": "Keep your hips still and your feet wide, and avoid rocking side to side as you switch arms.",
+      "cues": [
+        "Forearm plank, feet wider than hips",
+        "Press up one hand at a time",
+        "Hips stay level, no rocking",
+        "Mistake: hips swinging side to side"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "single-arm-db-bench-press",
+      "name": "Single-arm dumbbell bench press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A press with one dumbbell on a flat bench, working one arm at a time.",
+      "tip": "Brace your core so your torso stays still and your hips level, with no twisting as you press.",
+      "cues": [
+        "Lie back, feet flat, dumbbell at your chest",
+        "Press straight up over your shoulder",
+        "Ribs down, torso stays square",
+        "Mistake: twisting toward the pressing arm"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "single-arm-shoulder-press",
+      "name": "Single-arm shoulder press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A standing press lifting one dumbbell overhead, one arm at a time.",
+      "tip": "Squeeze your glutes and keep your ribs down so you do not lean back as you press.",
+      "cues": [
+        "Dumbbell at your shoulder, feet hip width",
+        "Squeeze glutes, ribs down",
+        "Press straight up beside your ear",
+        "Mistake: leaning back or to the side"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "single-leg-rdl",
+      "name": "Single-leg Romanian deadlift",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A one-legged hip hinge, lowering one dumbbell toward the floor while the back leg reaches behind.",
+      "tip": "Hinge at the hips with a flat back and square hips. Touch your free toe down for balance if needed.",
+      "cues": [
+        "Stand on one leg with a soft knee",
+        "Hips go back, back leg reaches behind",
+        "Spine stays flat, hips stay square",
+        "Mistake: rounding your back or opening your hips"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "suitcase-carry",
+      "name": "Suitcase carry",
+      "pattern": "carry",
+      "compound": false,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A walk holding one dumbbell at your side. Each rep is one step.",
+      "tip": "Stand tall and keep your shoulders level. Do not lean toward the weight.",
+      "cues": [
+        "Hinge down with a flat back to pick up the dumbbell",
+        "Stand tall, ribs over hips",
+        "Walk with short, steady steps",
+        "Mistake: leaning toward the dumbbell"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "alternating-incline-press",
+      "name": "Alternating incline press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "An incline press where you press the dumbbells one arm at a time, taking turns.",
+      "tip": "Keep the resting dumbbell steady at your chest and press with a still torso, no twisting.",
+      "cues": [
+        "Bench on a low incline, dumbbells at your chest",
+        "Press one arm up, keep the other steady",
+        "Lower with control, then switch",
+        "Mistake: twisting or lifting your hips"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "half-kneeling-press",
+      "name": "Half-kneeling press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A one-arm overhead press from a half-kneeling position.",
+      "tip": "Squeeze the glute on your kneeling side and keep your ribs down so your back does not arch.",
+      "cues": [
+        "One knee down, other foot forward, dumbbell at your shoulder",
+        "Squeeze the glute on the kneeling leg",
+        "Press straight up, ribs down",
+        "Mistake: leaning back to press"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "half-kneeling-row",
+      "name": "Half-kneeling row",
+      "pattern": "pull",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A one-arm row from a half-kneeling position, pulling one dumbbell toward your hip.",
+      "tip": "Hinge forward from the hips with a flat back, rest your free hand on your thigh, and pull without twisting.",
+      "cues": [
+        "One knee down, free hand on your front thigh",
+        "Hinge forward with a flat back",
+        "Pull the elbow toward your hip",
+        "Mistake: twisting your torso"
+      ],
+      "startHint": 12.5
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "name": "Single-leg glute bridge",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A glute bridge on one leg with the other knee pulled toward your chest.",
+      "tip": "Keep your hips level and ribs down, and lift with your glutes rather than arching your back.",
+      "cues": [
+        "Lie back, one foot flat, other knee up",
+        "Drive through your heel to lift",
+        "Hips stay level, ribs down",
+        "Mistake: arching or letting your hips twist"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "single-arm-curl",
+      "name": "Single-arm curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A curl with one dumbbell, one arm at a time, to work the biceps.",
+      "tip": "Keep your elbow by your side and your body still, and lower slowly.",
+      "cues": [
+        "Stand tall, elbow at your side",
+        "Curl up with control",
+        "Lower slowly",
+        "Mistake: swinging your torso"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "farmers-carry",
+      "name": "Farmer's carry",
+      "pattern": "carry",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A walk holding a dumbbell in each hand at your sides. Each rep is one step.",
+      "tip": "Stand tall with your shoulders back, grip firmly, and take short controlled steps without leaning.",
+      "cues": [
+        "Hinge down with a flat back to pick up both dumbbells",
+        "Shoulders back, ribs over hips",
+        "Short steady steps, eyes forward",
+        "Mistake: shrugging or leaning back"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "front-rack-carry",
+      "name": "Front-rack carry",
+      "pattern": "carry",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A walk holding a dumbbell at each shoulder, elbows in front. Each rep is one step.",
+      "tip": "Keep your ribs down and your elbows close, and walk tall without leaning back.",
+      "cues": [
+        "Dumbbells resting at your shoulders, elbows in",
+        "Ribs down, glutes squeezed",
+        "Short steady steps",
+        "Mistake: leaning back as you walk"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "overhead-carry",
+      "name": "Overhead carry",
+      "pattern": "carry",
+      "compound": false,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A walk holding one light dumbbell straight overhead. Each rep is one step.",
+      "tip": "Use a very light weight, brace your core, and keep your ribs down. Stop if your back arches.",
+      "cues": [
+        "Press one light dumbbell overhead, arm straight",
+        "Biceps by your ear, wrist stacked",
+        "Ribs down, walk tall",
+        "Mistake: leaning back to hold it up"
+      ],
+      "startHint": 5
+    },
+    {
+      "id": "renegade-row",
+      "name": "Renegade row (hands on bench)",
+      "pattern": "pull",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A plank with your hands on the bench, rowing one dumbbell toward your hip while the other hand stays planted.",
+      "tip": "Set your feet wide and squeeze your glutes, and keep your hips square so your body does not twist as you row.",
+      "cues": [
+        "Hands on a steady bench, body in a straight line",
+        "Feet wide, glutes squeezed",
+        "Row the elbow to your hip, hips stay square",
+        "Mistake: hips twisting open as you pull"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "db-jump-squat",
+      "name": "Dumbbell jump squat",
+      "pattern": "power",
+      "compound": true,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A fast, light jump squat holding one dumbbell at your chest.",
+      "tip": "Land softly on the whole foot with bent knees and stay tall. Use a very light weight and reset between jumps.",
+      "cues": [
+        "Light dumbbell at your chest, feet shoulder width",
+        "Squat down, then jump up fast",
+        "Land softly with knees bent",
+        "Mistake: landing stiff-legged or with knees caving in"
+      ],
+      "startHint": 5
+    },
+    {
+      "id": "push-press",
+      "name": "Push press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A press that starts with a small knee dip to drive two dumbbells overhead.",
+      "tip": "Dip with a tall torso, drive up through your legs, and lower to your shoulders under control. Keep your ribs down.",
+      "cues": [
+        "Dumbbells at your shoulders, feet hip width",
+        "Dip your knees a little, torso upright",
+        "Drive up with your legs and press overhead",
+        "Mistake: leaning back or arching"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "thruster",
+      "name": "Thruster",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A front squat into an overhead press in one smooth move with two dumbbells.",
+      "tip": "Sit back into the squat with a tall chest, then stand and press in one motion, keeping your ribs down.",
+      "cues": [
+        "Dumbbells at your shoulders, feet shoulder width",
+        "Squat down with a tall chest",
+        "Stand and press overhead in one move",
+        "Mistake: heels lifting or arching your back"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "db-snatch",
+      "name": "One-arm dumbbell snatch",
+      "pattern": "power",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A fast one-arm lift taking a light dumbbell from between your feet to overhead in one move.",
+      "tip": "Hinge at the hips with a flat back, drive up with your legs, and use a very light weight.",
+      "cues": [
+        "Dumbbell between your feet, hinge with a flat back",
+        "Drive your hips forward and pull the elbow high",
+        "Punch up and lock the arm overhead",
+        "Mistake: pulling with your back or arm only"
+      ],
+      "startHint": 5
+    },
+    {
+      "id": "db-swing",
+      "name": "Dumbbell swing",
+      "pattern": "power",
+      "compound": true,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A hip hinge that swings one dumbbell from between your legs up to chest height.",
+      "tip": "Hinge at the hips with a flat back, snap your hips forward, and let your arms just guide the weight.",
+      "cues": [
+        "Hold one dumbbell with both hands, feet wide",
+        "Hinge back, the dumbbell swings between your legs",
+        "Snap your hips forward to float it to chest height",
+        "Mistake: squatting it or rounding your back"
+      ],
+      "startHint": 7.5
     }
   ]
 }
