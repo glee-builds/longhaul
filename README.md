@@ -18,3 +18,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000 in a browser (the app is at `/`, the audio test at `/audio-test.html`). Press `Ctrl+C` in the terminal to stop the server.
 Run the tests with `node --test "tests/*.test.mjs"` (plain `node --test` also picks up `src/audio-test.js` by its name, so point it at the folder).
+
+## Credits
+
+Exercise pictures in `images/exercises/`: [Exercise data by RepDB (repdb.co)](https://repdb.co), used under the RepDB free tier license (in-app use with attribution). They are not covered by this repo's own license and may not be redistributed as a dataset.

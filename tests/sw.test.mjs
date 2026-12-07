@@ -56,3 +56,10 @@ test("voice clips on disk and in sounds/voice/index.json match exactly", () => {
   assert.ok(listed.length > 0);
   assert.ok(!list.some(isClip), "clips belong in the index, not PRECACHE");
 });
+
+test("exercise pictures on disk match the ones listed in data/exercises.json", () => {
+  const { exercises } = JSON.parse(readFileSync(join(root, "data/exercises.json"), "utf8"));
+  const listed = [...new Set(exercises.flatMap((e) => e.images ?? []))].sort();
+  assert.deepEqual(readdirSync(join(root, "images/exercises")).filter((f) => f.endsWith(".webp")).sort(), listed);
+  assert.ok(sw.includes('"images/exercises/"') && sw.includes("e.images"), "sw precaches the listed pictures");
+});
