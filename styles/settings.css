@@ -1,19 +1,34 @@
-/* settings screen: titled cards, most used first; two columns on a landscape tablet */
+/* settings screen: most used first, once-in-a-while sections folded; two columns on a landscape tablet */
 .settings-grid { display: flex; flex-direction: column; gap: var(--s4); }
-.settings-grid > .card > h2 { margin: 0; font-size: 22px; }
-.settings-grid > .card { border-top: 3px solid var(--green-3); }
+.settings-grid > .card > h2, .fold summary h2 { margin: 0; font-size: 21px; }
 @media (min-width: 1024px) {
   .settings-grid { display: block; column-count: 2; column-gap: var(--s4); }
   .settings-grid > .card { break-inside: avoid; -webkit-column-break-inside: avoid; margin-bottom: var(--s4); }
 }
 
+/* Folded card: the whole heading row is the button. */
+.fold { padding-top: 0; padding-bottom: 0; }
+.fold summary {
+  display: flex; align-items: center; gap: var(--s3); min-height: 64px; cursor: pointer; list-style: none;
+}
+.fold summary::-webkit-details-marker, .more summary::-webkit-details-marker { display: none; }
+.fold summary h2 { flex: 1; }
+.fold-aside { font-size: 15px; color: var(--muted); text-align: right; }
+.fold summary::after, .more summary::after {
+  content: ""; flex: none; width: 10px; height: 10px; margin: 0 4px 4px 0;
+  border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg);
+}
+.fold[open] summary::after, .more[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+.fold[open] { padding-bottom: var(--s4); }
+.fold summary:focus-visible, .more summary:focus-visible { outline-offset: 2px; }
+
 /* "During a workout, play": one row per choice, a large box to tick */
 .checks { border: 0; padding: 0; margin: 0; min-width: 0; }
 .checks legend { padding: 0; margin-bottom: var(--s2); }
 .check { display: flex; flex-wrap: nowrap; gap: var(--s3); min-height: 48px; align-items: center; padding: var(--s1) 0; cursor: pointer; }
-.check + .check { border-top: 1px solid var(--green-3); }
-.check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--amber); }
-.settings-label { font-weight: 600; margin: 0; }
+.check + .check { border-top: 1px solid var(--line); }
+.check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--accent); }
+.settings-label { font-weight: 650; margin: 0; }
 .settings-help { font-size: 16px; margin: 0; padding-left: var(--s5); }
 p.settings-help { padding-left: 0; }
 .settings-note, .settings-error, .settings-makeable { margin: 0; }
@@ -22,15 +37,16 @@ p.settings-help { padding-left: 0; }
 .settings-error::before { content: "\26A0\FE0E  "; }
 .settings-makeable { font-weight: 600; }
 
+/* Segmented choice: the picked one is coral with a tick, so it never relies on colour alone */
 .seg { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.seg-btn { flex: 1 1 0; min-width: 0; padding: 10px 8px; border-color: var(--green-3); }
-.seg-btn[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: var(--green); }
+.seg-btn { flex: 1 1 0; min-width: 0; padding: 10px 8px; }
+.card .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .seg-btn[aria-pressed="true"]::before { content: "\2713"; }
 
 .stepper { gap: var(--s3); }
 .stepper-btn { min-width: 52px; padding: 8px 0; font-size: 22px; }
-.stepper-n { min-width: 2ch; text-align: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper-n { min-width: 2ch; text-align: center; font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-.more summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
+.more summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); cursor: pointer; font-weight: 650; list-style: none; }
 .more[open] summary { margin-bottom: var(--s3); }
 .field select { min-height: 52px; }
