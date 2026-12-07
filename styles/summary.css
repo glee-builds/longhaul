@@ -17,3 +17,8 @@
 .summary-sun::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px; background: var(--text); }
 @keyframes sun-rise { from { transform: translateY(44px); } }
 .summary-none { margin: var(--s4) 0 0; font-size: 20px; font-weight: 650; }
+
+/* Next time: the weight, why, and How was it? under each lift */
+.summary-help { margin: calc(-1 * var(--s2)) 0 var(--s3); }
+.summary-next { padding-bottom: var(--s3); }
+.summary-next-to { color: var(--text); font-weight: 650; }

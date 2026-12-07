@@ -1,8 +1,9 @@
 // After a workout: time taken, what was done, weight changes for next time, new bests.
 import { countSets } from "../engine/schedule.js";
-import { h, fmtWeight, picture, icon, toast, chip } from "../ui.js";
+import { h, clear, fmtWeight, picture, icon, toast, chip, segmented } from "../ui.js";
 import { programStatus } from "../engine/programs.js";
 import { plural } from "./programs.js";
+import { EFFORT_CHOICES } from "./play.js";
 
 // "12, 12, 11 reps at 20 lb"; a weight change mid-exercise starts a new group: "12, 12 reps at 20 lb; 10 reps at 22.5 lb".
 // Holds (no reps) read as "45 s" or "2 × 45 s" when seconds is known, else "done".
@@ -22,8 +23,15 @@ export function describeSets(sets, seconds = null) {
 
 const FEW = 3; // fewer lifting sets than this: say so plainly instead of a "Next time" line
 
+// "Go up to 22.5 lb", "Stay at 20 lb", "Go down to 17.5 lb"
+export function nextText(c) {
+  const w = `${fmtWeight(c.to)} lb`;
+  return c.change === "up" ? `Go up to ${w}` : c.change === "down" ? `Go down to ${w}` : `Stay at ${w}`;
+}
+
 export function describeChange(c, name) {
-  return c.change === "up" ? `${name}: go up to ${fmtWeight(c.to)} lb` : `${name}: go down to ${fmtWeight(c.to)} lb`;
+  const t = nextText(c);
+  return `${name}: ${t[0].toLowerCase()}${t.slice(1)}`;
 }
 
 export async function render(root, ctx) {
@@ -47,13 +55,29 @@ export async function render(root, ctx) {
     if (!byExercise.has(s.exerciseId)) byExercise.set(s.exerciseId, []);
     byExercise.get(s.exerciseId).push(s);
   }
-  const moves = (session.changes ?? []).filter((c) => c.change === "up" || c.change === "down");
+  const changes = session.changes ?? []; // one per weighted lift done; old sessions may have none
   const bests = session.bests ?? [];
   const count = countSets(session);
   const row = (id, sub, aside = null) => h("li", null, h(exercisesById[id] ? "a" : "div", { class: "item", href: exercisesById[id] ? `#/exercise/${encodeURIComponent(id)}` : null },
     picture(exercisesById[id], { size: "sm" }),
     h("span", { class: "item-body" }, h("span", { class: "item-title" }, nameOf(id)), h("span", { class: "item-sub" }, sub)),
     aside));
+  // Answering (or changing) "How was it?" here moves the next weight the same way it would during the workout.
+  const answer = async (id, effort) => {
+    try {
+      await ctx.state.setEffort(ctx.store, ctx.data, session.id, id, effort, ctx.now());
+      const y = window.scrollY;
+      clear(root);
+      await render(root, ctx);
+      window.scrollTo(0, y);
+    } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
+  };
+  const nextRow = (c) => h("li", { class: "summary-next" },
+    h("div", { class: "item" }, picture(exercisesById[c.exerciseId], { size: "sm" }),
+      h("span", { class: "item-body" }, h("span", { class: "item-title" }, nameOf(c.exerciseId)),
+        h("span", { class: "item-sub summary-next-to" }, nextText(c)),
+        c.reason ? h("span", { class: "item-sub" }, c.reason) : null)),
+    segmented(`How was ${nameOf(c.exerciseId)}?`, EFFORT_CHOICES, session.effort?.[c.exerciseId] ?? null, (v) => answer(c.exerciseId, v)));
 
   // This session finished the program: celebrate, then offer the two ways on. Today never dead-ends either.
   let complete = null;
@@ -83,9 +107,10 @@ export async function render(root, ctx) {
     count ? null : h("p", { class: "summary-none" }, "No lifting sets logged this time."),
     bests.length ? h("h2", null, "New bests") : null,
     bests.length ? h("ul", { class: "card rows" }, bests.map((b) => row(b.exerciseId, `${fmtWeight(b.weight)} lb for ${b.reps} reps`, h("span", { class: "badge badge-completed" }, icon("check", "icon badge-icon"), "Best")))) : null,
-    count >= FEW || moves.length ? h("h2", null, "Next time") : null,
-    !count ? null : moves.length
-      ? h("ul", { class: "card rows" }, moves.map((c) => row(c.exerciseId, describeChange(c, "").replace(/^: /, "").replace(/^go/, "Go"))))
+    count >= FEW || changes.length ? h("h2", null, "Next time") : null,
+    changes.length ? h("p", { class: "muted summary-help" }, "How did each lift feel? Easy means more weight next time.") : null,
+    !count ? null : changes.length
+      ? h("ul", { class: "card rows" }, changes.map(nextRow))
       : count < FEW ? h("p", { class: "muted" }, `Only ${plural(count, "lifting set")} logged this time.`)
       : h("p", { class: "muted" }, "Same weights next time. Keep building reps."),
     byExercise.size ? h("h2", null, "What you did") : null,

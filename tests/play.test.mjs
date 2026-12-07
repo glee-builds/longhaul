@@ -6,11 +6,11 @@ import * as state from '../src/state.js';
 import {
   loggable, nextIndex, backIndex, setsBefore, remaining, duration, holdPhase, dueCues,
   applyWeightOverride, weightOf, setFor, backDraft, SWITCH_SEC,
-  tempoWords, safeSpeak, timerToDraft, timerFromDraft, skipDraft, whereText, restAfter,
+  tempoWords, safeSpeak, timerToDraft, timerFromDraft, skipDraft, whereText, restAfter, startReps,
 } from '../src/screens/play.js';
 import { expandWorkout } from '../src/engine/sequence.js';
 import { CLIP_TEXT, clipsFor } from '../src/audio.js';
-import { describeSets, describeChange } from '../src/screens/summary.js';
+import { describeSets, describeChange, nextText } from '../src/screens/summary.js';
 
 const dir = new URL('../data/', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, dir)));
@@ -140,6 +140,17 @@ test('summary wording', () => {
   assert.equal(describeSets([{ reps: 8, weight: null }]), '8 reps');
   assert.equal(describeSets([{ reps: null, weight: null }], 45), '45 s');
   assert.equal(describeChange({ change: 'up', to: 22.5 }, 'Goblet squat'), 'Goblet squat: go up to 22.5 lb');
+  assert.equal(describeChange({ change: 'hold', to: 20 }, 'Goblet squat'), 'Goblet squat: stay at 20 lb');
+  assert.equal(nextText({ change: 'down', to: 17.5 }), 'Go down to 17.5 lb');
+});
+
+test('startReps: last time for this set number, never above the top; no history starts at the bottom', () => {
+  const step = { reps: [8, 12], set: 2 };
+  assert.equal(startReps(step, []), 8);
+  assert.equal(startReps(step, [11, 9, 8]), 9);
+  assert.equal(startReps({ ...step, set: 3 }, [11, 9]), 9, 'fewer sets last time: the last one logged');
+  assert.equal(startReps(step, [15, 15]), 12, 'a wider range last time is capped at this top');
+  assert.equal(startReps(step, [6, 5]), 5, 'below the bottom stays honest');
 });
 
 test('tempoWords spells out the tempo; a malformed value gives null', () => {
