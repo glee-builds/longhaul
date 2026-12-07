@@ -17,11 +17,15 @@ const onDisk = [
   ...readdirSync(root).filter((f) => /\.(html|css|webmanifest)$/.test(f) || f === "version.json"),
 ].filter((f) => !f.endsWith(".DS_Store"));
 
+// Voice clips are precached from sounds/voice/index.json, not the explicit list.
+const VOICE_INDEX = "sounds/voice/index.json";
+const isClip = (f) => f.startsWith("sounds/voice/") && f !== VOICE_INDEX;
+
 // Written by a parallel change; they may not be on disk yet in this branch.
 const EXPECTED_ABSENT_OK = ["src/state.js", "src/audio.js"];
 
 test("every app file is in the precache list", () => {
-  const missing = onDisk.filter((f) => !list.includes(f));
+  const missing = onDisk.filter((f) => !isClip(f) && !list.includes(f));
   assert.deepEqual(missing, [], `add to PRECACHE in sw.js: ${missing.join(", ")}`);
 });
 
@@ -41,4 +45,14 @@ test("sw VERSION matches version.json", () => {
 test("sw does not skip waiting on its own", () => {
   const install = sw.slice(sw.indexOf('"install"'), sw.indexOf('"message"'));
   assert.ok(!install.includes("skipWaiting"));
+});
+
+test("voice clips on disk and in sounds/voice/index.json match exactly", () => {
+  assert.ok(list.includes(VOICE_INDEX));
+  assert.ok(sw.includes('"sounds/voice/"') && sw.includes("index.clips"), "sw precaches the clips in the index");
+  const index = JSON.parse(readFileSync(join(root, VOICE_INDEX), "utf8"));
+  const listed = Object.values(index.clips).map((c) => `sounds/voice/${c.file}`).sort();
+  assert.deepEqual(onDisk.filter(isClip).sort(), listed);
+  assert.ok(listed.length > 0);
+  assert.ok(!list.some(isClip), "clips belong in the index, not PRECACHE");
 });

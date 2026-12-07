@@ -1,5 +1,5 @@
 // Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
-const VERSION = "2026-12-06-1";
+const VERSION = "2026-12-06-2";
 const CACHE = `longhaul-${VERSION}`;
 
 // Every app file. tests/sw.test.mjs fails if one is missing here.
@@ -48,11 +48,22 @@ const PRECACHE = [
   "icons/icon-512.png",
   "icons/icon.svg",
   "sounds/chime.wav",
+  "sounds/voice/index.json",
 ];
+
+// The voice clips are listed in sounds/voice/index.json rather than here.
+const VOICE = "sounds/voice/";
 
 self.addEventListener("install", (event) => {
   // Not activating here: a new worker waits until the page says so, never mid-workout.
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))));
+  // The app shell must all cache or the install fails; voice clips are best effort (a missing one
+  // falls back to the built-in voice, and the fetch handler caches clips as they are used).
+  event.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })));
+    const index = await (await c.match(VOICE + "index.json")).json();
+    await Promise.allSettled(Object.values(index.clips).map((clip) => c.add(new Request(VOICE + clip.file, { cache: "reload" }))));
+  })());
 });
 
 self.addEventListener("message", (event) => {
@@ -74,7 +85,9 @@ self.addEventListener("fetch", (event) => {
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
     try {
-      return await fetch(req);
+      const res = await fetch(req);
+      if (res.ok && new URL(req.url).pathname.includes("/" + VOICE)) cache.put(req, res.clone());
+      return res;
     } catch (err) {
       if (req.mode === "navigate") { const home = await cache.match("index.html"); if (home) return home; }
       throw err;
