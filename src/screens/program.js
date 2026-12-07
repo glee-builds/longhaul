@@ -5,7 +5,7 @@ import { repsText, timedText, plural, levelTag, statusLine, patternWords } from 
 const fmtDay = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 // In-page confirm dialog (not window.confirm). Resolves true or false.
-function confirmDialog({ title, body, yes }) {
+export function confirmDialog({ title, body, yes }) {
   const opener = document.activeElement;
   return new Promise((resolve) => {
     const done = (v) => { document.removeEventListener("keydown", onKey, true); backdrop.remove(); opener?.focus?.(); resolve(v); };

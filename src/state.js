@@ -213,18 +213,90 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
 // for that lift follows, and so does the saved working weight, unless a later session has already moved it on.
 export async function setEffort(store, data, sessionId, exerciseId, effort, now) {
   const session = await store.get('sessions', sessionId);
-  const change = session?.changes?.find((c) => c.exerciseId === exerciseId);
-  if (!change) return session;
-  const item = data.programsById[session.programId]?.workouts.find((w) => w.id === session.workoutId)
-    ?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === exerciseId);
-  if (!item?.reps) return session;
+  if (!session) throw new Error('This workout is no longer on this device.');
+  await store.put('sessions', { ...session, effort: { ...session.effort, [exerciseId]: effort } }, now);
+  await rebuildExercises(store, data, [exerciseId], now);
+  return store.get('sessions', sessionId);
+}
+
+// ---- fixing the record (edit or delete a finished session) ----
+
+const byDate = (a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0) || (a.id < b.id ? -1 : 1);
+
+// What finishSession works out for one exercise in one session, or null when it stores nothing for it.
+// Keep the skip rules and engine calls identical to finishSession; tests hold the two together.
+function outcomeOf(data, session, exerciseId, equipment) {
+  const workout = data.programsById[session.programId]?.workouts.find((w) => w.id === session.workoutId);
+  const item = workout?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === exerciseId);
+  if (!item || !weighted(data.exercisesById[exerciseId]) || !item.reps || item.loadFactor != null) return null;
+  const sets = (session.sets ?? []).filter((s) => s.exerciseId === exerciseId);
+  const used = mostUsed(sets.map((s) => s.weight).filter((w) => w != null));
+  if (used == null) return null;
+  const next = nextWeight({ weight: used, repRange: item.reps, sets, equipment, effort: session.effort?.[exerciseId] });
+  return { sets, next, change: { exerciseId, from: used, to: next.weight, change: next.change, reason: next.reason } };
+}
+
+// Rebuilds the stored weight of each exercise, and the "next time" and "new best" notes kept on sessions,
+// from the sessions that remain, oldest first. The next weight depends only on the latest session that did
+// the exercise, so that session decides. An exercise nothing remains for loses its state (back to the
+// starting-weight rules); a state with no lastSessionId (an imported starting weight) is kept.
+// Cannot rebuild: a starting weight that a later session replaced, or equipment that has changed since.
+export async function rebuildExercises(store, data, exerciseIds, now) {
+  const ids = new Set(exerciseIds);
   const { equipment } = await getSettings(store);
-  const sets = session.sets.filter((s) => s.exerciseId === exerciseId);
-  const next = nextWeight({ weight: change.from, repRange: item.reps, sets, equipment, effort });
-  const changes = session.changes.map((c) => (c === change ? { ...c, to: next.weight, change: next.change, reason: next.reason } : c));
-  const state = await store.get('exerciseStates', exerciseId);
-  if (state?.lastSessionId === sessionId) await store.put('exerciseStates', { ...state, weight: next.weight }, now);
-  return store.put('sessions', { ...session, changes, effort: { ...session.effort, [exerciseId]: effort } }, now);
+  const sessions = (await store.all('sessions')).sort(byDate);
+
+  for (const id of ids) {
+    let last = null;
+    for (const s of sessions) { const o = outcomeOf(data, s, id, equipment); if (o) last = { s, o }; }
+    const have = await store.get('exerciseStates', id);
+    if (last) {
+      const want = { id, weight: last.o.next.weight, lastDone: last.s.date, lastSessionId: last.s.id };
+      if (have?.weight !== want.weight || have?.lastDone !== want.lastDone || have?.lastSessionId !== want.lastSessionId) {
+        await store.put('exerciseStates', want, now);
+      }
+    } else if (have?.lastSessionId) {
+      await store.remove('exerciseStates', id, now);
+    }
+  }
+
+  for (let i = 0; i < sessions.length; i++) {
+    const s = sessions[i];
+    const workout = data.programsById[s.programId]?.workouts.find((w) => w.id === s.workoutId);
+    if (!workout || !(s.sets ?? []).some((x) => ids.has(x.exerciseId))) continue;
+    const changes = [], bests = [];
+    for (const exerciseId of new Set(workout.blocks.flatMap((b) => b.items).map((it) => it.exerciseId))) {
+      const o = outcomeOf(data, s, exerciseId, equipment);
+      if (!o) continue;
+      changes.push(o.change);
+      const before = personalBest(sessions.slice(0, i), exerciseId);
+      const mine = personalBest([{ date: s.date, sets: o.sets }], exerciseId);
+      if (mine && (!before || mine.weight > before.weight || (mine.weight === before.weight && mine.reps > before.reps))) {
+        bests.push({ exerciseId, weight: mine.weight, reps: mine.reps });
+      }
+    }
+    if (JSON.stringify([changes, bests]) !== JSON.stringify([s.changes ?? [], s.bests ?? []])) {
+      await store.put('sessions', { ...s, changes, bests }, now);
+    }
+  }
+}
+
+// Replaces a session's sets (changed reps or weights, removed sets) and rebuilds what depends on them.
+// Does not touch the program place: the enrollment is left as it is.
+export async function editSession(store, data, id, sets, now) {
+  const session = await store.get('sessions', id);
+  if (!session) throw new Error('This workout is no longer on this device.');
+  if (!sets.length) throw new Error('A workout needs at least one set. Delete the workout instead.');
+  await store.put('sessions', { ...session, sets }, now);
+  await rebuildExercises(store, data, [...(session.sets ?? []), ...sets].map((s) => s.exerciseId), now);
+}
+
+// Deletes the session (a tombstone, so other devices drop it too). The program place stays where it is.
+export async function deleteSession(store, data, id, now) {
+  const session = await store.get('sessions', id);
+  if (!session) return;
+  await store.remove('sessions', id, now);
+  await rebuildExercises(store, data, (session.sets ?? []).map((s) => s.exerciseId), now);
 }
 
 // ---- starting weights file ----
