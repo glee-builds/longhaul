@@ -6,3 +6,6 @@ node_modules/
 
 # Secrets (API keys and passwords). Never commit these.
 .env
+
+# Local tool settings and worktrees
+.claude/

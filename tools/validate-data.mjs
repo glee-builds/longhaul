@@ -137,7 +137,7 @@ export function validateAll(exercises, programs, lines) {
 export function loadData(root) {
   const read = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
   const dir = join(root, "programs");
-  const programs = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => read(`programs/${f}`));
+  const programs = readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "index.json").sort().map((f) => read(`programs/${f}`));
   return { exercises: read("exercises.json").exercises, programs, lines: read("lines.json") };
 }
 
