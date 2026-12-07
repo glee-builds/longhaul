@@ -1,1 +1,29 @@
-/* play screen styles */
+/* play screen: readable from two meters away; fits 375x667 without scrolling on work and rest steps */
+.play { display: flex; flex-direction: column; gap: var(--s3); min-height: calc(100vh - var(--s5) - var(--s6) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.play-progress { height: 6px; border-radius: 3px; background: var(--green-3); overflow: hidden; }
+.play-progress-fill { height: 100%; width: 0; background: var(--amber); transition: width .3s ease; }
+.play-bar { display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--s3)); }
+.play-stage { flex: 1; display: flex; flex-direction: column; gap: var(--s3); text-align: center; }
+.play-stage > * { margin: 0; }
+.play-kicker { font-size: 20px; font-weight: 650; color: var(--cream-dim); min-height: 1.45em; }
+.play-name { font-size: clamp(34px, 10vw, 48px); line-height: 1.1; margin: 0; }
+.play-target, .play-next, .play-phase { font-size: 22px; font-weight: 600; }
+.play-tip { color: var(--cream-dim); text-align: left; }
+.play-cues { text-align: left; margin: 0; padding-left: 1.4em; display: grid; gap: var(--s1); }
+.play-num { font-size: 96px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.play-count { font-size: clamp(96px, 30vw, 160px); }
+.play-stepper { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: var(--s2); }
+.play-stepper-value { display: flex; flex-direction: column; align-items: center; }
+.play-step-btn { min-height: 72px; padding: 0; font-size: 36px; }
+.play-unit { font-size: 16px; color: var(--cream-dim); }
+.play-weight-num { font-size: 40px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.play-plates { font-size: 15px; margin-top: calc(-1 * var(--s2)); }
+.play-done { min-height: 72px; font-size: 26px; margin-top: auto; }
+.play-rest-actions { justify-content: center; }
+.play-rest-actions .btn { flex: 1; }
+.play.is-paused .play-count, .play.is-paused .play-phase { opacity: .4; }
+.play-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.play-dialog-backdrop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: var(--s4); background: rgba(0, 0, 0, .55); }
+.play-dialog { width: 100%; max-width: 420px; }
+.play-dialog h2 { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .play-progress-fill { transition: none; } }
