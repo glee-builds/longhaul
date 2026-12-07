@@ -141,6 +141,7 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   let clipIndex = null;
   let exerciseList = exercises ? Promise.resolve(exercises) : null;
   let wantAwake = false;
+  let unlocked = false;
   let lock = null;
 
   const context = () => {
@@ -199,16 +200,27 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
 
   // Plays the clips back to back; resolves at the scheduled end (iOS can drop onended).
   // Returns null when a clip is missing or will not decode, so the caller falls back to speech.
-  async function playClips(ids, myTurn, settings) {
+  // A line that could not start within 2 s of its moment is dropped: late directions are worse than none.
+  const tooLate = (asked) => Date.now() - asked > 2000;
+
+  // Sound scheduled before iOS paused the context would play its leftover when the context wakes. Drop it first.
+  function dropStale(c) {
+    if (c.state === 'running') return;
+    for (const src of [...voicePlaying, ...playing]) { try { src.stop(); } catch { /* not started */ } }
+    voicePlaying.clear();
+    playing.clear();
+  }
+
+  async function playClips(ids, myTurn, settings, asked = Date.now()) {
     const c = context();
     if (!c || !ids?.length) return null;
     let list;
     try { list = await Promise.all(ids.map(load)); } catch { return null; }
     if (myTurn !== turn) return undefined;
     // iOS leaves the context suspended or interrupted after a call or a lock; if it will not wake, the built-in voice speaks.
-    if (c.state !== 'running') await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+    if (c.state !== 'running') { dropStale(c); await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]); }
     if (c.state !== 'running') return null;
-    if (myTurn !== turn) return undefined;
+    if (myTurn !== turn || tooLate(asked)) return undefined;
     const out = voiceChain(c, settings.voiceVolume);
     let t = c.currentTime + 0.05;
     let last = null;
@@ -249,14 +261,15 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   // Recorded clips when they all exist, else the built-in voice, so a line is never silent.
   async function speakLine(text, getIds, choice = 'calls') {
     const myTurn = ++turn;
+    const asked = Date.now();
     cancelVoice();
     const settings = await getSettings();
     if (!audioOn(settings, choice) || myTurn !== turn) return;
     if (typeof text === 'function') text = text(settings);
     const ids = await getIds(settings).catch(() => null);
     if (myTurn !== turn) return;
-    const played = await playClips(ids, myTurn, settings);
-    if (played !== null || myTurn !== turn) return played;
+    const played = await playClips(ids, myTurn, settings, asked);
+    if (played !== null || myTurn !== turn || tooLate(asked)) return played;
     return speak(text, settings);
   }
 
@@ -320,15 +333,17 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
     async unlock() {
       // Resume before any await: iOS only allows it while the tap is still being handled.
       const c = context();
+      if (c) dropStale(c);
       const resumed = c && c.state !== 'running' ? c.resume().catch(() => {}) : null;
-      if (c) beep(c, 440, 0, 0.02, 0); // a silent sound finishes the unlock on older iOS
+      if (c && !unlocked) beep(c, 440, 0, 0.02, 0); // a silent sound finishes the unlock on older iOS
       const settings = await getSettings();
       await resumed;
       if (settings.audioMode && settings.audioMode !== 'default' && globalThis.navigator?.audioSession) {
         try { navigator.audioSession.type = settings.audioMode; } catch { /* unsupported type */ }
       }
       const synth = globalThis.speechSynthesis;
-      if (synth) {
+      if (synth && !unlocked) { // once: iOS queues utterances, and a queue of silent ones delays real speech
+        unlocked = true;
         const u = new SpeechSynthesisUtterance(' ');
         u.volume = 0;
         synth.speak(u);
