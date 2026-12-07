@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expandWorkout, estimateSeconds } from '../src/engine/sequence.js';
+import { expandWorkout, estimateSeconds, plateChangeAt, PLATE_SEC, EFFORT_SEC } from '../src/engine/sequence.js';
 
 const ex = (id, sides = 1) => [id, { id, sides }];
 const exercises = Object.fromEntries([
@@ -147,4 +147,64 @@ test('estimateSeconds: custom options and time-boxed blocks', () => {
   assert.equal(estimateSeconds(expandWorkout(w, exercises), { introSec: 10 }), 10 + 240);
   const w2 = { blocks: [{ type: 'straight', rounds: 1, items: [{ exerciseId: 'a', reps: [10, 10] }] }] };
   assert.equal(estimateSeconds(expandWorkout(w2, exercises), { secPerRep: 2, setupSec: 5, introSec: 1 }), 1 + 5 + 20);
+});
+
+// ---- lift order, plate changes and the effort question ----
+
+const wx = Object.fromEntries([['p', { id: 'p', loadType: 'pair' }], ['s', { id: 's', loadType: 'single' }], ['bw', { id: 'bw', loadType: 'bodyweight' }], ['cool', { id: 'cool' }]]);
+const pairW = (extra = []) => ({ blocks: [
+  { type: 'pair', rounds: 2, restSec: 60, items: [{ exerciseId: 's', reps: R }, { exerciseId: 'p', reps: R }] },
+  ...extra,
+] });
+
+test('one lift at a time: all sets of the first lift, then the second, resting after each set', () => {
+  const w = pairW([{ type: 'cooldown', items: [{ exerciseId: 'cool', seconds: 30 }] }]);
+  assert.deepEqual(expandWorkout(w, wx, { liftOrder: 'one', effort: false }).map(label), [
+    'intro:s', 'work:s1', 'rest', 'work:s2', 'rest', 'intro:p', 'work:p1', 'rest', 'work:p2',
+    'intro:cool', 'hold:cool1', 'done',
+  ]);
+  assert.deepEqual(expandWorkout(w, wx, { effort: false }).map(label), [
+    'intro:s', 'work:s1', 'intro:p', 'work:p1', 'rest', 'work:s2', 'work:p2',
+    'intro:cool', 'hold:cool1', 'done',
+  ], 'alternate stays the default');
+});
+
+test('a rest before a plate change is PLATE_SEC longer, then scaled', () => {
+  const loads = { s: 17.5, p: 12.5 };
+  const loadOf = (id) => loads[id] ?? null;
+  const steps = expandWorkout(pairW(), wx, { restScale: 0.5, loadOf, effort: false });
+  const rest = steps.find((s) => s.kind === 'rest');
+  assert.equal(rest.seconds, Math.round((60 + PLATE_SEC) * 0.5));
+  assert.deepEqual(plateChangeAt(steps, steps.indexOf(rest), loadOf), { from: 12.5, to: 17.5 });
+  const same = expandWorkout(pairW(), wx, { loadOf: () => 15, effort: false });
+  assert.ok(same.filter((s) => s.kind === 'rest').every((s) => s.seconds === 60));
+  assert.equal(estimateSeconds(expandWorkout(pairW(), wx, { loadOf, effort: false })) - estimateSeconds(same), PLATE_SEC);
+});
+
+test('plateChangeAt: lifts with no dumbbell leave the load as it was; the first load needs no change', () => {
+  const w = { blocks: [{ type: 'straight', rounds: 1, restSec: 30, items: [{ exerciseId: 's', reps: R }, { exerciseId: 'bw', reps: R }, { exerciseId: 'p', reps: R }] }] };
+  const loads = { s: 20, p: 20 };
+  const loadOf = (id) => loads[id] ?? null;
+  const steps = expandWorkout(w, wx, { loadOf, effort: false });
+  steps.forEach((_, i) => assert.equal(plateChangeAt(steps, i, loadOf), null, label(steps[i])));
+  loads.p = 25;
+  const at = steps.findIndex((s) => s.kind === 'intro' && s.exerciseId === 'p');
+  assert.deepEqual(plateChangeAt(steps, at, loadOf), { from: 20, to: 25 });
+  assert.equal(plateChangeAt(steps, 0, loadOf), null);
+});
+
+test('effort question: on the rest after the last set, else its own step; not for light days or bodyweight', () => {
+  const w = pairW([
+    { type: 'straight', rounds: 2, restSec: 45, items: [{ exerciseId: 'p', reps: R, loadFactor: 0.8 }, { exerciseId: 'bw', reps: R }] },
+    { type: 'pair', rounds: 1, restSec: 45, items: [{ exerciseId: 's', reps: R }, { exerciseId: 'p', reps: R }] },
+    { type: 'cooldown', items: [{ exerciseId: 'cool', seconds: 30 }] },
+  ]);
+  const steps = expandWorkout(w, wx);
+  // s and p are last done in block 2, which ends the lifting with no rest: one short step asks about both.
+  assert.deepEqual(steps.filter((s) => s.ask).map((s) => `${s.kind}@${s.blockIndex}:${s.ask.join(',')}`), ['effort@2:s,p']);
+  assert.equal(steps[steps.findIndex((s) => s.kind === 'effort') + 1].kind, 'intro');
+  const one = expandWorkout(pairW([{ type: 'straight', rounds: 1, restSec: 30, items: [{ exerciseId: 'bw', reps: R }] }]), wx);
+  assert.deepEqual(one.filter((s) => s.ask).map((s) => `${s.kind}:${s.ask.join(',')}`), ['rest:s,p']);
+  assert.equal(expandWorkout(w, wx, { effort: false }).some((s) => s.ask), false);
+  assert.equal(estimateSeconds(steps) - estimateSeconds(expandWorkout(w, wx, { effort: false })), EFFORT_SEC);
 });

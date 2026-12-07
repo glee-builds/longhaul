@@ -1,6 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeableLoads, snapDown, snapNearest, stepUp, stepDown, platesFor } from '../src/engine/loads.js';
+import { makeableLoads, snapDown, snapNearest, stepUp, stepDown, platesFor, plateChange } from '../src/engine/loads.js';
+
+test('plateChange: what to do to each end, in plain words', () => {
+  const EQ = { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }, maxLb: 45 };
+  assert.equal(plateChange(12.5, 17.5, EQ), 'Take 2.5 off each end, then add 5');
+  assert.equal(plateChange(7.5, 12.5, EQ), 'Add 2.5 to each end');
+  assert.equal(plateChange(17.5, 7.5, EQ), 'Take 5 off each end');
+  assert.equal(plateChange(7.5, 27.5, EQ), 'Add 10 to each end');
+  assert.equal(plateChange(20, 22.5, EQ), 'Take 1.25 off each end, then add 2.5');
+  assert.equal(plateChange(7.5, 22.5, EQ), 'Add 5 + 2.5 to each end');
+  // Nothing to do when the load is the same, or one side is unknown.
+  assert.equal(plateChange(17.5, 17.5, EQ), null);
+  assert.equal(plateChange(null, 17.5, EQ), null);
+  assert.equal(plateChange(17.5, null, EQ), null);
+  // A load the plates cannot make: say the target instead.
+  assert.equal(plateChange(17.5, 18, EQ), 'Set each dumbbell to 18 lb');
+});
 
 const EQ = { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }, maxLb: 45 };
 // Only 5s and 10s, one pair each: big gaps.
