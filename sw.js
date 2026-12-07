@@ -1,0 +1,83 @@
+// Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
+const VERSION = "2026-12-06-1";
+const CACHE = `longhaul-${VERSION}`;
+
+// Every app file. tests/sw.test.mjs fails if one is missing here.
+const PRECACHE = [
+  "./",
+  "index.html",
+  "audio-test.html",
+  "audio-test.css",
+  "styles.css",
+  "manifest.webmanifest",
+  "version.json",
+  "styles/today.css",
+  "styles/programs.css",
+  "styles/preview.css",
+  "styles/play.css",
+  "styles/summary.css",
+  "styles/progress.css",
+  "styles/settings.css",
+  "src/app.js",
+  "src/audio-test.js",
+  "src/audio.js",
+  "src/data.js",
+  "src/state.js",
+  "src/store.js",
+  "src/ui.js",
+  "src/update.js",
+  "src/engine/loads.js",
+  "src/engine/progression.js",
+  "src/engine/schedule.js",
+  "src/engine/sequence.js",
+  "src/screens/today.js",
+  "src/screens/programs.js",
+  "src/screens/program.js",
+  "src/screens/preview.js",
+  "src/screens/play.js",
+  "src/screens/summary.js",
+  "src/screens/progress.js",
+  "src/screens/settings.js",
+  "data/exercises.json",
+  "data/lines.json",
+  "data/programs/index.json",
+  "data/programs/full-body-foundation.json",
+  "data/programs/push-pull-strength.json",
+  "data/programs/strength-mobility-flow.json",
+  "icons/icon-180.png",
+  "icons/icon-512.png",
+  "icons/icon.svg",
+  "sounds/chime.wav",
+];
+
+self.addEventListener("install", (event) => {
+  // Not activating here: a new worker waits until the page says so, never mid-workout.
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "skipWaiting") self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith("longhaul-") && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      return await fetch(req);
+    } catch (err) {
+      if (req.mode === "navigate") { const home = await cache.match("index.html"); if (home) return home; }
+      throw err;
+    }
+  })());
+});

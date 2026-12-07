@@ -26,15 +26,26 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 ## Repo layout
 
 ```
-index.html, styles.css     the audio test page (Phase 0)
+index.html, styles.css     the app page (one <main id="app">, bottom nav) and shared design tokens
+styles/<screen>.css        one stylesheet per screen
+sw.js, version.json        offline cache and update flow (keep the two versions equal)
+audio-test.html/.css       the Phase 0 audio test page, at /audio-test.html
 manifest.webmanifest       Home Screen install info
 icons/                     app icon (svg and png)
 sounds/chime.wav           short chime clip, made by tools/make-chime.mjs
+data/                      exercises, programs (index.json lists them), spoken lines
+src/app.js                 boot and hash router
+src/screens/<name>.js      one file per screen: render(root, ctx) -> optional cleanup
+src/ui.js, data.js, update.js   DOM helpers, data loader, update helpers
+src/state.js, audio.js     workout state glue and all sound
+src/engine/, store.js      pure workout logic and device storage
 src/audio-test.js          audio test page logic
-tools/make-chime.mjs       generates the chime WAV
+tools/                     make-chime.mjs, validate-data.mjs
 tests/                     node --test tests
 docs/decisions.md          decision log
 ```
+
+New app files must be added to the PRECACHE list in `sw.js` (a test enforces it) and VERSION bumped in both `sw.js` and `version.json` when shipping.
 
 ## Preview locally
 
