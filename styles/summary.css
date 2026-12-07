@@ -5,4 +5,5 @@
 .summary-list { list-style: none; margin: 0; padding: 0 var(--s4); }
 .summary-list li { display: flex; flex-direction: column; padding: var(--s3) 0; border-top: 1px solid var(--green-3); }
 .summary-list li:first-child { border-top: 0; }
-.summary-done { margin-top: var(--s5); }
+.summary-list a { display: inline-block; min-height: 44px; line-height: 44px; color: inherit; }
+.summary-done{ margin-top: var(--s5); }

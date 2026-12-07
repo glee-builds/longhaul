@@ -1,0 +1,60 @@
+// Pure numbers for the Progress and exercise screens. No DOM. Days are local days.
+import { weekSummary, countSets } from "./schedule.js";
+import { personalBest } from "./progression.js";
+
+export const WEEK_GOALS = { sessions: 3, sets: 36 };
+const pad = (n) => String(n).padStart(2, "0");
+const live = (sessions) => sessions.filter((s) => !s.deleted);
+
+// "2026-12-03" in local time, so a 23:30 session stays on its own day.
+export const dayKey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+
+// Sessions and lifting sets this week (Monday start) with their goals.
+export function weekRings(sessions, now) {
+  const w = weekSummary(sessions, now);
+  return { sessions: w.sessions, sessionGoal: WEEK_GOALS.sessions, sets: w.sets, setGoal: WEEK_GOALS.sets };
+}
+
+// Set of local day keys that have a workout.
+export const workoutDays = (sessions) => new Set(live(sessions).map((s) => dayKey(s.date)));
+
+// month is 0-11. Returns weeks of 7 cells, Monday first; a cell is { day, key } or null for padding.
+export function monthGrid(year, month) {
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+  const days = new Date(year, month + 1, 0).getDate();
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => ({ day: i + 1, key: `${year}-${pad(month + 1)}-${pad(i + 1)}` }))];
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+
+// Oldest first: { date, sets: [{reps, weight}], weight } per session; weight is the most-used one (ties: heavier), null if none.
+export function exerciseHistory(sessions, exerciseId) {
+  return live(sessions)
+    .map((s) => ({ date: s.date, sets: (s.sets ?? []).filter((x) => x.exerciseId === exerciseId && !x.warm).map((x) => ({ reps: x.reps, weight: x.weight })) }))
+    .filter((s) => s.sets.length)
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    .map((s) => {
+      const count = new Map();
+      for (const { weight } of s.sets) if (weight != null) count.set(weight, (count.get(weight) ?? 0) + 1);
+      const top = [...count].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+      return { ...s, weight: top ? top[0] : null };
+    });
+}
+
+export function minutesBetween(startedAt, date) {
+  const ms = Date.parse(date) - Date.parse(startedAt);
+  return Number.isFinite(ms) && ms >= 0 ? Math.max(1, Math.round(ms / 60000)) : 0;
+}
+
+export function allTime(sessions) {
+  const l = live(sessions);
+  return { workouts: l.length, sets: l.reduce((n, s) => n + countSets(s), 0), minutes: l.reduce((n, s) => n + minutesBetween(s.startedAt, s.date), 0) };
+}
+
+// Weighted exercises that have a personal best, heaviest first.
+export function records(sessions, exercises) {
+  return exercises.filter((e) => e.loadType === "pair" || e.loadType === "single")
+    .map((e) => ({ exerciseId: e.id, ...personalBest(sessions, e.id) }))
+    .filter((r) => r.weight != null)
+    .sort((a, b) => b.weight - a.weight || b.reps - a.reps);
+}

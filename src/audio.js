@@ -38,6 +38,7 @@ export const CLIP_TEXT = {
   'eased-back': 'It has been a while, so today starts a little lighter.',
   'last-set': 'Last set.',
   'on-each-side': 'On each side.',
+  'slow-tempo': 'Lower slowly for three seconds, and pause at the bottom.',
 };
 export const FIXED_FROM_LINES = ['halfway', 'workout-start', 'workout-done'];
 

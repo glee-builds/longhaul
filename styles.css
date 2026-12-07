@@ -104,3 +104,21 @@ body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + var(--s3)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Small tablets (portrait ~744-820, landscape ~1024-1180): a centred column, never edge to edge. Phone layout is untouched. */
+@media (min-width: 744px) {
+  :root { --nav-h: 72px; }
+  body { font-size: 20px; }
+  main#app { max-width: 680px; padding-top: var(--s6); padding-left: var(--s6); padding-right: var(--s6); }
+  h1 { font-size: 38px; }
+  .nav {
+    left: 0; right: 0; width: auto; max-width: 680px; margin: 0 auto;
+    border: 1px solid var(--green-3); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .nav a { font-size: 18px; max-width: 170px; }
+  .toast { max-width: 560px; }
+}
+@media (min-width: 1024px) {
+  main#app { max-width: 720px; }
+  .nav { max-width: 720px; }
+}

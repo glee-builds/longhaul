@@ -3,6 +3,7 @@
 .ex-list { list-style: none; margin: 0; padding: 0; }
 .ex { padding: var(--s3) 0; border-top: 1px solid var(--green-3); }
 .ex:first-child { border-top: 0; }
+.ex-link { display: inline-block; min-height: 44px; line-height: 44px; color: inherit; }
 .ex .need { color: var(--amber); font-weight: 650; }
 .eased { border-left: 6px solid var(--amber); }
 .stepper { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); }

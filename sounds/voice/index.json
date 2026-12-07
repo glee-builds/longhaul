@@ -1980,6 +1980,11 @@
    "file": "on-each-side.m4a",
    "seconds": 0.9,
    "text": "On each side."
+  },
+  "slow-tempo": {
+   "file": "slow-tempo.m4a",
+   "seconds": 3.17,
+   "text": "Lower slowly for three seconds, and pause at the bottom."
   }
  }
 }

@@ -19,6 +19,29 @@ export function backIndex(steps, i) {
 export const setsBefore = (steps, i) => steps.slice(0, i).filter(loggable).length;
 export const remaining = (endsAt, now) => Math.max(0, (endsAt - now) / 1000);
 
+// "3-1-1" (seconds down - pause - up) in words, or null when the value is not that shape.
+export function tempoWords(tempo) {
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(String(tempo ?? ""));
+  if (!m) return null;
+  const sec = (n) => `${+n} ${+n === 1 ? "second" : "seconds"}`;
+  return `Slow: ${sec(m[1])} down, ${+m[2] ? `${sec(m[2])} pause` : "no pause"}, ${sec(m[3])} up`;
+}
+
+// A speech call that can never throw or reject: a missing line must not stop the workout.
+export const safeSpeak = (fn) => (...args) => {
+  try { return Promise.resolve(fn(...args)).catch(() => {}); } catch { return Promise.resolve(); }
+};
+
+// The running timer lives in the draft as { step, endsAt, total, left }: left is set only while paused.
+export const timerToDraft = (stepIndex, t) => ({ step: stepIndex, endsAt: t.endsAt, total: t.total, left: t.left ?? null });
+// The saved timer for this step as { endsAt, total, left } (left > 0 only when paused), or null. Old drafts have none.
+export function timerFromDraft(draft, stepIndex) {
+  const t = draft?.timer;
+  if (!t || t.step !== stepIndex || !(t.total > 0)) return null;
+  if (typeof t.left === "number") return { endsAt: null, total: t.total, left: t.left };
+  return typeof t.endsAt === "number" ? { endsAt: t.endsAt, total: t.total, left: null } : null;
+}
+
 // Seconds a step runs by the clock, or null when the lifter ends it with Done.
 export function duration(step) {
   if (step.kind === "rest") return step.seconds;
@@ -121,6 +144,12 @@ export async function render(root, ctx) {
   let paused = false;
   let finishing = false;
   let timer = null; // { endsAt, total, left (when paused), fired:Set, onTick(left, elapsed) }
+  let resuming = true; // the first show() after a reload may pick up the saved timer
+  let saved = null;
+  let resumed = false; // this step was reopened mid-timer: no start sounds
+  const speak = safeSpeak((...a) => audio.say(...a));
+  const speakText = safeSpeak((t) => audio.sayText(t));
+  const firstTempo = steps.findIndex((s, i) => s.kind === "intro" && steps[i + 1]?.tempo);
 
   const exOf = (s) => data.exercisesById[s.exerciseId];
   const startWeight = (exId) => weightOf(draft, exId) ?? snapDown(0, equipment);
@@ -143,10 +172,14 @@ export async function render(root, ctx) {
     token++;
     timer = null;
     paused = false;
+    saved = resuming ? timerFromDraft(draft, i) : null;
+    resumed = !!saved;
+    resuming = false;
     pauseBtn.textContent = "Pause";
     pauseBtn.setAttribute("aria-pressed", "false");
     shell.classList.remove("is-paused");
     draft = { ...draft, stepIndex: i };
+    if (!saved) delete draft.timer;
     save();
     fill.style.width = `${(100 * i) / Math.max(1, steps.length - 1)}%`;
     progress.setAttribute("aria-valuenow", String(i));
@@ -185,6 +218,7 @@ export async function render(root, ctx) {
       h("p", { class: "play-kicker" }, setLine(work) || "Next"),
       h("h1", { class: "play-name" }, ex.name),
       h("p", { class: "play-target" }, [target, ex.sides === 2 ? " each side" : "", w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""].join("")),
+      tempoWords(work.tempo) ? h("p", { class: "play-tempo" }, tempoWords(work.tempo)) : null,
       ex.tip ? h("p", { class: "play-tip" }, ex.tip) : null,
       ex.cues?.length ? h("ol", { class: "play-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
       h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); advance(); } }, "Skip intro"),
@@ -194,7 +228,10 @@ export async function render(root, ctx) {
     if (settings.voice === "short") values.intro = values.tip = null;
     const my = token;
     // A short floor so the screen can be read when the voice is off.
-    Promise.all([audio.say(lineId, values), wait(3000)]).then(() => { if (alive && my === token && !paused) advance(); });
+    const slow = i === firstTempo && work.tempo === "3-1-1";
+    Promise.all([speak(lineId, values), wait(3000)])
+      .then(() => (slow && alive && my === token ? speak("slow-tempo") : null))
+      .then(() => { if (alive && my === token && !paused) advance(); });
   }
 
   // ---- work (lifter-paced) ----
@@ -224,6 +261,7 @@ export async function render(root, ctx) {
     put(
       h("p", { class: "play-kicker" }, setLine(step)),
       h("h1", { class: "play-name" }, ex.name),
+      tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
       h("div", { class: "play-stepper", role: "group", "aria-label": `Reps${each}` },
         h("button", { class: "btn play-step-btn", type: "button", "aria-label": "One less rep", onclick: () => setReps(-1) }, "−"),
         h("div", { class: "play-stepper-value" }, repsNum, h("span", { class: "play-unit" }, `reps${each}`)),
@@ -240,16 +278,30 @@ export async function render(root, ctx) {
     announce(`${ex.name}. ${setLine(step)}. ${reps} reps${each}.`);
     audio.tone("go");
     if (!step.first) {
-      if (isWeighted) audio.say("set-short", { set: step.set, sets: step.sets, reps, weight: w });
-      else audio.say("set-short-body", { set: step.set, sets: step.sets, reps, exercise: ex });
+      if (isWeighted) speak("set-short", { set: step.set, sets: step.sets, reps, weight: w });
+      else speak("set-short-body", { set: step.set, sets: step.sets, reps, exercise: ex });
     }
   }
 
   // ---- timed steps: rest, hold, rounds/emom box ----
   function startTimer(step, onTick) {
-    const total = duration(step);
-    timer = { step, endsAt: Date.now() + total * 1000, total, left: null, fired: new Set(), onTick };
+    const total = saved?.total ?? duration(step);
+    timer = { step, endsAt: saved ? saved.endsAt : Date.now() + total * 1000, total, left: saved?.left ?? null, fired: new Set(), onTick };
+    if (saved?.left != null) { // reopened while paused: stay paused, do not run down
+      paused = true;
+      pauseBtn.textContent = "Resume";
+      pauseBtn.setAttribute("aria-pressed", "true");
+      shell.classList.add("is-paused");
+      onTick(timer.left, total - timer.left);
+    }
+    saveTimer();
     tick();
+  }
+
+  function saveTimer() {
+    if (!timer) return;
+    draft = { ...draft, timer: timerToDraft(draft.stepIndex, timer) };
+    save();
   }
 
   function tick() {
@@ -261,9 +313,9 @@ export async function render(root, ctx) {
       t.fired.add(c.id);
       if (c.stale) continue;
       if (c.tone) audio.tone(c.tone);
-      else if (c.text) audio.sayText(c.text);
-      else if (c.line === "rest-next") audio.say("rest-next", { name: data.exercisesById[t.step.next?.exerciseId]?.name ?? "the next set" });
-      else audio.say(c.line);
+      else if (c.text) speakText(c.text);
+      else if (c.line === "rest-next") speak("rest-next", { name: data.exercisesById[t.step.next?.exerciseId]?.name ?? "the next set" });
+      else speak(c.line);
     }
     t.onTick(left, elapsed);
     if (left <= 0) {
@@ -290,6 +342,7 @@ export async function render(root, ctx) {
           if (timer.left != null) timer.left += 15; else timer.endsAt += 15000;
           timer.fired.delete("countdown");
           audio.stop();
+          saveTimer();
           tick();
         } }, "+15 s"),
         h("button", { class: "btn", type: "button", onclick: () => { audio.stop(); advance(); } }, "Skip rest")),
@@ -310,14 +363,16 @@ export async function render(root, ctx) {
     put(
       h("p", { class: "play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes` : "")),
       h("h1", { class: "play-name" }, ex?.name ?? "Rounds"),
+      tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
       minute ? h("p", { class: "play-target" }, `${repsWords(step.reps)} reps${ex.sides === 2 ? " each side" : ""}${w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""}, then rest until the minute ends`) : null,
       phase, count, items,
-      h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); } }, "Skip"),
+      h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); } }, minute ? "Done early" : "Skip"),
     );
     announce(`${ex?.name ?? "Rounds"}. ${step.seconds} seconds${step.perSide ? " each side" : ""}.`);
-    audio.tone("go");
-    if (minute) { if (!step.first) audio.say("emom-next", { name: ex.name, reps: step.reps[1], weight: w, exercise: ex }); }
-    else if (!step.first && step.sets > 1) audio.say("set-short-timed", { set: step.set, sets: step.sets, seconds: step.seconds, exercise: ex });
+    if (!resumed) audio.tone("go");
+    if (resumed) { /* no start speech after a reload */ }
+    else if (minute) { if (!step.first) speak("emom-next", { name: ex.name, reps: step.reps[1], weight: w, exercise: ex }); }
+    else if (!step.first && step.sets > 1) speak("set-short-timed", { set: step.set, sets: step.sets, seconds: step.seconds, exercise: ex });
     startTimer(step, (left, elapsed) => {
       if (step.kind !== "hold") { count.textContent = fmtTime(Math.ceil(left)); return; }
       const p = holdPhase(step, elapsed);
@@ -336,10 +391,11 @@ export async function render(root, ctx) {
     announce(paused ? "Paused" : "Resumed");
     if (paused) {
       audio.stop();
-      if (timer) timer.left = remaining(timer.endsAt, Date.now());
+      if (timer) { timer.left = remaining(timer.endsAt, Date.now()); saveTimer(); }
     } else if (timer) {
       timer.endsAt = Date.now() + timer.left * 1000;
       timer.left = null;
+      saveTimer();
       tick();
     } else if (steps[draft.stepIndex].kind === "intro") {
       advance(); // the intro was cut short by Pause
@@ -382,7 +438,7 @@ export async function render(root, ctx) {
     try {
       if (viaDone) audio.tone("done");
       const { session } = await state.finishSession(ctx.store, data, draft, ctx.now());
-      if (viaDone) await audio.say("workout-done");
+      if (viaDone) await speak("workout-done");
       if (alive) ctx.go(`#/summary/${encodeURIComponent(session.id)}`);
     } catch (err) {
       console.error(err);
