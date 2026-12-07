@@ -66,7 +66,7 @@ export function setClip(set, sets) {
 
 // Clip ids to play for a line, in order, or null when any needed clip does not exist (caller falls back to speech).
 // opts.exercise: the exercise object the line is about; opts.short: the "short" voice mode.
-export function clipsFor(lineId, values = {}, { exercise, short = false } = {}) {
+export function clipsFor(lineId, values = {}, { exercise, short = false, explain = !short, tips = !short } = {}) {
   const ex = exercise;
   const side = ex?.sides === 2;
   const amount = () => (ex?.loadType === 'timed' ? secondsClip(values.seconds, side) : repsClip(values.reps, side));
@@ -75,9 +75,7 @@ export function clipsFor(lineId, values = {}, { exercise, short = false } = {}) 
   let ids;
   if (lineId.startsWith('exercise-intro-')) {
     if (!ex) return null;
-    ids = short
-      ? [`ex-${ex.id}-name`, load(), amount()]
-      : [`ex-${ex.id}-name`, `ex-${ex.id}-intro`, load(), amount(), `ex-${ex.id}-tip`];
+    ids = [`ex-${ex.id}-name`, explain ? `ex-${ex.id}-intro` : undefined, load(), amount(), tips ? `ex-${ex.id}-tip` : undefined];
   } else if (lineId.startsWith('set-short')) {
     ids = [setClip(values.set, values.sets), amount(),
       ex ? load() : weightClip(values.weight, false)];
@@ -110,6 +108,23 @@ function pickVoice(name) {
     ?? en[0]
     ?? null;
 }
+
+// What a workout can say or play, for Settings. Each is on unless settings.say[key] is false.
+export const AUDIO_CHOICES = [
+  ['announce', 'Exercise name, weight and reps'],
+  ['explain', 'What the exercise is'],
+  ['tips', 'Form tip'],
+  ['sets', 'Set number at the start of each set'],
+  ['next', 'What is next, during rest'],
+  ['calls', 'Halfway, switch sides and other reminders'],
+  ['ticks', 'Tick every 10 seconds on timed holds'],
+];
+// Older settings had voice: full | short | off; those still apply until a choice is saved.
+export const audioOn = (settings, key) => settings.say?.[key] !== false
+  && (key === 'ticks' || (settings.voice !== 'off' && !(settings.voice === 'short' && (key === 'explain' || key === 'tips'))));
+const choiceFor = (lineId) => (lineId.startsWith('exercise-intro-') ? 'announce'
+  : lineId.startsWith('set-short') || lineId === 'emom-next' ? 'sets'
+    : lineId === 'rest-next' ? 'next' : 'calls');
 
 // getSettings may be sync or async. lines: the "lines" object from data/lines.json.
 // exercises: optional list; when left out, data/exercises.json is fetched the first time a line names an exercise.
@@ -190,7 +205,10 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
     let list;
     try { list = await Promise.all(ids.map(load)); } catch { return null; }
     if (myTurn !== turn) return undefined;
-    if (c.state === 'suspended') c.resume().catch(() => {});
+    // iOS leaves the context suspended or interrupted after a call or a lock; if it will not wake, the built-in voice speaks.
+    if (c.state !== 'running') await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+    if (c.state !== 'running') return null;
+    if (myTurn !== turn) return undefined;
     const out = voiceChain(c, settings.voiceVolume);
     let t = c.currentTime + 0.05;
     let last = null;
@@ -229,11 +247,12 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   }
 
   // Recorded clips when they all exist, else the built-in voice, so a line is never silent.
-  async function speakLine(text, getIds) {
+  async function speakLine(text, getIds, choice = 'calls') {
     const myTurn = ++turn;
     cancelVoice();
     const settings = await getSettings();
-    if (settings.voice === 'off' || myTurn !== turn) return;
+    if (!audioOn(settings, choice) || myTurn !== turn) return;
+    if (typeof text === 'function') text = text(settings);
     const ids = await getIds(settings).catch(() => null);
     if (myTurn !== turn) return;
     const played = await playClips(ids, myTurn, settings);
@@ -283,7 +302,8 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   async function tone(kind) {
     const spec = TONES[kind];
     if (!spec) throw new Error(`Unknown tone: ${kind}`);
-    const c = (await getSettings()).sounds ? context() : null;
+    const settings = await getSettings();
+    const c = settings.sounds && (kind !== 'tick' || audioOn(settings, 'ticks')) ? context() : null;
     if (c) for (const [f, at, dur] of spec.beeps) beep(c, f, at, dur);
     // Silent when sounds are off, but the timing stays the same.
     return new Promise((resolve) => setTimeout(resolve, spec.end * 1000));
@@ -298,10 +318,12 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   return {
     // Must run inside a tap handler (iOS unlocks audio only from a user gesture).
     async unlock() {
-      const settings = await getSettings();
+      // Resume before any await: iOS only allows it while the tap is still being handled.
       const c = context();
-      if (c?.state === 'suspended') await c.resume().catch(() => {});
+      const resumed = c && c.state !== 'running' ? c.resume().catch(() => {}) : null;
       if (c) beep(c, 440, 0, 0.02, 0); // a silent sound finishes the unlock on older iOS
+      const settings = await getSettings();
+      await resumed;
       if (settings.audioMode && settings.audioMode !== 'default' && globalThis.navigator?.audioSession) {
         try { navigator.audioSession.type = settings.audioMode; } catch { /* unsupported type */ }
       }
@@ -316,8 +338,11 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
     say(lineId, values) {
       const template = table[lineId] ?? CLIP_TEXT[lineId];
       if (template == null) throw new Error(`Unknown line: ${lineId}`);
-      return speakLine(fillLine(template, values), async (settings) => clipsFor(lineId, values,
-        { exercise: await findExercise(values), short: settings.voice === 'short' }));
+      const parts = (settings) => ({ explain: audioOn(settings, 'explain'), tips: audioOn(settings, 'tips') });
+      // The spoken fallback drops the same parts the clips do.
+      const text = (settings) => { const p = parts(settings); return fillLine(template, { ...values, ...(p.explain ? {} : { intro: null }), ...(p.tips ? {} : { tip: null }) }); };
+      return speakLine(text, async (settings) => clipsFor(lineId, values,
+        { exercise: await findExercise(values), ...parts(settings) }), choiceFor(lineId));
     },
 
     sayText,
