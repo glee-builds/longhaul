@@ -1,4 +1,4 @@
-import { h, clear, toast, picture, pictureStrip, bar, icon } from "../ui.js";
+import { h, clear, toast, picture, banner, chip, bar, icon } from "../ui.js";
 import { weekSummary } from "../engine/schedule.js";
 import { weekRings } from "../engine/stats.js";
 import { groupPrograms, liftIds, programStatus } from "../engine/programs.js";
@@ -28,13 +28,14 @@ function resumeCard(ctx, draft, restScale) {
     where = `Step ${i + 1} of ${steps.length - 1}`;
     ex = data.exercisesById[steps.slice(i).find((s) => s.exerciseId)?.exerciseId];
   } catch { /* an old or removed workout: the player explains */ }
-  return h("section", { class: "card hero today-resume", "aria-labelledby": "resume-h" },
-    h("div", { class: "today-resume-top" },
-      picture(ex, { size: "md", lazy: false }),
+  return h("section", { class: "card lead today-resume", "aria-labelledby": "resume-h" },
+    banner([ex]),
+    h("div", { class: "lead-body stack" },
       h("div", { class: "stack-s" },
-        h("h2", { id: "resume-h" }, "Workout in progress"),
-        h("p", { class: "muted" }, [workout?.name, where].filter(Boolean).join(" · ")))),
-    h("a", { class: "btn btn-primary btn-block today-go", href: "#/play" }, icon("play"), "Resume workout"));
+        h("p", { class: "kicker" }, "Workout in progress"),
+        h("h2", { id: "resume-h", class: "today-title" }, workout?.name ?? "Workout"),
+        where && h("p", { class: "muted num" }, where)),
+      h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
 }
 
 export async function render(root, ctx) {
@@ -54,22 +55,28 @@ export async function render(root, ctx) {
   if (draft) main.push(resumeCard(ctx, draft, settings.restScale));
 
   const status = active && programStatus(active.program, active.enrollment);
+  const go = draft ? "btn btn-block" : "btn btn-primary btn-block"; // one coral button: Resume wins when a workout is going
   if (!active) {
-    main.push(h("section", { class: "card hero stack", "aria-labelledby": "pick-h" },
-      h("h2", { id: "pick-h" }, "Pick a program"),
-      h("p", null, "Choose a program and Longhaul plans each workout for you, one session at a time."),
-      pictureStrip(data.programs.slice(0, 6).map((p) => exOf(data.programPics[p.id])), "sm"),
-      h("a", { class: `btn btn-block ${draft ? "" : "btn-primary"}`, href: "#/programs" }, "Browse programs")));
+    main.push(h("section", { class: "card lead", "aria-labelledby": "pick-h" },
+      banner(data.programs.slice(0, 6).map((p) => exOf(data.programPics[p.id]))),
+      h("div", { class: "lead-body stack" },
+        h("div", { class: "stack-s" },
+          h("p", { class: "kicker" }, "Get started"),
+          h("h2", { id: "pick-h", class: "today-title" }, "Pick a program"),
+          h("p", { class: "muted" }, "Choose a program and Longhaul plans each workout for you, one session at a time.")),
+        h("a", { class: go, href: "#/programs" }, "Browse programs"))));
   } else if (status.state === "completed") {
     const { program } = active;
-    main.push(h("section", { class: "card hero stack", "aria-labelledby": "done-h" },
-      h("p", { class: "kicker" }, program.name),
-      h("h2", { id: "done-h", class: "today-title" }, "Program complete"),
-      h("p", null, `You finished all ${program.sessions} sessions. Well done.${status.completions > 1 ? ` Completed ${plural(status.completions, "time")} so far.` : ""}`),
-      bar(status.done, status.total, "Sessions done"),
-      h("button", { type: "button", class: `btn btn-block ${draft ? "" : "btn-primary"}`, onclick: () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.`) }, "Do it again"),
-      h("a", { class: "btn btn-block", href: "#/programs" }, "Pick another program"),
-      h("a", { class: "btn btn-quiet btn-block", href: "#/preview" }, "Keep going with this one")));
+    main.push(h("section", { class: "card lead", "aria-labelledby": "done-h" },
+      banner([exOf(data.programPics[program.id])]),
+      h("div", { class: "lead-body stack" },
+        h("div", { class: "stack-s" },
+          h("p", { class: "kicker" }, program.name),
+          h("h2", { id: "done-h", class: "today-title" }, "Program complete"),
+          h("p", { class: "muted" }, `You finished all ${program.sessions} sessions. Well done.${status.completions > 1 ? ` Completed ${plural(status.completions, "time")} so far.` : ""}`)),
+        h("button", { type: "button", class: go, onclick: () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.`) }, "Do it again"),
+        h("a", { class: "btn btn-block", href: "#/programs" }, "Pick another program"),
+        h("a", { class: "btn btn-quiet btn-block", href: "#/preview" }, "Keep going with this one"))));
   } else {
     const plan = await state.planWorkout(store, data, ctx.now());
     const { program } = active;
@@ -79,15 +86,16 @@ export async function render(root, ctx) {
         h("h2", { id: "next-h" }, program.name),
         h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}, in progress`),
         bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)));
-    } else main.push(h("section", { class: "card hero stack today-next", "aria-labelledby": "next-h" },
-      h("p", { class: "kicker" }, program.name),
-      h("div", { class: "stack-s" },
-        h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}`),
-        bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)),
-      h("h2", { id: "next-h", class: "today-title" }, plan.workout.name),
-      h("p", { class: "muted today-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
-      pictureStrip(liftIds(plan.workout).map(exOf), "sm"),
-      h("a", { class: `btn btn-block today-go ${draft ? "" : "btn-primary"}`, href: "#/preview" }, !draft && icon("play"), "Start")));
+    } else main.push(h("section", { class: "card lead today-next", "aria-labelledby": "next-h" },
+      banner(liftIds(plan.workout).map(exOf)),
+      h("div", { class: "lead-body stack" },
+        h("div", { class: "stack-s" },
+          h("p", { class: "kicker" }, program.name),
+          h("h2", { id: "next-h", class: "today-title" }, plan.workout.name)),
+        h("div", { class: "chips" },
+          chip(`${plan.sessionNumber} of ${program.sessions}`, "session"),
+          chip(`${plan.minutes} min`, "about")),
+        h("a", { class: go, href: "#/preview" }, !draft && icon("play"), "Start workout"))));
   }
 
   // This week, from the same numbers as the Progress rings.

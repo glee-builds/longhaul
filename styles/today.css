@@ -1,23 +1,14 @@
 /* today screen */
-.today-title { margin: 0; font-size: 28px; }
+.today-title { margin: 0; font-size: 28px; line-height: 1.12; letter-spacing: -.02em; }
 .today-session { margin: 0; font-size: 18px; font-weight: 700; }
-.today-mins { display: flex; align-items: center; gap: var(--s2); margin: 0; }
-.today-mins .icon { width: 20px; height: 20px; }
-.today-next .pic-strip { margin: var(--s1) 0; }
-.today-go { margin-top: var(--s2); }
 .today-week { margin: 0; font-size: 18px; }
-.today-week strong { font-size: 24px; }
+.today-week strong { font-size: 28px; letter-spacing: -.02em; }
 
-/* The workout left half-way is the first and loudest thing on the screen. */
-.today-resume { border: 2px solid var(--amber); display: flex; flex-direction: column; gap: var(--s4); }
-.today-resume-top { display: flex; align-items: center; gap: var(--s4); }
-.today-resume h2 { margin: 0; font-size: 24px; }
-.today-resume .today-go { margin-top: 0; }
-
-.today-other-link { color: var(--cream); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.today-other-link { color: var(--text); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .today-other-link:hover { text-decoration: underline; }
 .today-switch { min-height: 48px; padding: 8px 16px; }
 .item-body .bar { margin-top: var(--s1); }
 
 /* Portrait tablet: one wide column reads better; landscape gets the two columns. */
 @media (max-width: 1023px) { .today-cols { display: flex; align-items: stretch; } }
+@media (min-width: 744px) { .today-title { font-size: 32px; } }

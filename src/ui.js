@@ -91,10 +91,19 @@ export function picture(ex, { size = "sm", swap = false, lazy = true, alt = "" }
   return h("div", { class: `pic pic-${size}` }, img(files[0], null));
 }
 
-// A row of small pictures near the top of a screen; decorative, because the names are listed elsewhere.
-// Tiles that do not fit wrap onto a hidden second line, so none is ever cut in half.
-export const pictureStrip = (exercises, size = "xs") =>
-  h("div", { class: `pic-strip pic-strip-${size}`, "aria-hidden": "true" }, exercises.map((ex) => picture(ex, { size, lazy: false })));
+// A wide light-blue picture area that leads a card; decorative, because the names are written below it.
+// One picture per exercise; pictures that do not fit wrap onto a hidden line (see .banner), so none is cut in half.
+export function banner(exercises, { size = "", lazy = false } = {}) {
+  const files = [...new Set(exercises.map((ex) => ex?.images?.[0]).filter(Boolean))];
+  const cls = `banner${size ? ` banner-${size}` : ""}`;
+  if (!files.length) return h("div", { class: `${cls} banner-none`, "aria-hidden": "true" }, mark());
+  return h("div", { class: cls, "aria-hidden": "true" },
+    files.map((f) => h("img", { src: `images/exercises/${f}`, width: "512", height: "512", alt: "", loading: lazy ? "lazy" : null, decoding: "async" })));
+}
+
+// A number in bold with a small caption under it.
+export const chip = (value, caption, cls = "") =>
+  h("div", { class: `chip ${cls}`.trim() }, h("span", { class: "chip-value" }, value), h("span", { class: "chip-cap" }, caption));
 
 // Thin progress bar. The same numbers must also be written as text nearby.
 export function bar(value, max, label) {
