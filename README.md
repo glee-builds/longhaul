@@ -17,4 +17,4 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000 in a browser. Press `Ctrl+C` in the terminal to stop the server.
-Run the tests with `node --test tests/` (plain `node --test` also picks up `src/audio-test.js` by its name, so point it at the folder).
+Run the tests with `node --test "tests/*.test.mjs"` (plain `node --test` also picks up `src/audio-test.js` by its name, so point it at the folder).
