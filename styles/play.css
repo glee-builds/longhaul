@@ -90,7 +90,7 @@ main#app[data-screen="play"], body.no-nav main#app[data-screen="play"] { max-wid
 /* Change plates: a panel with a coral edge, so it stands out from the muted lines around it. */
 .play-change {
   display: flex; flex-direction: column; gap: 2px;
-  background: var(--panel); border-left: 4px solid var(--accent); border-radius: var(--radius-m);
+  background: var(--panel); border-radius: var(--radius-m);
   padding: 10px 14px; font-size: 18px; font-weight: 700; line-height: 1.3;
 }
 .play-change-label { font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
