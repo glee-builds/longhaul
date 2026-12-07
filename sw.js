@@ -1,5 +1,5 @@
 // Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
-const VERSION = "2026-12-07-7";
+const VERSION = "2026-12-07-8";
 const CACHE = `longhaul-${VERSION}`;
 
 // Every app file. tests/sw.test.mjs fails if one is missing here.
