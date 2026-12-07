@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateEquipment, describeLoads, backupFileName, lastBackupText, importResultSentence, startingWeightsSentence } from "../src/screens/settings.js";
+import { validateEquipment, describeLoads, backupFileName, lastBackupText, importResultSentence, startingWeightsSentence, syncStatusText } from "../src/screens/settings.js";
 import { totalLine, minutesTaken, newestFirst } from "../src/screens/progress.js";
 
 const good = { handleLb: 7.5, platePairs: { "1.25": 2, "2.5": 2, "5": 2, "10": 2 }, maxLb: 45 };
@@ -56,4 +56,10 @@ test("progress helpers", () => {
   assert.equal(minutesTaken({ startedAt: "2026-01-01T10:00:00Z", date: "2026-01-01T10:42:20Z" }), 42);
   assert.equal(minutesTaken({ date: "2026-01-01T10:00:00Z" }), null);
   assert.deepEqual(newestFirst([{ id: "a", date: "2026-01-01" }, { id: "b", date: "2026-02-01" }]).map((s) => s.id), ["b", "a"]);
+});
+
+test("syncStatusText", () => {
+  assert.equal(syncStatusText({ lastSync: null, error: null }), "Not synced yet.");
+  assert.match(syncStatusText({ lastSync: "2026-12-06T12:00:00Z", error: null }), /^Last synced: /);
+  assert.equal(syncStatusText({ lastSync: "2026-12-06T12:00:00Z", error: "Could not reach the sync server." }), "Last sync failed. Could not reach the sync server.");
 });
