@@ -16,7 +16,7 @@ button, select {
 }
 select { width: 100%; margin: 4px 0 8px; background: var(--green); }
 button { cursor: pointer; }
-button[aria-pressed="true"], button.yes { background: var(--amber); border-color: var(--amber); color: var(--green); }
+button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: var(--green); }
 button.no[aria-pressed="true"] { background: var(--cream); color: var(--green); }
 button.run-on { background: var(--amber); color: var(--green); border-color: var(--amber); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
