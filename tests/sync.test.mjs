@@ -248,3 +248,9 @@ test("worker: CORS only for the allowed origin, and preflight works", async () =
   const noEnv = await handle(req(`/v1/${ID}`, { headers: { Origin: ORIGIN } }), { BLOBS: fakeKv() });
   assert.equal(noEnv.headers.get("Access-Control-Allow-Origin"), null);
 });
+
+test("configure without a server uses the built-in one", () => {
+  const sync = createSync({ store: null, fetch: null, storage: memoryStorage(), now });
+  assert.deepEqual(sync.configure({ code: newCode() }), { ok: true });
+  assert.match(sync.status().server, /^https:\/\//);
+});

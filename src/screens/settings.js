@@ -259,17 +259,16 @@ export async function render(root, ctx, notes = {}) {
     const st = ctx.sync.status();
     const syncNote = note(message);
     if (!st.on) {
-      const server = h("input", { id: "sync-server", type: "url", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "https://" });
       const code = h("input", { id: "sync-code", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
       const begin = (codeText, join) => {
-        const r = ctx.sync.configure({ server: server.value, code: codeText, join });
+        const r = ctx.sync.configure({ code: codeText, join });
         if (!r.ok) { syncNote.textContent = `Sync is not on. ${r.error}`; return; }
         drawSync("", join ? null : codeText);
         runSync(syncBox.querySelector("[data-sync-status]"), null, join ? null : codeText);
       };
       syncBox.replaceChildren(
-        h("div", { class: "field" }, h("label", { for: "sync-server" }, "Sync server address"), server),
-        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(newCode(), false) }, "Start sync on this device"),
+        h("button", { type: "button", class: "btn btn-block", onclick: () => begin(newCode(), false) }, "Turn on sync"),
+        h("p", { class: "muted" }, "Already on for another device? Open Settings there, tap Show code, and enter it here."),
         h("div", { class: "field" }, h("label", { for: "sync-code" }, "Code from your other device"), code),
         h("button", { type: "button", class: "btn btn-block", onclick: () => begin(code.value, true) }, "Join with a code"),
         syncNote);
@@ -279,7 +278,7 @@ export async function render(root, ctx, notes = {}) {
     const nowBtn = h("button", { type: "button", class: "btn btn-block", onclick: () => runSync(status, nowBtn, showCode) }, "Sync now");
     syncBox.replaceChildren(
       status,
-      ...(showCode ? [h("p", null, "Enter the same server address and this code on your other device."), codeBlock(showCode)] : []),
+      ...(showCode ? [h("p", null, "On your other device, open Settings and enter this code under Sync between devices."), codeBlock(showCode)] : []),
       nowBtn,
       showCode ? [] : h("button", { type: "button", class: "btn btn-block", onclick: () => drawSync("", st.code) }, "Show code"),
       h("button", {
