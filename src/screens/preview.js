@@ -78,6 +78,8 @@ export async function render(root, ctx) {
       eased && h("div", { class: "card stack-s eased" }, h("p", { class: "kicker" }, "Lighter today"), h("p", null, "It has been a while, so weights start a little lighter.")),
       plan.workout.blocks.map((b) => h("section", { class: "block" },
         h("h2", null, HEADINGS[b.type] ?? "Lifts"),
+        b.type === "pair" && b.items.length > 1 && h("p", { class: "muted small preview-order" },
+          plan.liftOrder === "one" ? "One lift at a time: all sets of each, in this order." : "Alternate these lifts, one set of each per round."),
         h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),
       h("div", { class: "preview-go" },
         needsChoice() && h("p", { class: "muted small" }, "Choose a starting weight for each lift marked above to begin."),

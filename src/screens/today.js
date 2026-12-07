@@ -23,7 +23,7 @@ function resumeCard(ctx, draft, restScale) {
   const workout = program?.workouts.find((w) => w.id === draft.workoutId);
   let where = null, ex = null;
   try {
-    const steps = expandWorkout(workout, data.exercisesById, { restScale });
+    const steps = expandWorkout(workout, data.exercisesById, ctx.state.draftSteps(draft, restScale, () => null)); // loads change no step count
     const i = Math.min(draft.stepIndex ?? 0, steps.length - 1);
     where = `Step ${i + 1} of ${steps.length - 1}`;
     ex = data.exercisesById[steps.slice(i).find((s) => s.exerciseId)?.exerciseId];

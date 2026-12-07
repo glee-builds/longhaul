@@ -1,4 +1,4 @@
-import { h, clear, toast, fmtWeight } from "../ui.js";
+import { h, clear, toast, fmtWeight, segmented } from "../ui.js";
 import { makeableLoads } from "../engine/loads.js";
 import { getVersion, checkForUpdate, applyUpdate } from "../update.js";
 import { newCode, formatCode } from "../sync.js";
@@ -66,18 +66,6 @@ export function syncStatusText({ lastSync, error }) {
 
 const store = (fn) => { try { return fn(globalThis.localStorage); } catch { return null; } };
 
-function segmented(label, options, current, onPick) {
-  const group = h("div", { class: "seg", role: "group", "aria-label": label });
-  const buttons = options.map(([value, text]) => h("button", {
-    type: "button", class: "btn seg-btn", "aria-pressed": String(value === current),
-    onclick: () => {
-      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === value)));
-      onPick(value);
-    },
-  }, text));
-  group.append(...buttons);
-  return group;
-}
 
 function numberField(id, label, value, step, onInput, onChange) {
   const input = h("input", { id, type: "number", inputmode: "decimal", step, min: "0", value: String(value), oninput: onInput, onchange: onChange });
@@ -163,7 +151,10 @@ export async function render(root, ctx, notes = {}) {
   const restOptions = [[0.75, "Shorter"], [1, "Normal"], [1.25, "Longer"]];
   const rest = h("section", { class: "card stack", "aria-labelledby": "h-rest" },
     h("h2", { id: "h-rest" }, "Rest between sets"),
-    segmented("Rest length", restOptions, s.restScale, (restScale) => save({ restScale })));
+    segmented("Rest length", restOptions, s.restScale, (restScale) => save({ restScale })),
+    h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Lift order"),
+      segmented("Lift order", [["alternate", "Alternate two lifts"], ["one", "One lift at a time"]], s.liftOrder, (liftOrder) => save({ liftOrder })),
+      h("p", { class: "muted settings-help" }, "One lift at a time means fewer plate changes. A workout already going keeps its order.")));
 
   // 3. Equipment
   const eq = { handle: s.equipment.handleLb, pairs: { ...s.equipment.platePairs }, max: s.equipment.maxLb };
