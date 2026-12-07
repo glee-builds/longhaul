@@ -1,6 +1,6 @@
 import { h, clear, fmtWeight } from "../ui.js";
 import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
-import { repsText, plural } from "./programs.js";
+import { repsText, timedText, plural } from "./programs.js";
 
 const HEADINGS = { warmup: "Warm-up", cooldown: "Cool-down" };
 const isWeighted = (ex) => ex?.loadType === "pair" || ex?.loadType === "single";
@@ -9,7 +9,7 @@ const isWeighted = (ex) => ex?.loadType === "pair" || ex?.loadType === "single";
 export function setsText(block, item, ex) {
   const rounds = block.rounds ?? 1;
   const unit = item.seconds != null ? `${item.seconds} s` : `${repsText(item.reps)} reps`;
-  const text = rounds > 1 ? `${plural(rounds, "set")} of ${unit}` : unit;
+  const text = timedText(block) ? `${unit}, ${timedText(block)}` : rounds > 1 ? `${plural(rounds, "set")} of ${unit}` : unit;
   return ex?.sides === 2 ? `${text}, each side` : text;
 }
 

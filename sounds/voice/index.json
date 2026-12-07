@@ -481,6 +481,351 @@
    "seconds": 3.82,
    "text": "Hinge with a neutral spine and lift with control, using light weights."
   },
+  "ex-b-stance-rdl-name": {
+   "file": "ex-b-stance-rdl-name.m4a",
+   "seconds": 1.77,
+   "text": "B-stance Romanian deadlift."
+  },
+  "ex-b-stance-rdl-intro": {
+   "file": "ex-b-stance-rdl-intro.m4a",
+   "seconds": 4.99,
+   "text": "A hip hinge with your back foot set slightly behind, so the front leg does most of the work."
+  },
+  "ex-b-stance-rdl-tip": {
+   "file": "ex-b-stance-rdl-tip.m4a",
+   "seconds": 6.05,
+   "text": "Hinge at the hips with a neutral spine, keep most weight on the front leg, and stop when your hamstring tightens."
+  },
+  "ex-dead-bug-name": {
+   "file": "ex-dead-bug-name.m4a",
+   "seconds": 0.72,
+   "text": "Dead bug."
+  },
+  "ex-dead-bug-intro": {
+   "file": "ex-dead-bug-intro.m4a",
+   "seconds": 4.99,
+   "text": "Lie on your back and lower the opposite arm and leg toward the floor while your core stays still."
+  },
+  "ex-dead-bug-tip": {
+   "file": "ex-dead-bug-tip.m4a",
+   "seconds": 5.23,
+   "text": "Press your lower back gently into the floor and move slowly. Stop the reach if your back lifts."
+  },
+  "ex-plank-name": {
+   "file": "ex-plank-name.m4a",
+   "seconds": 0.6,
+   "text": "Plank."
+  },
+  "ex-plank-intro": {
+   "file": "ex-plank-intro.m4a",
+   "seconds": 2.56,
+   "text": "A straight line hold on your forearms and toes."
+  },
+  "ex-plank-tip": {
+   "file": "ex-plank-tip.m4a",
+   "seconds": 4.95,
+   "text": "Squeeze your glutes and keep your ribs down so your back stays flat. End the set if you sag."
+  },
+  "ex-side-plank-name": {
+   "file": "ex-side-plank-name.m4a",
+   "seconds": 0.88,
+   "text": "Side plank."
+  },
+  "ex-side-plank-intro": {
+   "file": "ex-side-plank-intro.m4a",
+   "seconds": 3.58,
+   "text": "A sideways hold on one forearm with your body in a straight line."
+  },
+  "ex-side-plank-tip": {
+   "file": "ex-side-plank-tip.m4a",
+   "seconds": 5.3,
+   "text": "Stack your feet, lift your hips, and keep your body in one line. Drop to your knees if needed."
+  },
+  "ex-plank-up-name": {
+   "file": "ex-plank-up-name.m4a",
+   "seconds": 0.7,
+   "text": "Plank up."
+  },
+  "ex-plank-up-intro": {
+   "file": "ex-plank-up-intro.m4a",
+   "seconds": 4.64,
+   "text": "From a forearm plank, press up to your hands one arm at a time, then lower back down."
+  },
+  "ex-plank-up-tip": {
+   "file": "ex-plank-up-tip.m4a",
+   "seconds": 5.21,
+   "text": "Keep your hips still and your feet wide, and avoid rocking side to side as you switch arms."
+  },
+  "ex-single-arm-db-bench-press-name": {
+   "file": "ex-single-arm-db-bench-press-name.m4a",
+   "seconds": 1.81,
+   "text": "Single-arm dumbbell bench press."
+  },
+  "ex-single-arm-db-bench-press-intro": {
+   "file": "ex-single-arm-db-bench-press-intro.m4a",
+   "seconds": 3.89,
+   "text": "A press with one dumbbell on a flat bench, working one arm at a time."
+  },
+  "ex-single-arm-db-bench-press-tip": {
+   "file": "ex-single-arm-db-bench-press-tip.m4a",
+   "seconds": 5.25,
+   "text": "Brace your core so your torso stays still and your hips level, with no twisting as you press."
+  },
+  "ex-single-arm-shoulder-press-name": {
+   "file": "ex-single-arm-shoulder-press-name.m4a",
+   "seconds": 1.45,
+   "text": "Single-arm shoulder press."
+  },
+  "ex-single-arm-shoulder-press-intro": {
+   "file": "ex-single-arm-shoulder-press-intro.m4a",
+   "seconds": 3.76,
+   "text": "A standing press lifting one dumbbell overhead, one arm at a time."
+  },
+  "ex-single-arm-shoulder-press-tip": {
+   "file": "ex-single-arm-shoulder-press-tip.m4a",
+   "seconds": 4.13,
+   "text": "Squeeze your glutes and keep your ribs down so you do not lean back as you press."
+  },
+  "ex-single-leg-rdl-name": {
+   "file": "ex-single-leg-rdl-name.m4a",
+   "seconds": 1.95,
+   "text": "Single-leg Romanian deadlift."
+  },
+  "ex-single-leg-rdl-intro": {
+   "file": "ex-single-leg-rdl-intro.m4a",
+   "seconds": 5.54,
+   "text": "A one-legged hip hinge, lowering one dumbbell toward the floor while the back leg reaches behind."
+  },
+  "ex-single-leg-rdl-tip": {
+   "file": "ex-single-leg-rdl-tip.m4a",
+   "seconds": 5.33,
+   "text": "Hinge at the hips with a flat back and square hips. Touch your free toe down for balance if needed."
+  },
+  "ex-suitcase-carry-name": {
+   "file": "ex-suitcase-carry-name.m4a",
+   "seconds": 0.98,
+   "text": "Suitcase carry."
+  },
+  "ex-suitcase-carry-intro": {
+   "file": "ex-suitcase-carry-intro.m4a",
+   "seconds": 3.8,
+   "text": "A walk holding one dumbbell at your side. Each rep is one step."
+  },
+  "ex-suitcase-carry-tip": {
+   "file": "ex-suitcase-carry-tip.m4a",
+   "seconds": 3.83,
+   "text": "Stand tall and keep your shoulders level. Do not lean toward the weight."
+  },
+  "ex-alternating-incline-press-name": {
+   "file": "ex-alternating-incline-press-name.m4a",
+   "seconds": 1.61,
+   "text": "Alternating incline press."
+  },
+  "ex-alternating-incline-press-intro": {
+   "file": "ex-alternating-incline-press-intro.m4a",
+   "seconds": 4.36,
+   "text": "An incline press where you press the dumbbells one arm at a time, taking turns."
+  },
+  "ex-alternating-incline-press-tip": {
+   "file": "ex-alternating-incline-press-tip.m4a",
+   "seconds": 4.94,
+   "text": "Keep the resting dumbbell steady at your chest and press with a still torso, no twisting."
+  },
+  "ex-half-kneeling-press-name": {
+   "file": "ex-half-kneeling-press-name.m4a",
+   "seconds": 1.15,
+   "text": "Half-kneeling press."
+  },
+  "ex-half-kneeling-press-intro": {
+   "file": "ex-half-kneeling-press-intro.m4a",
+   "seconds": 3.07,
+   "text": "A one-arm overhead press from a half-kneeling position."
+  },
+  "ex-half-kneeling-press-tip": {
+   "file": "ex-half-kneeling-press-tip.m4a",
+   "seconds": 4.87,
+   "text": "Squeeze the glute on your kneeling side and keep your ribs down so your back does not arch."
+  },
+  "ex-half-kneeling-row-name": {
+   "file": "ex-half-kneeling-row-name.m4a",
+   "seconds": 1.1,
+   "text": "Half-kneeling row."
+  },
+  "ex-half-kneeling-row-intro": {
+   "file": "ex-half-kneeling-row-intro.m4a",
+   "seconds": 4.49,
+   "text": "A one-arm row from a half-kneeling position, pulling one dumbbell toward your hip."
+  },
+  "ex-half-kneeling-row-tip": {
+   "file": "ex-half-kneeling-row-tip.m4a",
+   "seconds": 5.49,
+   "text": "Hinge forward from the hips with a flat back, rest your free hand on your thigh, and pull without twisting."
+  },
+  "ex-single-leg-glute-bridge-name": {
+   "file": "ex-single-leg-glute-bridge-name.m4a",
+   "seconds": 1.49,
+   "text": "Single-leg glute bridge."
+  },
+  "ex-single-leg-glute-bridge-intro": {
+   "file": "ex-single-leg-glute-bridge-intro.m4a",
+   "seconds": 3.76,
+   "text": "A glute bridge on one leg with the other knee pulled toward your chest."
+  },
+  "ex-single-leg-glute-bridge-tip": {
+   "file": "ex-single-leg-glute-bridge-tip.m4a",
+   "seconds": 4.59,
+   "text": "Keep your hips level and ribs down, and lift with your glutes rather than arching your back."
+  },
+  "ex-single-arm-curl-name": {
+   "file": "ex-single-arm-curl-name.m4a",
+   "seconds": 1.11,
+   "text": "Single-arm curl."
+  },
+  "ex-single-arm-curl-intro": {
+   "file": "ex-single-arm-curl-intro.m4a",
+   "seconds": 3.74,
+   "text": "A curl with one dumbbell, one arm at a time, to work the biceps."
+  },
+  "ex-single-arm-curl-tip": {
+   "file": "ex-single-arm-curl-tip.m4a",
+   "seconds": 3.59,
+   "text": "Keep your elbow by your side and your body still, and lower slowly."
+  },
+  "ex-farmers-carry-name": {
+   "file": "ex-farmers-carry-name.m4a",
+   "seconds": 0.94,
+   "text": "Farmer's carry."
+  },
+  "ex-farmers-carry-intro": {
+   "file": "ex-farmers-carry-intro.m4a",
+   "seconds": 4.44,
+   "text": "A walk holding a dumbbell in each hand at your sides. Each rep is one step."
+  },
+  "ex-farmers-carry-tip": {
+   "file": "ex-farmers-carry-tip.m4a",
+   "seconds": 5.28,
+   "text": "Stand tall with your shoulders back, grip firmly, and take short controlled steps without leaning."
+  },
+  "ex-front-rack-carry-name": {
+   "file": "ex-front-rack-carry-name.m4a",
+   "seconds": 0.99,
+   "text": "Front-rack carry."
+  },
+  "ex-front-rack-carry-intro": {
+   "file": "ex-front-rack-carry-intro.m4a",
+   "seconds": 4.99,
+   "text": "A walk holding a dumbbell at each shoulder, elbows in front. Each rep is one step."
+  },
+  "ex-front-rack-carry-tip": {
+   "file": "ex-front-rack-carry-tip.m4a",
+   "seconds": 4.09,
+   "text": "Keep your ribs down and your elbows close, and walk tall without leaning back."
+  },
+  "ex-overhead-carry-name": {
+   "file": "ex-overhead-carry-name.m4a",
+   "seconds": 0.96,
+   "text": "Overhead carry."
+  },
+  "ex-overhead-carry-intro": {
+   "file": "ex-overhead-carry-intro.m4a",
+   "seconds": 4.32,
+   "text": "A walk holding one light dumbbell straight overhead. Each rep is one step."
+  },
+  "ex-overhead-carry-tip": {
+   "file": "ex-overhead-carry-tip.m4a",
+   "seconds": 5.24,
+   "text": "Use a very light weight, brace your core, and keep your ribs down. Stop if your back arches."
+  },
+  "ex-renegade-row-name": {
+   "file": "ex-renegade-row-name.m4a",
+   "seconds": 1.97,
+   "text": "Renegade row (hands on bench)."
+  },
+  "ex-renegade-row-intro": {
+   "file": "ex-renegade-row-intro.m4a",
+   "seconds": 5.59,
+   "text": "A plank with your hands on the bench, rowing one dumbbell toward your hip while the other hand stays planted."
+  },
+  "ex-renegade-row-tip": {
+   "file": "ex-renegade-row-tip.m4a",
+   "seconds": 5.57,
+   "text": "Set your feet wide and squeeze your glutes, and keep your hips square so your body does not twist as you row."
+  },
+  "ex-db-jump-squat-name": {
+   "file": "ex-db-jump-squat-name.m4a",
+   "seconds": 1.24,
+   "text": "Dumbbell jump squat."
+  },
+  "ex-db-jump-squat-intro": {
+   "file": "ex-db-jump-squat-intro.m4a",
+   "seconds": 3.43,
+   "text": "A fast, light jump squat holding one dumbbell at your chest."
+  },
+  "ex-db-jump-squat-tip": {
+   "file": "ex-db-jump-squat-tip.m4a",
+   "seconds": 6.68,
+   "text": "Land softly on the whole foot with bent knees and stay tall. Use a very light weight and reset between jumps."
+  },
+  "ex-push-press-name": {
+   "file": "ex-push-press-name.m4a",
+   "seconds": 0.8,
+   "text": "Push press."
+  },
+  "ex-push-press-intro": {
+   "file": "ex-push-press-intro.m4a",
+   "seconds": 4.04,
+   "text": "A press that starts with a small knee dip to drive two dumbbells overhead."
+  },
+  "ex-push-press-tip": {
+   "file": "ex-push-press-tip.m4a",
+   "seconds": 6.47,
+   "text": "Dip with a tall torso, drive up through your legs, and lower to your shoulders under control. Keep your ribs down."
+  },
+  "ex-thruster-name": {
+   "file": "ex-thruster-name.m4a",
+   "seconds": 0.68,
+   "text": "Thruster."
+  },
+  "ex-thruster-intro": {
+   "file": "ex-thruster-intro.m4a",
+   "seconds": 4.26,
+   "text": "A front squat into an overhead press in one smooth move with two dumbbells."
+  },
+  "ex-thruster-tip": {
+   "file": "ex-thruster-tip.m4a",
+   "seconds": 5.89,
+   "text": "Sit back into the squat with a tall chest, then stand and press in one motion, keeping your ribs down."
+  },
+  "ex-db-snatch-name": {
+   "file": "ex-db-snatch-name.m4a",
+   "seconds": 1.43,
+   "text": "One-arm dumbbell snatch."
+  },
+  "ex-db-snatch-intro": {
+   "file": "ex-db-snatch-intro.m4a",
+   "seconds": 5.36,
+   "text": "A fast one-arm lift taking a light dumbbell from between your feet to overhead in one move."
+  },
+  "ex-db-snatch-tip": {
+   "file": "ex-db-snatch-tip.m4a",
+   "seconds": 4.77,
+   "text": "Hinge at the hips with a flat back, drive up with your legs, and use a very light weight."
+  },
+  "ex-db-swing-name": {
+   "file": "ex-db-swing-name.m4a",
+   "seconds": 0.85,
+   "text": "Dumbbell swing."
+  },
+  "ex-db-swing-intro": {
+   "file": "ex-db-swing-intro.m4a",
+   "seconds": 4.34,
+   "text": "A hip hinge that swings one dumbbell from between your legs up to chest height."
+  },
+  "ex-db-swing-tip": {
+   "file": "ex-db-swing-tip.m4a",
+   "seconds": 5.17,
+   "text": "Hinge at the hips with a flat back, snap your hips forward, and let your arms just guide the weight."
+  },
   "w-2_5-each": {
    "file": "w-2_5-each.m4a",
    "seconds": 1.63,

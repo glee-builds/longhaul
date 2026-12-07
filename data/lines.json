@@ -9,6 +9,7 @@
     "exercise-intro-timed-per-side": "{name}. {intro} {seconds} seconds on each side. {tip}",
     "set-short": "Set {set} of {sets}. {reps} reps at {weight} pounds.",
     "set-short-body": "Set {set} of {sets}. {reps} reps.",
+    "emom-next": "{name}. {reps} reps.",
     "set-short-timed": "Set {set} of {sets}. {seconds} seconds.",
     "rest-next": "Rest. Next up: {name}.",
     "halfway": "Halfway there. Keep it steady.",

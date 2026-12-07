@@ -26,3 +26,8 @@ test('preview words', () => {
   assert.equal(setsText({ rounds: 3 }, { reps: [8, 12] }, { sides: 2 }), '3 sets of 8 to 12 reps, each side');
   assert.equal(setsText({ rounds: 1 }, { seconds: 45 }, { sides: 1 }), '45 s');
 });
+
+test('timed blocks read as minutes, not sets', () => {
+  assert.equal(setsText({ type: 'emom', rounds: 10 }, { reps: [6, 6] }, { sides: 1 }), '6 reps, one set a minute, 10 min');
+  assert.equal(setsText({ type: 'rounds', rounds: 10 }, { reps: [8, 8] }, { sides: 1 }), '8 reps, as many rounds as you can, 10 min');
+});

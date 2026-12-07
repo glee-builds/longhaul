@@ -180,7 +180,7 @@ export async function render(root, ctx) {
     const ex = exOf(step);
     const work = steps[i + 1] ?? {};
     const w = weighted(ex) ? startWeight(ex.id) : null;
-    const target = work.seconds != null ? `${work.seconds} s` : `${repsWords(work.reps)} reps`;
+    const target = work.reps ? `${repsWords(work.reps)} reps` : `${work.seconds} s`; // a minute-by-minute set has both: reps are the target
     put(
       h("p", { class: "play-kicker" }, setLine(work) || "Next"),
       h("h1", { class: "play-name" }, ex.name),
@@ -302,18 +302,22 @@ export async function render(root, ctx) {
     const ex = step.exerciseId ? exOf(step) : null;
     const count = bigCount();
     const phase = h("p", { class: "play-phase" });
+    const minute = ex && step.reps; // one set a minute: the clock runs, the reps are the job
+    const w = minute ? weightOf(draft, ex.id) : null;
     const items = step.items
-      ? h("ul", { class: "play-cues" }, step.items.map((it) => h("li", null, `${data.exercisesById[it.exerciseId]?.name ?? it.exerciseId}${it.reps ? ` · ${repsWords(it.reps)} reps` : ""}`)))
+      ? h("ul", { class: "play-cues" }, step.items.map((it) => h("li", null, `${data.exercisesById[it.exerciseId]?.name ?? it.exerciseId}${it.reps ? ` · ${repsWords(it.reps)} reps` : ""}${weightOf(draft, it.exerciseId) != null ? ` · ${fmtWeight(weightOf(draft, it.exerciseId))} lb` : ""}`)))
       : null;
     put(
       h("p", { class: "play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes` : "")),
       h("h1", { class: "play-name" }, ex?.name ?? "Rounds"),
+      minute ? h("p", { class: "play-target" }, `${repsWords(step.reps)} reps${ex.sides === 2 ? " each side" : ""}${w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""}, then rest until the minute ends`) : null,
       phase, count, items,
       h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); } }, "Skip"),
     );
     announce(`${ex?.name ?? "Rounds"}. ${step.seconds} seconds${step.perSide ? " each side" : ""}.`);
     audio.tone("go");
-    if (!step.first && step.sets > 1) audio.say("set-short-timed", { set: step.set, sets: step.sets, seconds: step.seconds, exercise: ex });
+    if (minute) { if (!step.first) audio.say("emom-next", { name: ex.name, reps: step.reps[1], weight: w, exercise: ex }); }
+    else if (!step.first && step.sets > 1) audio.say("set-short-timed", { set: step.set, sets: step.sets, seconds: step.seconds, exercise: ex });
     startTimer(step, (left, elapsed) => {
       if (step.kind !== "hold") { count.textContent = fmtTime(Math.ceil(left)); return; }
       const p = holdPhase(step, elapsed);
