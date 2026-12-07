@@ -1,7 +1,7 @@
 // Workout player: one step at a time from draft.stepIndex. The lifter taps only "Done" after
 // each set; intros, rests and holds move on by themselves. Back, Pause and Skip are always in reach. The pure step machine is exported for tests.
 import { h, fmtWeight, fmtTime, icon, picture, chip, segmented } from "../ui.js";
-import { introLine } from "../audio.js";
+import { introLine, AUDIO_CHOICES, audioOn } from "../audio.js";
 import { expandWorkout, estimateSeconds, plateChangeAt, EFFORT_SEC } from "../engine/sequence.js";
 import { stepUp, stepDown, snapDown, platesFor, plateChange } from "../engine/loads.js";
 
@@ -221,10 +221,12 @@ export async function render(root, ctx) {
       sheetName, sheetTime, resumeBtn, endBtn,
       h("p", { class: "muted small" }, "Ending keeps every set you have logged.")));
 
+  const wantsSound = settings.sounds || AUDIO_CHOICES.some(([k]) => audioOn(settings, k));
+  const soundNote = h("p", { class: "play-sound-note", role: "status", hidden: true }, "Sound is paused. Tap the screen to turn it back on.");
   const shell = h("div", { class: "play" },
     h("div", { class: "play-main" }, media, stage),
     h("header", { class: "play-top" }, progress, where),
-    controls, live, sheet);
+    controls, live, soundNote, sheet);
   root.append(shell);
   shell.addEventListener("pointerup", () => audio.unlock()); // iOS pauses audio after a reload, a call or a lock; any tap brings it back
 
@@ -349,6 +351,7 @@ export async function render(root, ctx) {
     // A short floor so the screen can be read when the voice is off.
     const slow = i === firstTempo && work.tempo === "3-1-1";
     Promise.all([speak(lineId, values), wait(3000)])
+      .then(([spoken]) => (spoken ? null : wait(5000))) // nothing was said: leave 8 s to read the screen
       .then(() => (slow && alive && my === token ? speak("slow-tempo") : null))
       .then(() => { if (alive && my === token && !paused) advance(); });
   }
@@ -617,7 +620,7 @@ export async function render(root, ctx) {
 
   const onVisible = () => { if (document.visibilityState === "visible") tick(); };
   document.addEventListener("visibilitychange", onVisible);
-  const interval = setInterval(tick, 250);
+  const interval = setInterval(() => { soundNote.hidden = !(wantsSound && audio.blocked?.()); tick(); }, 250);
   audio.keepAwake(true);
   audio.preload?.(["rest-next", "halfway", "workout-done", "switch-sides"]); // optional: not every audio build has it
   show(draft.stepIndex);
