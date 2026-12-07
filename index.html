@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14342F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Longhaul">
+  <title>Longhaul audio test</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Longhaul audio test</h1>
+    <p>Start a podcast in another app first. Then try each sound below. Note whether the podcast keeps playing.</p>
+
+    <section aria-labelledby="h-mode">
+      <h2 id="h-mode">1. Audio mode</h2>
+      <div id="modes" class="row" role="group" aria-label="Audio mode"></div>
+      <p id="mode-status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="h-once">
+      <h2 id="h-once">2. Play once</h2>
+      <div class="row">
+        <button id="btn-speak" type="button">Speak a cue</button>
+        <button id="btn-beep" type="button">Beep</button>
+        <button id="btn-chime" type="button">Chime clip</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-voice">
+      <h2 id="h-voice">3. Voice</h2>
+      <label for="voice">Pick an English voice</label>
+      <select id="voice"></select>
+      <button id="btn-voice" type="button">Speak with this voice</button>
+      <p id="voice-status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="h-run">
+      <h2 id="h-run">4. Two-minute test</h2>
+      <p>Every 20 seconds: countdown beeps, then a spoken cue.</p>
+      <button id="btn-run" type="button">Start 2-minute test</button>
+      <p id="run-status" class="big" aria-live="polite">Not running</p>
+    </section>
+
+    <section aria-labelledby="h-wake">
+      <h2 id="h-wake">5. Keep screen on</h2>
+      <button id="btn-wake" type="button" aria-pressed="false">Keep screen on: off</button>
+      <p id="wake-status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="h-results">
+      <h2 id="h-results">6. Results</h2>
+      <p>For the mode you picked (<strong id="res-mode"></strong>), tap an answer after a 2-minute test.</p>
+      <div id="questions"></div>
+      <table>
+        <caption>Answers for all modes</caption>
+        <thead><tr><th scope="col">Mode</th><th scope="col">Podcast kept playing</th><th scope="col">Voice clear</th><th scope="col">Cues for 2 min</th></tr></thead>
+        <tbody id="summary"></tbody>
+      </table>
+      <p id="env" class="status"></p>
+    </section>
+  </main>
+  <script type="module" src="src/audio-test.js"></script>
+</body>
+</html>

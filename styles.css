@@ -1,0 +1,30 @@
+:root { --green: #14342F; --cream: #F4EFE6; --amber: #F2A541; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--green); color: var(--cream);
+  font: 18px/1.4 -apple-system, system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 28px; margin: 8px 0; }
+h2 { font-size: 20px; color: var(--amber); margin: 0 0 8px; }
+section { border-top: 1px solid rgba(244, 239, 230, .3); padding: 16px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button, select {
+  min-height: 48px; padding: 8px 16px; font: inherit; font-weight: 600;
+  border-radius: 12px; border: 2px solid var(--cream); background: transparent; color: var(--cream);
+}
+select { width: 100%; margin: 4px 0 8px; background: var(--green); }
+button { cursor: pointer; }
+button[aria-pressed="true"], button.yes { background: var(--amber); border-color: var(--amber); color: var(--green); }
+button.no[aria-pressed="true"] { background: var(--cream); color: var(--green); }
+button.run-on { background: var(--amber); color: var(--green); border-color: var(--amber); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"]:focus-visible { outline-color: var(--cream); }
+.status { color: rgba(244, 239, 230, .8); font-size: 16px; min-height: 1.4em; }
+.big { font-size: 24px; font-weight: 700; color: var(--amber); }
+.q { margin: 12px 0; }
+.q p { margin: 0 0 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 16px; }
+caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
+th, td { border-bottom: 1px solid rgba(244, 239, 230, .3); padding: 6px 4px; text-align: left; }

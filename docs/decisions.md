@@ -1,0 +1,26 @@
+# Decisions log
+
+Every project decision, when it was made, and why. When a decision changes, don't delete the old row: mark it as replaced and add a new row explaining what changed and why.
+
+| Date | Area | Decision | Reason |
+|---|---|---|---|
+| 2026-12-06 | Code | Plain HTML, CSS, JavaScript ES modules. No framework, no build step, no dependencies | Every file stays readable for a beginner |
+| 2026-12-06 | Workflow | After the first commit, never commit directly to `main`; every change goes through a branch and a pull request. Merge once checks pass | Gives a review step before anything reaches `main` |
+| 2026-12-06 | Platform | Web app added to the Home Screen | No Xcode or App Store wanted |
+| 2026-12-06 | Repo | Public, named `longhaul` | Free GitHub Pages. Holds only generic programs and code |
+| 2026-12-06 | Hosting | GitHub Pages from `main` | Same as the other apps |
+| 2026-12-06 | Data | IndexedDB on the device behind one `store.js`. Export and import a backup file | Safari can clear storage; history must survive |
+| 2026-12-06 | Personal data | Never in the repo, commits or PRs. Starting weights arrive by importing a file on the phone | Public repo |
+| 2026-12-06 | Units | lb per dumbbell. Loads limited to what the plates can make (settings: handle weight, plate pairs, max) | Matches the lifter's equipment |
+| 2026-12-06 | Exercise examples | Short written cues plus original simple line drawings | Photo dataset image rights are unclear and the repo is public |
+| 2026-12-06 | Testing | `node --test` for logic. GitHub Actions on every PR from Phase 1. Driven in a real browser at each phase gate | Catch problems early |
+| 2026-12-06 | Repo | Public is fine | Owner decision |
+| 2026-12-06 | Devices | iPhone and an iPad. The phone is nearby with the screen on during a workout, so the player keeps the screen awake | Owner decision |
+| 2026-12-06 | Voice | Spoken intro per exercise (what it is, weight, reps) plus one form tip. Should sound like a good AI voice. Voice source is an open question | Owner decision |
+| 2026-12-06 | Sounds | Countdown beeps, last-3-seconds chime for rest and sets, hold-time ticks for timed moves, a halfway cue | Owner decision |
+| 2026-12-06 | Features | Keep weekly rings, personal records, a calendar of sessions, and a post-workout summary | Owner decision |
+| 2026-12-06 | Exercises | Jumps are OK. Barbell is left out: dumbbells and bench only | Owner decision |
+| 2026-12-06 | Icon | Dumbbell with a sunrise (`icons/icon.svg`) | Owner decision |
+| 2026-12-06 | Updates | Visible way to get the newest version ("Check for updates" in Settings); the app also updates itself when reopened | Owner decision |
+| 2026-12-06 | Two devices | Usable on iPhone and iPad with the same history. Phase 2 ships file backup and restore. Automatic sync is Phase 5 and needs the owner's choice of method | Owner decision |
+| 2026-12-06 | Audio | All sound goes through one `audio.js` so the method can change. Phase 0 tests which method lets cues play over a podcast on the phone | Biggest technical risk |
