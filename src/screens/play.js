@@ -1,8 +1,8 @@
 // Workout player: one step at a time from draft.stepIndex. The lifter taps only "Done" after
-// each set; intros, rests and holds move on by themselves. The pure step machine is exported for tests.
-import { h, fmtWeight, fmtTime } from "../ui.js";
+// each set; intros, rests and holds move on by themselves. Back, Pause and Skip are always in reach. The pure step machine is exported for tests.
+import { h, fmtWeight, fmtTime, icon, picture } from "../ui.js";
 import { introLine } from "../audio.js";
-import { expandWorkout } from "../engine/sequence.js";
+import { expandWorkout, estimateSeconds } from "../engine/sequence.js";
 import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
 
 // ---- pure step machine (no DOM, no clock) ----
@@ -16,7 +16,8 @@ export function backIndex(steps, i) {
   for (let j = i - 1; j >= 0; j--) if (loggable(steps[j])) return j;
   return -1;
 }
-export const setsBefore = (steps, i) => steps.slice(0, i).filter(loggable).length;
+// Sets logged before step i. skipped: loggable steps passed with Skip, which log nothing.
+export const setsBefore = (steps, i, skipped = []) => steps.slice(0, i).filter(loggable).length - skipped.filter((j) => j < i).length;
 export const remaining = (endsAt, now) => Math.max(0, (endsAt - now) / 1000);
 
 // "3-1-1" (seconds down - pause - up) in words, or null when the value is not that shape.
@@ -111,7 +112,20 @@ export function setFor(step, draft, { reps = step.reps?.[1] ?? null, weight = we
 export function backDraft(steps, draft) {
   const j = backIndex(steps, draft.stepIndex);
   if (j < 0) return draft;
-  return { ...draft, stepIndex: j, sets: draft.sets.slice(0, setsBefore(steps, j)) };
+  const skipped = (draft.skipped ?? []).filter((k) => k < j);
+  return { ...draft, stepIndex: j, sets: draft.sets.slice(0, setsBefore(steps, j, skipped)), ...(draft.skipped ? { skipped } : {}) };
+}
+
+// Skip passes a set without logging it; the draft remembers which step, so Back stays exact.
+export const skipDraft = (steps, draft) => ({
+  ...draft, stepIndex: nextIndex(steps, draft.stepIndex),
+  ...(loggable(steps[draft.stepIndex]) ? { skipped: [...(draft.skipped ?? []), draft.stepIndex] } : {}),
+});
+
+// "Step 12 of 37 · about 18 min left"; the done step is not counted.
+export function whereText(steps, i, secondsLeft) {
+  const min = Math.round(secondsLeft / 60);
+  return `Step ${i + 1} of ${steps.length - 1} · ${min >= 1 ? `about ${min} min left` : "almost done"}`;
 }
 
 const repsWords = (r) => (r ? (r[0] === r[1] ? `${r[0]}` : `${r[0]} to ${r[1]}`) : null);
@@ -151,43 +165,79 @@ export async function render(root, ctx) {
   const speakText = safeSpeak((t) => audio.sayText(t));
   const firstTempo = steps.findIndex((s, i) => s.kind === "intro" && steps[i + 1]?.tempo);
 
-  const exOf = (s) => data.exercisesById[s.exerciseId];
+  const exOf = (s) => data.exercisesById[s?.exerciseId];
   const startWeight = (exId) => weightOf(draft, exId) ?? snapDown(0, equipment);
   const save = () => { if (alive && !finishing) state.saveDraft(draft); };
+  const weightWords = (ex, w) => (w != null ? `${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : null);
 
-  // ---- layout ----
-  const fill = h("div", { class: "play-progress-fill" });
-  const progress = h("div", { class: "play-progress", role: "progressbar", "aria-label": "Workout progress", "aria-valuemin": "0", "aria-valuemax": String(steps.length - 1) }, fill);
-  const backBtn = h("button", { class: "btn btn-quiet", type: "button", onclick: back }, "Back");
-  const pauseBtn = h("button", { class: "btn btn-quiet", type: "button", "aria-pressed": "false", onclick: togglePause }, "Pause");
-  const endBtn = h("button", { class: "btn btn-quiet", type: "button", onclick: confirmEnd }, "End");
+  // ---- layout: progress on top, picture, the step, then a fixed bar of Back / Pause / Skip ----
+  const fill = h("div", { class: "bar-fill" });
+  const progress = h("div", { class: "bar play-progress", role: "progressbar", "aria-label": "Workout progress", "aria-valuemin": "0", "aria-valuemax": String(steps.length - 1) }, fill);
+  const where = h("p", { class: "play-where num" });
+  const media = h("div", { class: "play-media" });
   const stage = h("section", { class: "play-stage", "aria-label": "Current step" });
   const live = h("p", { class: "play-sr", "aria-live": "polite" });
-  const shell = h("div", { class: "play" }, progress, h("div", { class: "play-bar" }, backBtn, pauseBtn, endBtn), stage, live);
+  const ctrl = (name, label, onclick) => {
+    const text = h("span", null, label);
+    const b = h("button", { class: "play-ctrl", type: "button", onclick }, icon(name), text);
+    b.label = text;
+    return b;
+  };
+  const backBtn = ctrl("back", "Back", back);
+  const pauseBtn = ctrl("pause", "Pause", togglePause);
+  const skipBtn = ctrl("skip", "Skip", skip);
+  pauseBtn.setAttribute("aria-pressed", "false");
+  const controls = h("nav", { class: "play-controls", "aria-label": "Workout controls" }, backBtn, pauseBtn, skipBtn);
+
+  // The Paused sheet covers everything; Resume is the big button, ending is the smaller one.
+  const sheetName = h("p", { class: "play-sheet-name" });
+  const sheetTime = h("p", { class: "play-sheet-time muted num" });
+  const resumeBtn = h("button", { class: "btn btn-primary btn-block play-sheet-resume", type: "button", onclick: togglePause }, icon("play"), "Resume");
+  const endBtn = h("button", { class: "btn btn-block", type: "button", onclick: confirmEnd }, "End workout");
+  const sheet = h("div", { class: "play-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "play-sheet-title", hidden: true,
+    onkeydown: (e) => {
+      if (e.key === "Escape" && !shell.querySelector(".play-dialog")) { e.preventDefault(); togglePause(); }
+      if (e.key === "Tab" && !shell.querySelector(".play-dialog")) { e.preventDefault(); (document.activeElement === resumeBtn ? endBtn : resumeBtn).focus(); }
+    } },
+    h("div", { class: "play-sheet-box" },
+      h("h2", { id: "play-sheet-title", class: "play-sheet-title" }, icon("pause"), "Paused"),
+      sheetName, sheetTime, resumeBtn, endBtn,
+      h("p", { class: "muted small" }, "Ending keeps every set you have logged.")));
+
+  const shell = h("div", { class: "play" },
+    h("header", { class: "play-top" }, progress, where),
+    h("div", { class: "play-main" }, media, stage),
+    controls, live, sheet);
   root.append(shell);
   shell.addEventListener("pointerup", () => audio.unlock()); // iOS pauses audio after a reload, a call or a lock; any tap brings it back
+
+  // Large picture; two pictures alternate start and end position.
+  const showPicture = (ex, label) => media.replaceChildren(
+    label ? h("p", { class: "play-media-label" }, label) : null,
+    picture(ex, { size: "hero", swap: true, lazy: false }));
+  const ahead = (i) => exOf(steps.slice(i).find((s) => s.exerciseId)); // the next exercise with a picture to show
 
   // ---- step changes ----
   function show(i) {
     token++;
     timer = null;
-    paused = false;
     saved = resuming ? timerFromDraft(draft, i) : null;
     resumed = !!saved;
     resuming = false;
-    pauseBtn.textContent = "Pause";
-    pauseBtn.setAttribute("aria-pressed", "false");
-    shell.classList.remove("is-paused");
+    setPaused(false);
     draft = { ...draft, stepIndex: i };
     if (!saved) delete draft.timer;
     save();
     fill.style.width = `${(100 * i) / Math.max(1, steps.length - 1)}%`;
     progress.setAttribute("aria-valuenow", String(i));
+    where.textContent = whereText(steps, i, estimateSeconds(steps.slice(i)));
     backBtn.disabled = backIndex(steps, i) < 0;
     const step = steps[i];
+    skipBtn.disabled = step.kind === "done";
+    shell.dataset.kind = step.kind === "work" && duration(step) == null ? "work" : step.kind;
     stage.replaceChildren();
     if (step.kind === "intro") showIntro(step, i);
-    else if (step.kind === "rest") showRest(step);
+    else if (step.kind === "rest") showRest(step, i);
     else if (step.kind === "done") finish(true);
     else if (duration(step) != null) showTimed(step);
     else showWork(step);
@@ -196,6 +246,8 @@ export async function render(root, ctx) {
   const announce = (text) => { live.textContent = text; };
   const put = (...nodes) => stage.append(...nodes.filter((n) => n != null)); // append() would print "null"
   const advance = () => show(nextIndex(steps, draft.stepIndex));
+  const primary = (label, onclick, iconName = null) =>
+    h("button", { class: "btn btn-primary btn-block play-primary", type: "button", onclick }, iconName && icon(iconName), label);
 
   function complete(set) {
     const next = nextIndex(steps, draft.stepIndex);
@@ -214,14 +266,15 @@ export async function render(root, ctx) {
     const work = steps[i + 1] ?? {};
     const w = weighted(ex) ? startWeight(ex.id) : null;
     const target = work.reps ? `${repsWords(work.reps)} reps` : `${work.seconds} s`; // a minute-by-minute set has both: reps are the target
+    showPicture(ex);
     put(
-      h("p", { class: "play-kicker" }, setLine(work) || "Next"),
+      h("p", { class: "play-kicker" }, setLine(work) ? `Next · ${setLine(work)}` : "Next"),
       h("h1", { class: "play-name" }, ex.name),
-      h("p", { class: "play-target" }, [target, ex.sides === 2 ? " each side" : "", w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""].join("")),
+      h("p", { class: "play-target" }, target, ex.sides === 2 ? " each side" : ""),
+      w != null ? h("p", { class: "play-weight" }, weightWords(ex, w)) : null,
       tempoWords(work.tempo) ? h("p", { class: "play-tempo" }, tempoWords(work.tempo)) : null,
       ex.tip ? h("p", { class: "play-tip" }, ex.tip) : null,
-      ex.cues?.length ? h("ol", { class: "play-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
-      h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); advance(); } }, "Skip intro"),
+      primary("Start now", () => { audio.stop(); advance(); }, "play"),
     );
     announce(`${ex.name}. ${target}`);
     const { lineId, values } = introLine(ex, { weight: w, reps: repsWords(work.reps), seconds: work.seconds });
@@ -241,7 +294,7 @@ export async function render(root, ctx) {
     let w = isWeighted ? startWeight(ex.id) : null;
     const each = step.perSide ? " each side" : "";
     const repsNum = h("span", { class: "play-num", "aria-live": "off" }, String(reps));
-    const weightNum = h("span", { class: "play-weight-num" });
+    const weightNum = h("span", { class: "play-weight-num num" });
     const platesLine = h("p", { class: "play-plates muted" });
     const paint = () => {
       repsNum.textContent = String(reps);
@@ -255,25 +308,26 @@ export async function render(root, ctx) {
       paint();
     };
     const my = token;
-    const done = h("button", { class: "btn btn-primary btn-block play-done", type: "button",
-      onclick: () => { if (my === token) complete(setFor(step, draft, { reps, weight: w })); } }, "Done");
+    const done = primary("Done", () => { if (my === token) complete(setFor(step, draft, { reps, weight: w })); }, "check");
+    const stepBtn = (label, sign, fn) => h("button", { class: "btn play-step-btn", type: "button", "aria-label": label, onclick: fn }, sign);
+    showPicture(ex);
     put(
       h("p", { class: "play-kicker" }, setLine(step)),
       h("h1", { class: "play-name" }, ex.name),
       tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
       h("div", { class: "play-stepper", role: "group", "aria-label": `Reps${each}` },
-        h("button", { class: "btn play-step-btn", type: "button", "aria-label": "One less rep", onclick: () => setReps(-1) }, "−"),
+        stepBtn("One less rep", "−", () => setReps(-1)),
         h("div", { class: "play-stepper-value" }, repsNum, h("span", { class: "play-unit" }, `reps${each}`)),
-        h("button", { class: "btn play-step-btn", type: "button", "aria-label": "One more rep", onclick: () => setReps(1) }, "+")),
+        stepBtn("One more rep", "+", () => setReps(1))),
       isWeighted ? h("div", { class: "play-stepper play-stepper-weight", role: "group", "aria-label": "Weight" },
-        h("button", { class: "btn play-step-btn", type: "button", "aria-label": "Lighter", onclick: () => setWeight(stepDown) }, "−"),
+        stepBtn("Lighter", "−", () => setWeight(stepDown)),
         h("div", { class: "play-stepper-value" }, weightNum, h("span", { class: "play-unit" }, ex.loadType === "pair" ? "each hand" : "one dumbbell")),
-        h("button", { class: "btn play-step-btn", type: "button", "aria-label": "Heavier", onclick: () => setWeight(stepUp) }, "+")) : null,
+        stepBtn("Heavier", "+", () => setWeight(stepUp))) : null,
       isWeighted ? platesLine : null,
       done,
     );
     paint();
-    done.focus();
+    done.focus({ preventScroll: true });
     announce(`${ex.name}. ${setLine(step)}. ${reps} reps${each}.`);
     audio.tone("go");
     if (!step.first) {
@@ -287,10 +341,7 @@ export async function render(root, ctx) {
     const total = saved?.total ?? duration(step);
     timer = { step, endsAt: saved ? saved.endsAt : Date.now() + total * 1000, total, left: saved?.left ?? null, fired: new Set(), onTick };
     if (saved?.left != null) { // reopened while paused: stay paused, do not run down
-      paused = true;
-      pauseBtn.textContent = "Resume";
-      pauseBtn.setAttribute("aria-pressed", "true");
-      shell.classList.add("is-paused");
+      setPaused(true);
       onTick(timer.left, total - timer.left);
     }
     saveTimer();
@@ -326,16 +377,23 @@ export async function render(root, ctx) {
 
   function bigCount() { return h("p", { class: "play-num play-count", "aria-live": "off" }); }
 
-  function showRest(step) {
+  function showRest(step, i) {
     const next = step.next && data.exercisesById[step.next.exerciseId];
+    const nextStep = steps.slice(i + 1).find((s) => loggable(s) && s.exerciseId === step.next?.exerciseId);
     const count = bigCount();
-    const nextSets = steps.find((s) => s.exerciseId === step.next?.exerciseId && s.set === step.next?.set && loggable(s))?.sets;
+    const nw = next && weighted(next) ? weightOf(draft, next.id) : null;
+    const nextWhat = nextStep && [
+      nextStep.sets > 1 ? `Set ${nextStep.set} of ${nextStep.sets}` : null,
+      nextStep.reps ? `${repsWords(nextStep.reps)} reps${next.sides === 2 ? " each side" : ""}` : nextStep.seconds ? `${nextStep.seconds} s` : null,
+      next && weightWords(next, nw),
+    ].filter(Boolean).join(" · ");
+    showPicture(next ?? ahead(i), "Up next");
     put(
       h("p", { class: "play-kicker" }, "Rest"),
       count,
-      next ? h("p", { class: "play-next" }, `Next: ${next.name}`, nextSets > 1 ? h("span", { class: "muted" }, ` · set ${step.next.set} of ${nextSets}`) : null) : null,
-      h("div", { class: "row play-rest-actions" },
-        h("button", { class: "btn", type: "button", onclick: () => {
+      next ? h("div", { class: "play-next" }, h("p", { class: "play-next-name" }, next.name), nextWhat ? h("p", { class: "play-next-what num" }, nextWhat) : null) : null,
+      h("div", { class: "play-rest-actions" },
+        h("button", { class: "btn play-more", type: "button", onclick: () => {
           if (!timer) return;
           timer.total += 15;
           if (timer.left != null) timer.left += 15; else timer.endsAt += 15000;
@@ -344,7 +402,7 @@ export async function render(root, ctx) {
           saveTimer();
           tick();
         } }, "+15 s"),
-        h("button", { class: "btn", type: "button", onclick: () => { audio.stop(); advance(); } }, "Skip rest")),
+        primary("Skip rest", () => { audio.stop(); advance(); }, "skip")),
     );
     announce(`Rest ${step.seconds} seconds.${next ? ` Next: ${next.name}.` : ""}`);
     startTimer(step, (left) => { count.textContent = fmtTime(Math.ceil(left)); });
@@ -357,15 +415,24 @@ export async function render(root, ctx) {
     const minute = ex && step.reps; // one set a minute: the clock runs, the reps are the job
     const w = minute ? weightOf(draft, ex.id) : null;
     const items = step.items
-      ? h("ul", { class: "play-cues" }, step.items.map((it) => h("li", null, `${data.exercisesById[it.exerciseId]?.name ?? it.exerciseId}${it.reps ? ` · ${repsWords(it.reps)} reps` : ""}${weightOf(draft, it.exerciseId) != null ? ` · ${fmtWeight(weightOf(draft, it.exerciseId))} lb` : ""}`)))
+      ? h("ul", { class: "rows play-items" }, step.items.map((it) => {
+        const iex = data.exercisesById[it.exerciseId];
+        const iw = weightOf(draft, it.exerciseId);
+        return h("li", { class: "item" }, picture(iex, { size: "xs" }),
+          h("div", { class: "item-body" }, h("span", { class: "item-title" }, iex?.name ?? it.exerciseId),
+            h("span", { class: "item-sub" }, [it.reps ? `${repsWords(it.reps)} reps` : null, iw != null ? `${fmtWeight(iw)} lb` : null].filter(Boolean).join(" · "))));
+      }))
       : null;
+    if (ex) showPicture(ex); else media.replaceChildren();
     put(
-      h("p", { class: "play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes` : "")),
+      h("p", { class: "play-kicker" }, setLine(step) || (step.items ? `${step.seconds / 60} minutes, as many rounds as you can` : "")),
       h("h1", { class: "play-name" }, ex?.name ?? "Rounds"),
       tempoWords(step.tempo) ? h("p", { class: "play-tempo" }, tempoWords(step.tempo)) : null,
-      minute ? h("p", { class: "play-target" }, `${repsWords(step.reps)} reps${ex.sides === 2 ? " each side" : ""}${w != null ? ` · ${fmtWeight(w)} lb${ex.loadType === "pair" ? " each hand" : ""}` : ""}, then rest until the minute ends`) : null,
+      minute ? h("p", { class: "play-target" }, `${repsWords(step.reps)} reps${ex.sides === 2 ? " each side" : ""}`) : null,
+      minute && w != null ? h("p", { class: "play-weight" }, weightWords(ex, w)) : null,
+      minute ? h("p", { class: "play-tip" }, "Then rest until the minute ends.") : null,
       phase, count, items,
-      h("button", { class: "btn btn-block", type: "button", onclick: () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); } }, minute ? "Done early" : "Skip"),
+      primary("Done early", () => { audio.stop(); timer = null; complete(loggable(step) ? setFor(step, draft) : null); }, "check"),
     );
     announce(`${ex?.name ?? "Rounds"}. ${step.seconds} seconds${step.perSide ? " each side" : ""}.`);
     if (!resumed) audio.tone("go");
@@ -381,17 +448,33 @@ export async function render(root, ctx) {
   }
 
   // ---- controls ----
+  function setPaused(p) {
+    paused = p;
+    pauseBtn.label.textContent = p ? "Resume" : "Pause";
+    pauseBtn.replaceChild(icon(p ? "play" : "pause"), pauseBtn.firstChild);
+    pauseBtn.setAttribute("aria-pressed", String(p));
+    shell.classList.toggle("is-paused", p);
+    if (p) {
+      const step = steps[draft.stepIndex];
+      sheetName.textContent = step.kind === "rest" ? "Rest" : exOf(step)?.name ?? (step.items ? "Rounds" : "");
+      sheetTime.textContent = timer?.left != null ? `${fmtTime(Math.ceil(timer.left))} left on the clock` : "";
+    }
+    if (sheet.hidden === !p) return;
+    sheet.hidden = !p;
+    (p ? resumeBtn : pauseBtn).focus({ preventScroll: true });
+  }
+
   function togglePause() {
     if (finishing) return;
-    paused = !paused;
-    pauseBtn.textContent = paused ? "Resume" : "Pause";
-    pauseBtn.setAttribute("aria-pressed", String(paused));
-    shell.classList.toggle("is-paused", paused);
-    announce(paused ? "Paused" : "Resumed");
-    if (paused) {
+    const p = !paused;
+    if (p) {
       audio.stop();
       if (timer) { timer.left = remaining(timer.endsAt, Date.now()); saveTimer(); }
-    } else if (timer) {
+    }
+    setPaused(p);
+    announce(p ? "Paused" : "Resumed");
+    if (p) return;
+    if (timer) {
       timer.endsAt = Date.now() + timer.left * 1000;
       timer.left = null;
       saveTimer();
@@ -408,6 +491,15 @@ export async function render(root, ctx) {
     show(draft.stepIndex);
   }
 
+  // Moves on without logging a set (Done logs it).
+  function skip() {
+    if (finishing || steps[draft.stepIndex].kind === "done") return;
+    audio.stop();
+    timer = null;
+    draft = skipDraft(steps, draft);
+    show(draft.stepIndex);
+  }
+
   function confirmEnd() {
     if (finishing || shell.querySelector(".play-dialog")) return;
     const close = () => { box.remove(); endBtn.focus(); };
@@ -415,7 +507,7 @@ export async function render(root, ctx) {
     const saveBtn = h("button", { class: "btn btn-primary btn-block", type: "button", onclick: () => { box.remove(); finish(false); } }, "Save what I did");
     const box = h("div", { class: "play-dialog-backdrop" },
       h("div", { class: "play-dialog card stack", role: "dialog", "aria-modal": "true", "aria-labelledby": "play-end-title",
-        onkeydown: (e) => { if (e.key === "Escape") close(); } },
+        onkeydown: (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } } },
         title,
         h("p", { class: "muted" }, `${draft.sets.length} ${draft.sets.length === 1 ? "set" : "sets"} logged so far.`),
         saveBtn,
@@ -431,7 +523,9 @@ export async function render(root, ctx) {
     token++;
     timer = null;
     audio.stop();
+    sheet.hidden = true;
     const msg = h("p", { class: "muted" }, "Saving…");
+    media.replaceChildren();
     stage.replaceChildren(h("h1", { class: "play-name" }, "Workout done"), msg);
     announce("Workout done");
     try {
