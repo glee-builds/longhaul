@@ -18,6 +18,7 @@
   --radius-s: 12px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
   --nav-h: 68px;
+  --nav-real: calc(var(--nav-h) + env(safe-area-inset-bottom)); /* tab bar height; app.js replaces it with the measured value */
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
@@ -29,7 +30,7 @@ body {
 }
 main#app {
   max-width: 560px; margin: 0 auto; outline: none;
-  padding: var(--s5) var(--s4) calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s6));
+  padding: var(--s5) var(--s4) calc(var(--nav-real) + var(--s6));
 }
 body.no-nav main#app { padding-bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
 h1 { font-size: 32px; line-height: 1.1; font-weight: 800; margin: 0 0 var(--s4); letter-spacing: -.025em; }
@@ -189,8 +190,10 @@ a.item:active { background: rgba(255, 255, 255, .04); }
 /* Toast */
 #toasts {
   position: fixed; left: 0; right: 0; z-index: 40; display: flex; flex-direction: column; align-items: center;
-  gap: var(--s2); pointer-events: none; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s3));
+  gap: var(--s2); pointer-events: none; bottom: calc(var(--nav-real) + var(--s3));
 }
+/* Preview keeps a Start button above the tab bar: lift toasts over it. */
+main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px); }
 body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + 112px); }
 .toast {
   pointer-events: auto; max-width: min(520px, calc(100vw - 32px)); background: var(--raise); color: var(--text);
