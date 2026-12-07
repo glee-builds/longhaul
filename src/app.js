@@ -37,7 +37,7 @@ async function boot() {
 
   const ctx = {
     store, data, state,
-    audio: createAudio({ getSettings: () => state.getSettings(store) }),
+    audio: createAudio({ getSettings: () => state.getSettings(store), lines: data.lines }),
     go: (hash) => { location.hash = hash; },
     now: () => new Date().toISOString(),
     params: {},
