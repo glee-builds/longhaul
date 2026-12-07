@@ -4,13 +4,32 @@ import { nextWeight, returnWeight, startingWeight, personalBest } from '../src/e
 
 const EQ = { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }, maxLb: 45 };
 const reps = (...r) => r.map((n) => ({ reps: n }));
-const next = (weight, sets) => nextWeight({ weight, repRange: [8, 12], sets, equipment: EQ });
+const next = (weight, sets, effort) => nextWeight({ weight, repRange: [8, 12], sets, equipment: EQ, effort });
 
-test('nextWeight: up when every set reaches the top', () => {
+test('nextWeight: every set at the top with no answer holds (a plain Done never raises)', () => {
+  const r = next(20, reps(12, 12, 12));
+  assert.deepEqual([r.weight, r.change], [20, 'hold']);
+  assert.equal(next(20, reps(12, 13, 12), 'right').change, 'hold');
+  assert.equal(next(20, reps(12, 12, 12), 'hard').change, 'hold');
+});
+
+test('nextWeight: Easy goes up one step, whatever the reps', () => {
   assert.deepEqual(
-    { ...next(20, reps(12, 12, 12)), reason: undefined },
+    { ...next(20, reps(12, 12, 12), 'easy'), reason: undefined },
     { weight: 22.5, change: 'up', reason: undefined });
-  assert.equal(next(20, reps(12, 13, 12)).change, 'up');
+  assert.equal(next(20, reps(9, 10, 8), 'easy').weight, 22.5);
+  assert.equal(next(45, reps(12), 'easy').change, 'hold');
+});
+
+test('nextWeight: About right stays even when two sets fell short', () => {
+  assert.equal(next(20, reps(7, 7, 8), 'right').change, 'hold');
+});
+
+test('nextWeight: Hard or no answer goes down only when two or more sets fell short', () => {
+  for (const effort of ['hard', undefined]) {
+    assert.deepEqual([next(20, reps(7, 7, 8), effort).change, next(20, reps(7, 7, 8), effort).weight], ['down', 17.5]);
+    assert.equal(next(20, reps(7, 8, 8), effort).change, 'hold');
+  }
 });
 
 test('nextWeight: one set short of the top holds', () => {

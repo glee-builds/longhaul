@@ -36,10 +36,12 @@ function runSteps(plan, draft, storage, { reps = (s) => s.reps?.[1] ?? null, wei
   return draft;
 }
 
-async function session(store, now, opts) {
+// opts.effort: the "How was it?" answer given for every lift (none by default).
+async function session(store, now, opts = {}) {
   const storage = fakeStorage();
   const plan = await state.planWorkout(store, data, now);
-  const draft = runSteps(plan, state.startDraft(plan, now, storage), storage, opts);
+  let draft = runSteps(plan, state.startDraft(plan, now, storage), storage, opts);
+  if (opts.effort) draft = state.saveDraft({ ...draft, effort: Object.fromEntries(Object.keys(plan.weights).map((id) => [id, opts.effort])) }, storage);
   return { plan, draft, storage, result: await state.finishSession(store, data, draft, now, storage) };
 }
 
@@ -118,7 +120,74 @@ test('planWorkout: restScale shortens rests', async () => {
   const plan = await state.planWorkout(store, data, T0);
   const rests = plan.steps.filter((s) => s.kind === 'rest');
   assert.ok(rests.length > 0);
-  for (const r of rests) assert.equal(r.seconds, Math.round(75 * 0.75));
+  // A rest before a plate change is 20 s longer, scaled the same way.
+  for (const r of rests) assert.ok([Math.round(75 * 0.75), Math.round(95 * 0.75)].includes(r.seconds), String(r.seconds));
+});
+
+test('planWorkout: a rest before a plate change is longer and counts in the minutes', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  await store.put('exerciseStates', { id: 'goblet-squat', weight: 20, lastDone: T0 }, T0);
+  await store.put('exerciseStates', { id: 'db-bench-press', weight: 20, lastDone: T0 }, T0);
+  const same = await state.planWorkout(store, data, T0);
+  await store.put('exerciseStates', { id: 'db-bench-press', weight: 15, lastDone: T0 }, T0);
+  const diff = await state.planWorkout(store, data, T0);
+  const firstRest = (p) => p.steps.find((s) => s.kind === 'rest').seconds;
+  assert.equal(firstRest(diff), firstRest(same) + 20);
+  const { estimateSeconds } = await import('../src/engine/sequence.js');
+  assert.ok(estimateSeconds(diff.steps) > estimateSeconds(same.steps));
+});
+
+test('planWorkout: lift order comes from settings and is kept on the draft', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  assert.equal((await state.planWorkout(store, data, T0)).liftOrder, 'alternate');
+  await state.saveSettings(store, { liftOrder: 'one' }, T0);
+  const plan = await state.planWorkout(store, data, T0);
+  assert.equal(plan.liftOrder, 'one');
+  const work = plan.steps.filter((s) => s.kind === 'work' && s.blockIndex === 1).map((s) => s.exerciseId);
+  assert.equal(plan.workout.blocks[1].type, 'pair');
+  assert.equal(work.filter((id, i) => i > 0 && id !== work[i - 1]).length, 1, 'all sets of one lift, then the other');
+  const draft = state.startDraft(plan, T0, fakeStorage());
+  assert.equal(draft.liftOrder, 'one');
+  assert.deepEqual(state.draftSteps(draft, 1, () => null).liftOrder, 'one');
+  assert.equal(state.draftSteps({}, 1, () => null).effort, false, 'an old draft keeps its old steps');
+});
+
+test('a plain Done with no answer never raises the weight', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const { result } = await session(store, day(1));
+  assert.ok(result.changes.length > 0);
+  for (const c of result.changes) assert.equal(c.change, 'hold', c.exerciseId);
+});
+
+test('setEffort on the Summary changes the next weight and the saved working weight', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const { result } = await session(store, day(1));
+  const id = 'goblet-squat';
+  const from = result.changes.find((c) => c.exerciseId === id).from;
+  let s = await state.setEffort(store, data, result.session.id, id, 'easy', day(1));
+  assert.equal(s.effort[id], 'easy');
+  assert.equal(s.changes.find((c) => c.exerciseId === id).to, stepUp(from, EQUIPMENT));
+  assert.equal((await store.get('exerciseStates', id)).weight, stepUp(from, EQUIPMENT));
+  s = await state.setEffort(store, data, result.session.id, id, 'hard', day(1));
+  assert.equal(s.changes.find((c) => c.exerciseId === id).change, 'hold');
+  assert.equal((await store.get('exerciseStates', id)).weight, from);
+});
+
+test('lastReps: the newest session that has the exercise, warm-ups and deleted sessions left out', () => {
+  const set = (exerciseId, reps, warm) => ({ exerciseId, reps, ...(warm ? { warm } : {}) });
+  const sessions = [
+    { date: day(1), sets: [set('a', 10), set('a', 9)] },
+    { date: day(3), sets: [set('a', 5, true), set('a', 8), set('a', 7), set('b', 12)] },
+    { date: day(5), sets: [set('a', 3)], deleted: true },
+    { date: day(4), sets: [set('b', 6)] },
+  ];
+  assert.deepEqual(state.lastReps(sessions, 'a'), [8, 7]);
+  assert.deepEqual(state.lastReps(sessions, 'b'), [6]);
+  assert.deepEqual(state.lastReps(sessions, 'c'), []);
 });
 
 test('planWorkout: history is used; a similar exercise informs an untrained one', async () => {
@@ -176,10 +245,11 @@ test('planWorkout: an unhinted weighted exercise asks; loadFactor scales and sna
 
 // ---- sessions ----
 
-test('a full session at the top of the range raises weights and advances the workout', async () => {
+test('a full session answered Easy raises weights and advances the workout', async () => {
   const store = fresh();
   await state.join(store, data, FBF, T0);
-  const { plan, draft, storage, result } = await session(store, day(1));
+  const { plan, draft, storage, result } = await session(store, day(1), { effort: 'easy' });
+  assert.equal(result.session.effort['goblet-squat'], 'easy');
   assert.equal(result.session.id, draft.id);
   assert.equal(storage.m.size, 0, 'draft cleared');
   for (const id of ['goblet-squat', 'db-bench-press', 'db-romanian-deadlift', 'one-arm-row']) {
@@ -224,6 +294,7 @@ test('mixed weights: progression starts from the weight used most (ties: heavier
   const w = { 'goblet-squat': [20, 20, 15], 'db-bench-press': [10, 12.5] };
   const seen = {};
   const { result } = await session(store, day(1), {
+    effort: 'easy',
     skip: (id) => id === 'db-bench-press' && (seen[id] ?? 0) >= 2,
     weightOf: (id, s) => {
       if (!w[id]) return null;
@@ -325,7 +396,7 @@ test('six sessions of full-body-foundation: order a,b,c,a,b,c and one step up pe
   const order = [];
   const lifted = {};
   for (let n = 1; n <= 6; n++) {
-    const { plan } = await session(store, day(n * 2));
+    const { plan } = await session(store, day(n * 2), { effort: 'easy' });
     order.push(plan.workout.id);
     assert.equal(plan.sessionNumber, n);
     for (const [id, w] of Object.entries(plan.weights)) {

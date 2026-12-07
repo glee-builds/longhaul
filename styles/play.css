@@ -2,7 +2,7 @@
    The picture leads, edge to edge across the top, with progress laid over it. Below: label, name, numbers,
    one big coral action, then the fixed Back / Pause / Skip bar. */
 body.is-playing { padding-top: 0; }
-main#app[data-screen="play"] { max-width: none; padding: 0; }
+main#app[data-screen="play"], body.no-nav main#app[data-screen="play"] { max-width: none; padding: 0; } /* the player fills the screen exactly */
 .play {
   --bar-h: calc(80px + env(safe-area-inset-bottom));
   --media-h: 55vh;
@@ -14,7 +14,8 @@ main#app[data-screen="play"] { max-width: none; padding: 0; }
 .play[data-kind="rest"] { --media-h: 34vh; }
 .play[data-kind="work"] { --media-h: 26vh; }
 
-.play-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.play-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; } /* a tall step scrolls, never hides under the bar */
+.play[data-kind="rest"]:not(.has-media) .play-count { font-size: 96px; } /* a rest asking "How was it?" has no picture */
 
 /* The picture: full width on the light blue, never a card. It gives up height first when the step needs room. */
 /* Grows into spare room (more than the step does), so the button still lands at the bottom. */
@@ -86,6 +87,20 @@ main#app[data-screen="play"] { max-width: none; padding: 0; }
 .play[data-kind="rest"] .play-kicker { text-align: center; }
 .play-rest-actions { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s2); margin-top: auto; }
 .play-rest-actions .play-primary { margin-top: 0; }
+/* Change plates: a panel with a coral edge, so it stands out from the muted lines around it. */
+.play-change {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border-radius: var(--radius-m);
+  padding: 10px 14px; font-size: 18px; font-weight: 700; line-height: 1.3;
+}
+.play-change-label { font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* How was it? One short question per lift, three buttons, nothing waits for it. */
+.play-effort { display: flex; flex-direction: column; gap: var(--s3); }
+.play-effort-q { display: flex; flex-direction: column; gap: var(--s2); }
+.play-effort-label { margin: 0; font-size: 18px; font-weight: 750; }
+.play-effort .seg-btn { min-height: 52px; }
+.play-effort-help { font-size: 15px; }
 .play-more { min-height: 72px; border-radius: var(--radius); font-size: 20px; font-weight: 750; }
 .play-items { text-align: left; }
 .play.is-paused .play-count, .play.is-paused .play-phase { opacity: .4; }

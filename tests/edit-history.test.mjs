@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createStore, memoryBackend, mergeRecords } from '../src/store.js';
-import { stepUp } from '../src/engine/loads.js';
+import { stepUp, stepDown } from '../src/engine/loads.js';
 import { personalBest } from '../src/engine/progression.js';
 import { allTime, exerciseHistory, records } from '../src/engine/stats.js';
 import * as state from '../src/state.js';
@@ -18,10 +18,12 @@ const day = (n) => new Date(Date.UTC(2026, 0, 1 + n, 10)).toISOString();
 const storage = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
 const lifts = (w) => [...new Set(w.blocks.flatMap((b) => b.items).filter((i) => i.reps && ['pair', 'single'].includes(data.exercisesById[i.exerciseId].loadType)).map((i) => i.exerciseId))];
 
-// Logs workout `wi` of the program on day n: every lift gets one set per entry of reps, at weight w.
-async function log(store, id, wi, n, reps, w) {
+// Logs workout `wi` of the program on day n: every lift gets one set per entry of reps, at weight w,
+// and the effort answer given (none by default) for every lift.
+async function log(store, id, wi, n, reps, w, effort) {
   const sets = lifts(program.workouts[wi]).flatMap((exerciseId) => reps.map((r) => ({ exerciseId, reps: r, weight: w })));
-  const draft = { id, startedAt: day(n), programId: program.id, workoutId: program.workouts[wi].id, sets };
+  const answers = effort ? Object.fromEntries(lifts(program.workouts[wi]).map((x) => [x, effort])) : {};
+  const draft = { id, startedAt: day(n), programId: program.id, workoutId: program.workouts[wi].id, sets, effort: answers };
   await state.finishSession(store, data, draft, day(n), storage());
 }
 const fresh = async () => { const s = createStore(memoryBackend()); await state.join(s, data, program.id, day(0)); return s; };
@@ -35,7 +37,7 @@ const W1 = 20, W2 = stepUp(20, EQ), W3 = stepUp(W2, EQ);
 test('editing a session leaves the same state as logging the edited data in the first place', async () => {
   const live = await fresh();
   await log(live, 's1', 0, 1, [12, 12, 12], W1);
-  await log(live, 's2', 0, 3, [12, 12, 12], W2); // earned a step up, so s3 is at W3
+  await log(live, 's2', 0, 3, [12, 12, 12], W2, 'easy'); // answered Easy, so s3 is at W3
   await log(live, 's3', 0, 5, [10, 10, 10], W3);
   // The lifter fixes s2: it was really a hard day at 9 reps.
   const s2 = await live.get('sessions', 's2');
@@ -43,7 +45,7 @@ test('editing a session leaves the same state as logging the edited data in the 
 
   const clean = await fresh();
   await log(clean, 's1', 0, 1, [12, 12, 12], W1);
-  await log(clean, 's2', 0, 3, [9, 9, 9], W2);
+  await log(clean, 's2', 0, 3, [9, 9, 9], W2, 'easy');
   await log(clean, 's3', 0, 5, [10, 10, 10], W3);
   assert.deepEqual(await snapshot(live), await snapshot(clean));
 });
@@ -52,10 +54,37 @@ test('editing the latest session changes the weight suggested next time', async 
   const store = await fresh();
   await log(store, 's1', 0, 1, [12, 12, 12], W1);
   const id = lifts(program.workouts[0])[0];
+  assert.equal((await store.get('exerciseStates', id)).weight, W1, 'no answer: the weight stays');
+  const s1 = await store.get('sessions', 's1');
+  await state.editSession(store, data, 's1', s1.sets.map((s) => (s.exerciseId === id ? { ...s, reps: 5 } : s)), day(2));
+  assert.equal((await store.get('exerciseStates', id)).weight, stepDown(W1, EQ), 'two or more sets short: down a step');
+});
+
+test('an edited session answered Easy still goes up', async () => {
+  const store = await fresh();
+  await log(store, 's1', 0, 1, [12, 12, 12], W1, 'easy');
+  const id = lifts(program.workouts[0])[0];
   assert.equal((await store.get('exerciseStates', id)).weight, W2);
   const s1 = await store.get('sessions', 's1');
-  await state.editSession(store, data, 's1', s1.sets.map((s) => (s.exerciseId === id ? { ...s, reps: 9 } : s)), day(2));
-  assert.equal((await store.get('exerciseStates', id)).weight, W1);
+  await state.editSession(store, data, 's1', s1.sets.map((s) => (s.exerciseId === id ? { ...s, reps: 10 } : s)), day(2));
+  assert.equal((await store.get('exerciseStates', id)).weight, W2);
+  assert.equal((await store.get('sessions', 's1')).changes.find((c) => c.exerciseId === id).change, 'up');
+});
+
+test('changing the effort answer later (Summary) equals giving it at the time', async () => {
+  const live = await fresh();
+  await log(live, 's1', 0, 1, [12, 12, 12], W1);
+  const id = lifts(program.workouts[0])[0];
+  await state.setEffort(live, data, 's1', id, 'easy', day(1));
+  assert.equal((await live.get('exerciseStates', id)).weight, W2);
+  const clean = await fresh();
+  const sets = lifts(program.workouts[0]).flatMap((exerciseId) => [12, 12, 12].map((r) => ({ exerciseId, reps: r, weight: W1 })));
+  await state.finishSession(clean, data, { id: 's1', startedAt: day(1), programId: program.id, workoutId: program.workouts[0].id, sets, effort: { [id]: 'easy' } }, day(1), storage());
+  assert.deepEqual(await snapshot(live), await snapshot(clean));
+  // A later session moved the weight on: changing the old answer leaves the working weight alone.
+  await log(live, 's2', 0, 3, [10, 10, 10], W2);
+  await state.setEffort(live, data, 's1', id, 'hard', day(4));
+  assert.equal((await live.get('exerciseStates', id)).weight, W2);
 });
 
 test('deleting a session equals never having logged it, and the program place stays', async () => {

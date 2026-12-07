@@ -37,12 +37,6 @@ p.settings-help { padding-left: 0; }
 .settings-error::before { content: "\26A0\FE0E  "; }
 .settings-makeable { font-weight: 600; }
 
-/* Segmented choice: the picked one is coral with a tick, so it never relies on colour alone */
-.seg { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.seg-btn { flex: 1 1 0; min-width: 0; padding: 10px 8px; }
-.card .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.seg-btn[aria-pressed="true"]::before { content: "\2713"; }
-
 .stepper { gap: var(--s3); }
 .stepper-btn { min-width: 52px; padding: 8px 0; font-size: 22px; }
 .stepper-n { min-width: 2ch; text-align: center; font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; }

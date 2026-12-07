@@ -1,9 +1,19 @@
 // Workout player: one step at a time from draft.stepIndex. The lifter taps only "Done" after
 // each set; intros, rests and holds move on by themselves. Back, Pause and Skip are always in reach. The pure step machine is exported for tests.
-import { h, fmtWeight, fmtTime, icon, picture, chip } from "../ui.js";
+import { h, fmtWeight, fmtTime, icon, picture, chip, segmented } from "../ui.js";
 import { introLine } from "../audio.js";
-import { expandWorkout, estimateSeconds } from "../engine/sequence.js";
-import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
+import { expandWorkout, estimateSeconds, plateChangeAt, EFFORT_SEC } from "../engine/sequence.js";
+import { stepUp, stepDown, snapDown, platesFor, plateChange } from "../engine/loads.js";
+
+export const EFFORT_CHOICES = [["easy", "Easy"], ["right", "About right"], ["hard", "Hard"]];
+
+// Reps a set screen starts at: what was logged for this set number last time (the last set logged if there were fewer),
+// never above the top of the range; with no history, the bottom of the range. last: lastReps() from state.js.
+export function startReps(step, last = []) {
+  const [lo = 0, hi = Infinity] = step.reps ?? [];
+  const before = last[step.set - 1] ?? last[last.length - 1];
+  return before == null ? lo : Math.min(before, hi);
+}
 
 // ---- pure step machine (no DOM, no clock) ----
 
@@ -153,7 +163,10 @@ export async function render(root, ctx) {
         h("button", { class: "btn", type: "button", onclick: () => { state.clearDraft(); ctx.go("#/today"); } }, "Discard it")));
     return;
   }
-  const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale });
+  // Load per dumbbell for plate changes; read live, so a weight changed mid-workout counts.
+  const loadOf = (id) => (weighted(data.exercisesById[id]) ? weightOf(draft, id) : null);
+  const steps = expandWorkout(workout, data.exercisesById, state.draftSteps(draft, settings.restScale, loadOf));
+  const sessions = await ctx.store.all("sessions"); // for each set's starting reps
   document.body.classList.add("is-playing"); // the picture runs under the status bar
   draft.stepIndex = Math.min(draft.stepIndex ?? 0, steps.length - 1);
 
@@ -247,8 +260,50 @@ export async function render(root, ctx) {
     if (step.kind === "intro") showIntro(step, i);
     else if (step.kind === "rest") showRest(step, i);
     else if (step.kind === "done") finish(true);
+    else if (step.kind === "effort") showEffort(step);
     else if (duration(step) != null) showTimed(step);
-    else showWork(step);
+    else showWork(step, i);
+  }
+
+  // "Change plates: Take 5 off each end" when the lift step i leads into needs another load, else null.
+  function changeLine(i) {
+    const pc = plateChangeAt(steps, i, loadOf);
+    return pc && h("p", { class: "play-change" },
+      h("span", { class: "play-change-label" }, "Change plates"),
+      h("span", null, `${plateChange(pc.from, pc.to, equipment)} (${fmtWeight(pc.from)} to ${fmtWeight(pc.to)} lb)`));
+  }
+
+  // "How was <lift>?" with Easy / About right / Hard. Optional: nothing waits for it. onAnswer runs after each tap.
+  function effortAsk(ids, onAnswer = () => {}) {
+    return h("div", { class: "play-effort" }, ids.map((id) => {
+      const name = data.exercisesById[id]?.name ?? id;
+      return h("div", { class: "play-effort-q" },
+        h("p", { class: "play-effort-label" }, `How was ${name}?`),
+        segmented(`How was ${name}?`, EFFORT_CHOICES, draft.effort?.[id] ?? null, (v) => {
+          draft = { ...draft, effort: { ...draft.effort, [id]: v } };
+          save();
+          onAnswer();
+        }));
+    }));
+  }
+
+  // ---- effort: its own short step only when no rest follows a lift's last set ----
+  function showEffort(step) {
+    showPicture(exOf({ exerciseId: step.ask[0] }));
+    const my = token;
+    let armed = 0; // each answer restarts the wait, so a second question is not cut short
+    const arm = () => {
+      const k = ++armed;
+      wait(EFFORT_SEC * 1000).then(() => { if (alive && my === token && k === armed && !paused) advance(); });
+    };
+    put(
+      h("p", { class: "kicker play-kicker" }, "Quick check"),
+      effortAsk(step.ask, () => { if (step.ask.every((id) => draft.effort?.[id])) advance(); else arm(); }),
+      h("p", { class: "muted play-effort-help" }, "Optional. Easy means more weight next time."),
+      primary("Next", () => advance(), "skip"),
+    );
+    announce(step.ask.map((id) => `How was ${exOf({ exerciseId: id })?.name}?`).join(" "));
+    arm();
   }
 
   const announce = (text) => { live.textContent = text; };
@@ -284,6 +339,7 @@ export async function render(root, ctx) {
         w != null ? chip(`${fmtWeight(w)} lb`, ex.loadType === "pair" ? "each hand" : "one dumbbell") : null,
         rest ? chip(`${rest} s`, "rest after") : null),
       tempoWords(work.tempo) ? h("p", { class: "play-tempo" }, tempoWords(work.tempo)) : null,
+      steps[i - 1]?.kind === "rest" ? null : changeLine(i), // after a rest, the rest already said it
       ex.tip ? h("p", { class: "play-tip" }, ex.tip) : null,
       primary("Start now", () => { audio.stop(); advance(); }, "play"),
     );
@@ -298,11 +354,13 @@ export async function render(root, ctx) {
   }
 
   // ---- work (lifter-paced) ----
-  function showWork(step) {
+  function showWork(step, i) {
     const ex = exOf(step);
     const isWeighted = weighted(ex);
     if (!isWeighted) shell.dataset.kind = "work-light"; // no weight stepper: room for a bigger picture
-    let reps = step.reps?.[1] ?? 0;
+    let reps = startReps(step, state.lastReps(sessions, ex.id));
+    // A set straight after another lift (round 2 of a pair) has no rest or intro to say it, so it says it here.
+    const change = ["rest", "intro"].includes(steps[i - 1]?.kind) ? null : changeLine(i);
     let w = isWeighted ? startWeight(ex.id) : null;
     const each = step.perSide ? " each side" : "";
     const repsNum = h("span", { class: "play-num", "aria-live": "off" }, String(reps));
@@ -336,6 +394,7 @@ export async function render(root, ctx) {
         h("div", { class: "play-stepper-value" }, weightNum, h("span", { class: "play-unit" }, ex.loadType === "pair" ? "each hand" : "one dumbbell")),
         stepBtn("Heavier", "+", () => setWeight(stepUp))) : null,
       isWeighted ? platesLine : null,
+      change,
       done,
     );
     paint();
@@ -399,11 +458,13 @@ export async function render(root, ctx) {
       nextStep.reps ? `${repsWords(nextStep.reps)} reps${next.sides === 2 ? " each side" : ""}` : nextStep.seconds ? `${nextStep.seconds} s` : null,
       next && weightWords(next, nw),
     ].filter(Boolean).join(" · ");
-    showPicture(next ?? ahead(i));
+    if (step.ask) clearPicture(); else showPicture(next ?? ahead(i)); // the questions need the room
     put(
       h("p", { class: "kicker play-kicker" }, "Rest"),
       count,
+      step.ask ? effortAsk(step.ask) : null,
       next ? h("div", { class: "play-next" }, h("p", { class: "play-next-label" }, "Up next"), h("p", { class: "play-next-name" }, next.name), nextWhat ? h("p", { class: "play-next-what num" }, nextWhat) : null) : null,
+      changeLine(i),
       h("div", { class: "play-rest-actions" },
         h("button", { class: "btn play-more", type: "button", onclick: () => {
           if (!timer) return;
@@ -492,8 +553,8 @@ export async function render(root, ctx) {
       timer.left = null;
       saveTimer();
       tick();
-    } else if (steps[draft.stepIndex].kind === "intro") {
-      advance(); // the intro was cut short by Pause
+    } else if (["intro", "effort"].includes(steps[draft.stepIndex].kind)) {
+      advance(); // the intro or effort step was cut short by Pause
     }
   }
 

@@ -54,3 +54,23 @@ export function stepDown(weight, equipment) {
 export function platesFor(weight, equipment) {
   return builds(equipment).get(toCents(weight)) ?? null;
 }
+
+// What to do to each end of each dumbbell to go from one per-dumbbell load to another, or null when nothing changes.
+// Assumes the plates on now are the usual build for that load (the one platesFor shows).
+// shortcut: uses the usual builds, not the fewest plate moves; upgrade if swaps feel wasteful.
+export function plateChange(from, to, equipment) {
+  if (from == null || to == null || toCents(from) === toCents(to)) return null;
+  const a = platesFor(from, equipment);
+  const b = platesFor(to, equipment);
+  if (!a || !b) return `Set each dumbbell to ${toLb(toCents(to))} lb`;
+  const off = [...a];
+  const on = [];
+  for (const p of b) {
+    const k = off.indexOf(p);
+    if (k >= 0) off.splice(k, 1); else on.push(p);
+  }
+  const list = (ps) => ps.map((p) => String(toLb(toCents(p)))).join(' + ');
+  if (!off.length) return `Add ${list(on)} to each end`;
+  if (!on.length) return `Take ${list(off)} off each end`;
+  return `Take ${list(off)} off each end, then add ${list(on)}`;
+}

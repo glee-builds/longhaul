@@ -101,6 +101,20 @@ export function banner(exercises, { size = "", lazy = false } = {}) {
     files.map((f) => h("img", { src: `images/exercises/${f}`, width: "512", height: "512", alt: "", loading: lazy ? "lazy" : null, decoding: "async" })));
 }
 
+// A row of buttons, one picked (aria-pressed). options: [[value, text], ...]. current may be null (none picked).
+export function segmented(label, options, current, onPick) {
+  const group = h("div", { class: "seg", role: "group", "aria-label": label });
+  const buttons = options.map(([value, text]) => h("button", {
+    type: "button", class: "btn seg-btn", "aria-pressed": String(value === current),
+    onclick: () => {
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === value)));
+      onPick(value);
+    },
+  }, text));
+  group.append(...buttons);
+  return group;
+}
+
 // A number in bold with a small caption under it.
 export const chip = (value, caption, cls = "") =>
   h("div", { class: `chip ${cls}`.trim() }, h("span", { class: "chip-value" }, value), h("span", { class: "chip-cap" }, caption));
