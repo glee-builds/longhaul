@@ -20,6 +20,8 @@ export function describeSets(sets, seconds = null) {
   return groups.map((g) => `${g.reps.join(", ")} reps${g.weight != null ? ` at ${fmtWeight(g.weight)} lb` : ""}`).join("; ");
 }
 
+const FEW = 3; // fewer lifting sets than this: say so plainly instead of a "Next time" line
+
 export function describeChange(c, name) {
   return c.change === "up" ? `${name}: go up to ${fmtWeight(c.to)} lb` : `${name}: go down to ${fmtWeight(c.to)} lb`;
 }
@@ -77,16 +79,16 @@ export async function render(root, ctx) {
     complete,
     h("div", { class: "chips summary-stats" },
       chip(String(minutes), minutes === 1 ? "minute" : "minutes", "chip-big"),
-      chip(String(count), count === 1 ? "set done" : "sets done", "chip-big")),
+      count ? chip(String(count), count === 1 ? "set done" : "sets done", "chip-big") : null),
+    count ? null : h("p", { class: "summary-none" }, "No lifting sets logged this time."),
     bests.length ? h("h2", null, "New bests") : null,
     bests.length ? h("ul", { class: "card rows" }, bests.map((b) => row(b.exerciseId, `${fmtWeight(b.weight)} lb for ${b.reps} reps`, h("span", { class: "badge badge-completed" }, icon("check", "icon badge-icon"), "Best")))) : null,
-    h("h2", null, "Next time"),
-    moves.length
+    count >= FEW || moves.length ? h("h2", null, "Next time") : null,
+    !count ? null : moves.length
       ? h("ul", { class: "card rows" }, moves.map((c) => row(c.exerciseId, describeChange(c, "").replace(/^: /, "").replace(/^go/, "Go"))))
+      : count < FEW ? h("p", { class: "muted" }, `Only ${plural(count, "lifting set")} logged this time.`)
       : h("p", { class: "muted" }, "Same weights next time. Keep building reps."),
-    h("h2", null, "What you did"),
-    byExercise.size
-      ? h("ul", { class: "card rows" }, [...byExercise].map(([id, sets]) => row(id, describeSets(sets, secondsOf(id)))))
-      : h("p", { class: "muted" }, "No sets were logged."),
+    byExercise.size ? h("h2", null, "What you did") : null,
+    byExercise.size ? h("ul", { class: "card rows" }, [...byExercise].map(([id, sets]) => row(id, describeSets(sets, secondsOf(id))))) : null,
     h("div", { class: "summary-done" }, h("a", { class: `btn btn-block${complete ? "" : " btn-primary"}`, href: "#/today" }, "Done"))));
 }

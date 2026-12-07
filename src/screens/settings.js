@@ -156,8 +156,12 @@ export async function render(root, ctx, notes = {}) {
       h("div", { class: "stack" },
         h("div", { class: "field" }, h("label", { for: "voice-name" }, "Voice"), voiceSelect),
         h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Audio mode"),
-          segmented("Audio mode", [["default", "Default"], ["ambient", "Ambient"], ["transient", "Transient"], ["playback", "Playback"]], s.audioMode, (audioMode) => save({ audioMode })),
-          h("p", { class: "muted settings-help" }, "Ambient mixes with your music. If sound cuts out, try another mode on the ", h("a", { href: "audio-test.html" }, "audio test page"), ".")))));
+          segmented("Audio mode", [["default", "Standard"], ["ambient", "Mix in"], ["transient", "Pause briefly"], ["playback", "Take over"]], s.audioMode, (audioMode) => save({ audioMode })),
+          h("p", { class: "muted settings-help" }, h("strong", null, "Standard: "), "your phone decides; a podcast may stop."),
+          h("p", { class: "muted settings-help" }, h("strong", null, "Mix in: "), "cues play over your podcast, which keeps going."),
+          h("p", { class: "muted settings-help" }, h("strong", null, "Pause briefly: "), "your podcast stops for each cue, then picks up again."),
+          h("p", { class: "muted settings-help" }, h("strong", null, "Take over: "), "cues come first and your podcast stops."),
+          h("p", { class: "muted settings-help" }, "If sound cuts out, try another option on the ", h("a", { href: "audio-test.html" }, "audio test page"), ".")))));
 
   // 2. Rest length
   const restOptions = [[0.75, "Shorter"], [1, "Normal"], [1.25, "Longer"]];
@@ -334,7 +338,7 @@ export async function render(root, ctx, notes = {}) {
     h("p", null, "Version: ", version),
     updateBtn, updateNote,
     h("p", { class: "muted" }, h("a", { href: "audio-test.html" }, "Audio test page")),
-    h("p", { class: "muted" }, "Exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
+    h("p", { class: "muted" }, "Credit for the exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
 
   // Most used first: sound and rest, then equipment; the once-in-a-while sections are folded; About last.
   root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, sound, rest, equipment, syncSection, backup, starting, app));

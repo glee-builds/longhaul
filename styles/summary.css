@@ -16,3 +16,4 @@
 }
 .summary-sun::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px; background: var(--text); }
 @keyframes sun-rise { from { transform: translateY(44px); } }
+.summary-none { margin: var(--s4) 0 0; font-size: 20px; font-weight: 650; }
