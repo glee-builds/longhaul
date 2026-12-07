@@ -234,7 +234,7 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
     }
     const endsIn = t - 0.12 - c.currentTime;
     return new Promise((resolve) => {
-      const finish = () => { clearTimeout(timer); if (finishClips === finish) finishClips = null; resolve(); };
+      const finish = () => { clearTimeout(timer); if (finishClips === finish) finishClips = null; resolve(true); };
       const timer = setTimeout(finish, endsIn * 1000 + 250);
       finishClips = finish;
       last.onended = () => { voicePlaying.clear(); finish(); };
@@ -250,7 +250,7 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
     return new Promise((resolve) => {
       // iOS sometimes never fires onend, so a timeout based on length ends the wait.
       // Each utterance ends only its own wait: a cancelled one's late onerror must not end the next.
-      const finish = () => { clearTimeout(timer); if (finishSpeech === finish) finishSpeech = null; resolve(); };
+      const finish = () => { clearTimeout(timer); if (finishSpeech === finish) finishSpeech = null; resolve(true); };
       const timer = setTimeout(finish, 3000 + text.length * 100);
       finishSpeech = finish;
       u.onend = u.onerror = finish;
@@ -259,6 +259,7 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
   }
 
   // Recorded clips when they all exist, else the built-in voice, so a line is never silent.
+  // Resolves true only when something was spoken, so the player can give a silent step time to be read.
   async function speakLine(text, getIds, choice = 'calls') {
     const myTurn = ++turn;
     const asked = Date.now();
@@ -368,6 +369,9 @@ export function createAudio({ getSettings, lines = {}, exercises = null }) {
       if (!context()) return Promise.resolve();
       return Promise.allSettled([...new Set(ids)].map(load)).then(() => {});
     },
+
+    // True when the browser has paused sound and a tap is needed to bring it back.
+    blocked: () => !!ctx && ctx.state !== 'running',
 
     stop() {
       turn++;
