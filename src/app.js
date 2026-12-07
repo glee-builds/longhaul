@@ -15,9 +15,10 @@ import * as summary from "./screens/summary.js";
 import * as progress from "./screens/progress.js";
 import * as settings from "./screens/settings.js";
 import * as exercise from "./screens/exercise.js";
+import * as session from "./screens/session.js";
 
-const ROUTES = { today, programs, program, preview, play, summary, progress, settings, exercise };
-const NAV_FOR = { program: "programs", preview: "today", summary: "today", exercise: "progress" }; // which tab stays lit
+const ROUTES = { today, programs, program, preview, play, summary, progress, settings, exercise, session };
+const NAV_FOR = { program: "programs", preview: "today", summary: "today", exercise: "progress", session: "progress" }; // which tab stays lit
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
 nav.querySelectorAll("a").forEach((a) => a.prepend(icon(a.dataset.nav)));
