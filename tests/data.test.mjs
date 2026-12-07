@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { validateAll, loadData } from "../tools/validate-data.mjs";
+
+const real = loadData(fileURLToPath(new URL("../data", import.meta.url)));
+
+// Returns the problems for a mutated deep copy of the real data.
+function broken(mutate) {
+  const d = structuredClone(real);
+  mutate(d);
+  return validateAll(d.exercises, d.programs, d.lines);
+}
+const prog = (d, id) => d.programs.find((p) => p.id === id);
+const lift = (d, id, w = 0, b = 1) => prog(d, id).workouts[w].blocks[b];
+const hasProblem = (problems, re) => assert.ok(problems.some((m) => re.test(m)), `no problem matching ${re} in:\n${problems.join("\n")}`);
+
+test("real data validates clean", () => {
+  assert.deepEqual(validateAll(real.exercises, real.programs, real.lines), []);
+});
+
+test("real data has the three programs and every exercise is used", () => {
+  assert.deepEqual(real.programs.map((p) => p.id).sort(), ["full-body-foundation", "push-pull-strength", "strength-mobility-flow"]);
+  const used = new Set(real.programs.flatMap((p) => p.workouts.flatMap((w) => w.blocks.flatMap((b) => b.items.map((i) => i.exerciseId)))));
+  for (const e of real.exercises) assert.ok(used.has(e.id), `${e.id} unused`);
+});
+
+test("unknown exerciseId", () => {
+  hasProblem(broken((d) => { lift(d, "full-body-foundation").items[0].exerciseId = "nope"; }), /unknown exerciseId 'nope'/);
+});
+
+test("non-compound before compound", () => {
+  hasProblem(broken((d) => {
+    const b = lift(d, "push-pull-strength", 2, 2); // step-up + tricep extension
+    b.items.reverse();
+  }), /comes after a non-compound/);
+});
+
+test("missing warmup", () => {
+  hasProblem(broken((d) => { prog(d, "full-body-foundation").workouts[0].blocks.shift(); }), /start with a warmup/);
+});
+
+test("missing cooldown", () => {
+  hasProblem(broken((d) => { prog(d, "full-body-foundation").workouts[0].blocks.pop(); }), /end with a cooldown/);
+});
+
+test("push-pull workouts not alternating", () => {
+  hasProblem(broken((d) => { prog(d, "push-pull-strength").workouts[1].focus = "push"; }), /must alternate/);
+});
+
+test("push workout with a pull compound", () => {
+  hasProblem(broken((d) => { lift(d, "push-pull-strength", 0, 2).items[0].exerciseId = "one-arm-row"; }), /push workout has pull compound/);
+});
+
+test("full-body workout missing a pull", () => {
+  hasProblem(broken((d) => {
+    const b = lift(d, "full-body-foundation", 0, 2);
+    b.items[1].exerciseId = "db-bench-press"; // replaces the row
+  }), /needs a pull compound/);
+});
+
+test("barbell in equipment", () => {
+  hasProblem(broken((d) => { d.exercises[11].equipment = ["barbell"]; }), /'barbell' not allowed/);
+});
+
+test("unknown template placeholder", () => {
+  hasProblem(broken((d) => { d.lines.lines["halfway"] = "Halfway, {nickname}."; }), /unknown placeholder \{nickname\}/);
+});
+
+test("duplicate exercise id", () => {
+  hasProblem(broken((d) => { d.exercises.push(structuredClone(d.exercises[0])); }), /duplicate id/);
+});
+
+test("bad rep range and bad id", () => {
+  const p = broken((d) => {
+    lift(d, "full-body-foundation").items[0].reps = [12, 8];
+    d.exercises[0].id = "Bad_Id";
+  });
+  hasProblem(p, /lo < hi/);
+  hasProblem(p, /kebab-case/);
+});
+
+test("small made-up data is checked too", () => {
+  const ex = [{ id: "x", name: "X", pattern: "squat", compound: true, sides: 1, loadType: "bodyweight", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: 10 }];
+  hasProblem(validateAll(ex, [], { lines: {} }), /startHint must be null/);
+  hasProblem(validateAll(ex, [], { lines: {} }), /missing line/);
+});

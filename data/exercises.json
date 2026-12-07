@@ -1,0 +1,631 @@
+{
+  "exercises": [
+    {
+      "id": "cat-cow",
+      "name": "Cat-cow",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "A slow spine wave on hands and knees, rounding then arching.",
+      "tip": "Move gently and breathe slowly, going only as far as feels comfortable.",
+      "cues": [
+        "Hands under shoulders, knees under hips",
+        "Round your back, then lift your chest",
+        "Move with your breath",
+        "Do not rush the ends of the range"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "90-90-hip-switch",
+      "name": "90/90 hip switch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Sit with both knees bent at right angles and rotate them side to side.",
+      "tip": "Sit tall and let your knees fall over slowly without forcing them.",
+      "cues": [
+        "Sit tall with both knees bent",
+        "Rotate your knees to one side",
+        "Switch sides under control",
+        "Keep your chest lifted"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute bridge",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lie on your back and lift your hips by squeezing your glutes.",
+      "tip": "Press through your heels and stop when your hips line up with your knees and shoulders.",
+      "cues": [
+        "Feet flat, knees bent",
+        "Squeeze your glutes to lift",
+        "Ribs down, no arching your back",
+        "Lower slowly"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "pattern": "core",
+      "compound": false,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "On hands and knees, reach one arm and the opposite leg long.",
+      "tip": "Keep your hips square and your spine still as you reach.",
+      "cues": [
+        "Hands under shoulders, knees under hips",
+        "Reach opposite arm and leg",
+        "Hips stay level",
+        "Pause, then return slowly"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "half-kneeling-hip-flexor-stretch",
+      "name": "Half-kneeling hip flexor stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Kneel on one knee and shift your hips forward to stretch the front of the hip.",
+      "tip": "Tuck your tailbone slightly and keep your ribs down so the stretch stays in the hip.",
+      "cues": [
+        "One knee down, other foot forward",
+        "Tuck your tailbone under",
+        "Shift forward gently",
+        "Keep your torso tall"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "lying-hamstring-stretch",
+      "name": "Lying hamstring stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Lie on your back and draw one straight leg toward you.",
+      "tip": "Keep your lower back resting on the floor and relax your neck.",
+      "cues": [
+        "Lie flat on your back",
+        "Hold behind the thigh or calf",
+        "Keep the raised knee mostly straight",
+        "Breathe and relax"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "childs-pose",
+      "name": "Child's pose",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Sit your hips back toward your heels and rest your arms forward.",
+      "tip": "Let your breathing slow down and let your back relax with each exhale.",
+      "cues": [
+        "Knees apart, hips back",
+        "Arms reach forward",
+        "Forehead rests down",
+        "Breathe into your back"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "open-book",
+      "name": "Open book",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lie on your side with knees bent and rotate your top arm open behind you.",
+      "tip": "Keep your knees stacked and let your chest turn slowly with your eyes following your hand.",
+      "cues": [
+        "Lie on your side, knees stacked",
+        "Arms together in front",
+        "Open the top arm back",
+        "Knees stay down"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "worlds-greatest-stretch",
+      "name": "World's greatest stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Step into a deep lunge, then rotate your chest toward the front leg.",
+      "tip": "Move slowly and keep your back leg strong as you turn.",
+      "cues": [
+        "Long step into a lunge",
+        "Hands down inside the front foot",
+        "Rotate and reach up",
+        "Return and switch sides"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "thread-the-needle",
+      "name": "Thread the needle",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "From hands and knees, slide one arm under your body to rotate your upper back.",
+      "tip": "Keep your hips over your knees and let the rotation come from your upper back.",
+      "cues": [
+        "Start on hands and knees",
+        "Slide one arm under the other",
+        "Rest your shoulder down",
+        "Return and switch sides"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "deep-squat-hold",
+      "name": "Deep squat hold",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Sink into a comfortable deep squat and rest there.",
+      "tip": "Keep your whole foot on the floor and your chest tall as you settle in.",
+      "cues": [
+        "Feet a bit wider than hips",
+        "Sit down between your knees",
+        "Knees track over toes",
+        "Hold a tall chest"
+      ],
+      "startHint": null
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet squat",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A squat holding one dumbbell against your chest.",
+      "tip": "Brace your core, keep your knees tracking over your toes, and stay tall as you sit down.",
+      "cues": [
+        "Hold the dumbbell at your chest",
+        "Feet shoulder width, toes slightly out",
+        "Sit down between your knees",
+        "Mistake: heels lifting or chest dropping"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "db-bench-press",
+      "name": "Dumbbell bench press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A press with a dumbbell in each hand while lying on a flat bench.",
+      "tip": "Keep your shoulder blades down and back, with your feet planted and wrists straight.",
+      "cues": [
+        "Lie back with feet flat",
+        "Press the dumbbells over your chest",
+        "Lower to chest level with control",
+        "Mistake: flaring elbows wide"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "db-romanian-deadlift",
+      "name": "Dumbbell Romanian deadlift",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A hip hinge lowering two dumbbells along your legs with soft knees.",
+      "tip": "Push your hips back with a neutral spine and stop when your hamstrings tighten.",
+      "cues": [
+        "Soft knees, dumbbells at thighs",
+        "Hips go back, back stays flat",
+        "Dumbbells slide down your legs",
+        "Mistake: rounding your back"
+      ],
+      "startHint": 12.5
+    },
+    {
+      "id": "one-arm-row",
+      "name": "One-arm row",
+      "pattern": "pull",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A row pulling one dumbbell toward your hip, supported by the bench.",
+      "tip": "Brace your core and pull smoothly without twisting or jerking the weight.",
+      "cues": [
+        "One hand and knee on the bench",
+        "Flat back, hips level",
+        "Pull the elbow toward your hip",
+        "Mistake: twisting your torso"
+      ],
+      "startHint": 12.5
+    },
+    {
+      "id": "db-deadlift",
+      "name": "Dumbbell deadlift",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A lift from the floor, standing up with a dumbbell in each hand.",
+      "tip": "Brace first, hinge at the hips with a neutral spine, and push the floor away.",
+      "cues": [
+        "Dumbbells beside your feet",
+        "Hips back, chest proud",
+        "Push the floor away to stand",
+        "Mistake: rounding or jerking up"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "seated-shoulder-press",
+      "name": "Seated shoulder press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A press lifting two dumbbells overhead from a seated position.",
+      "tip": "Sit tall, brace your core, and keep your ribs down rather than arching your back.",
+      "cues": [
+        "Back supported, feet flat",
+        "Start with dumbbells at shoulders",
+        "Press up and slightly in",
+        "Mistake: arching your lower back"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "rear-foot-split-squat",
+      "name": "Rear-foot split squat",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 2,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A single-leg squat with your back foot resting on the bench.",
+      "tip": "Keep your front knee tracking over your toes and your torso tall.",
+      "cues": [
+        "Back foot up on the bench",
+        "Front foot far enough forward",
+        "Lower straight down",
+        "Mistake: front knee caving in"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "chest-supported-row",
+      "name": "Chest-supported row",
+      "pattern": "pull",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A row lying face down on an incline bench with a dumbbell in each hand.",
+      "tip": "Squeeze your shoulder blades together and lower under control, with no jerking.",
+      "cues": [
+        "Chest on the incline bench",
+        "Arms hang straight down",
+        "Pull elbows toward your hips",
+        "Mistake: lifting your chest off"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse lunge",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 2,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A lunge stepping back while holding a dumbbell in each hand.",
+      "tip": "Step back with control and keep your front knee tracking over your toes.",
+      "cues": [
+        "Dumbbells at your sides",
+        "Step back, lower straight down",
+        "Front heel stays planted",
+        "Mistake: leaning forward"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "incline-db-press",
+      "name": "Incline dumbbell press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A press on an incline bench aimed at the upper chest and shoulders.",
+      "tip": "Keep your shoulder blades down and back and your wrists stacked over your elbows.",
+      "cues": [
+        "Bench set to a low incline",
+        "Shoulder blades pinned back",
+        "Press up over your upper chest",
+        "Mistake: bouncing at the bottom"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "db-hip-thrust",
+      "name": "Dumbbell hip thrust",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A hip lift with your upper back on the bench and a dumbbell across your hips.",
+      "tip": "Tuck your chin, ribs down, and finish with your glutes, not your lower back.",
+      "cues": [
+        "Upper back against the bench",
+        "Dumbbell rests on your hips",
+        "Drive through your heels",
+        "Mistake: arching at the top"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "bent-over-row",
+      "name": "Bent-over row",
+      "pattern": "pull",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A row hinged forward at the hips, pulling two dumbbells to your sides.",
+      "tip": "Hinge with a neutral spine and pull smoothly without jerking.",
+      "cues": [
+        "Hinge forward, flat back",
+        "Arms hang below your shoulders",
+        "Pull elbows toward your hips",
+        "Mistake: standing up as you pull"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "step-up",
+      "name": "Step-up",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 2,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A step onto the bench holding a dumbbell in each hand.",
+      "tip": "Press through your whole front foot and keep your knee tracking over your toes.",
+      "cues": [
+        "Whole foot on the bench",
+        "Drive up with the front leg",
+        "Stand tall at the top",
+        "Mistake: pushing off the back foot"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "tricep-extension",
+      "name": "Overhead tricep extension",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "An overhead press behind the head that works the back of the arm.",
+      "tip": "Brace your core, keep your elbows pointing forward, and avoid arching your back.",
+      "cues": [
+        "Hold one dumbbell with both hands",
+        "Elbows point forward",
+        "Lower behind your head",
+        "Mistake: elbows flaring wide"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "single-leg-hip-thrust",
+      "name": "Single-leg hip thrust",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A hip thrust on one leg with a dumbbell across your hips.",
+      "tip": "Keep your hips level and finish with your glutes, with ribs down.",
+      "cues": [
+        "Upper back on the bench",
+        "One foot down, other knee up",
+        "Drive through your heel",
+        "Mistake: hips twisting open"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "db-curl",
+      "name": "Dumbbell curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A curl bringing two dumbbells toward your shoulders to work the biceps.",
+      "tip": "Keep your elbows by your sides and lift without swinging your body.",
+      "cues": [
+        "Stand tall, elbows at your sides",
+        "Curl up with control",
+        "Lower slowly",
+        "Mistake: swinging your torso"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "db-floor-press",
+      "name": "Dumbbell floor press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A press lying on the floor, with your elbows stopping lightly on the ground.",
+      "tip": "Keep your shoulder blades down and back, and pause briefly when your elbows touch.",
+      "cues": [
+        "Lie back, knees bent, feet flat",
+        "Press the dumbbells up",
+        "Lower until elbows touch the floor",
+        "Mistake: flaring elbows wide"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "lateral-lunge",
+      "name": "Lateral lunge",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A step to the side, sitting back into one hip while holding one dumbbell.",
+      "tip": "Keep your knee tracking over your toes and your chest tall as you sit back.",
+      "cues": [
+        "Hold the dumbbell at your chest",
+        "Step wide to one side",
+        "Sit back, other leg straight",
+        "Mistake: knee caving inward"
+      ],
+      "startHint": 10
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A shoulder press that rotates your palms from facing you to facing forward.",
+      "tip": "Press smoothly, brace your core, and keep your ribs down.",
+      "cues": [
+        "Palms face you at the start",
+        "Rotate as you press up",
+        "Finish with arms overhead",
+        "Mistake: arching your lower back"
+      ],
+      "startHint": 7.5
+    },
+    {
+      "id": "weighted-glute-bridge",
+      "name": "Weighted glute bridge",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 1,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A glute bridge on the floor with a dumbbell resting across your hips.",
+      "tip": "Press through your heels and stop when your hips line up, keeping your ribs down.",
+      "cues": [
+        "Lie back, dumbbell on your hips",
+        "Feet flat, knees bent",
+        "Squeeze glutes to lift",
+        "Mistake: arching your lower back"
+      ],
+      "startHint": 15
+    },
+    {
+      "id": "reverse-fly",
+      "name": "Reverse fly",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A hinged raise opening your arms wide to work the upper back.",
+      "tip": "Hinge with a neutral spine and lift with control, using light weights.",
+      "cues": [
+        "Hinge forward, flat back",
+        "Soft elbows",
+        "Open arms to shoulder height",
+        "Mistake: swinging the weights"
+      ],
+      "startHint": 5
+    }
+  ]
+}
