@@ -329,6 +329,7 @@ export async function render(root, ctx, notes = {}) {
     h("p", { class: "muted" }, h("a", { href: "audio-test.html" }, "Audio test page")),
     h("p", { class: "muted" }, "Exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
 
-  root.append(h("h1", null, "Settings"), h("div", { class: "stack" }, sound, rest, equipment, backup, syncSection, starting, app));
+  // Most used first: sound and equipment, then rest, then the once-in-a-while sections.
+  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, sound, equipment, rest, syncSection, backup, starting, app));
   return () => audio.stop();
 }

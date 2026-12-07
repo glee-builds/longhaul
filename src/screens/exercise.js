@@ -1,7 +1,7 @@
 // One exercise: how to do it, the working weight, weight over time, and the last sessions.
 import { exerciseHistory } from "../engine/stats.js";
 import { describeSets } from "./summary.js";
-import { h, svg, fmtWeight } from "../ui.js";
+import { h, svg, fmtWeight, icon } from "../ui.js";
 
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -29,15 +29,27 @@ export async function render(root, ctx) {
   const points = history.filter((s) => s.weight != null);
   const unit = ex.loadType === "pair" ? " each hand" : "";
 
-  root.append(
-    h("a", { class: "back", href: "#/progress" }, "Back to Progress"),
+  // Start and end position side by side, each captioned; one picture for holds; nothing for the few without.
+  const files = ex.images ?? [];
+  const captions = files.length > 1 ? ["Start", "End"] : ["Position"];
+  const pictures = files.length
+    ? h("div", { class: `ex-pics ex-pics-${files.length}` }, files.map((f, i) => h("figure", { class: "ex-pic" },
+      h("div", { class: "pic pic-fill" }, h("img", { src: `images/exercises/${f}`, width: "512", height: "512", alt: `${ex.name}, ${captions[i].toLowerCase()} position`, decoding: "async" })),
+      h("figcaption", { class: "muted small" }, captions[i]))))
+    : null;
+  // Came here from another screen: go back there. Opened directly: Progress.
+  const back = (e) => { if (history.length > 1) { e.preventDefault(); history.back(); } };
+
+  root.append(h("div", null, // h() drops the null parts
+    h("a", { class: "back", href: "#/progress", onclick: back }, icon("back"), "Back"),
     h("h1", null, ex.name),
-    h("div", { class: "card stack" },
+    pictures,
+    state?.weight != null ? h("p", { class: "ex-weight" }, `Working weight: ${fmtWeight(state.weight)} lb${unit}`) : null,
+    h("div", { class: "card stack ex-how" },
       h("p", null, ex.intro),
       h("p", { class: "muted" }, `Tip: ${ex.tip}`),
       h("h2", { class: "ex-sub" }, "Cues"),
       h("ul", { class: "cues" }, (ex.cues ?? []).map((c) => h("li", null, c)))),
-    state?.weight != null ? h("p", { class: "ex-weight" }, `Working weight: ${fmtWeight(state.weight)} lb${unit}`) : null,
     h("h2", null, "Weight over time"),
     points.length >= 2
       ? h("div", { class: "card stack" }, chart(points),
@@ -48,6 +60,5 @@ export async function render(root, ctx) {
       ? h("ul", { class: "card recent" }, history.slice(-5).reverse().map((s) => h("li", null,
         h("strong", null, fmtDate(s.date)),
         h("span", { class: "muted" }, `${s.sets.length} ${s.sets.length === 1 ? "set" : "sets"}: ${describeSets(s.sets)}`))))
-      : h("p", { class: "muted" }, "Not done yet."),
-  );
+      : h("p", { class: "muted" }, "Not done yet.")));
 }

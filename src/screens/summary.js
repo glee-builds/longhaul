@@ -1,6 +1,8 @@
 // After a workout: time taken, what was done, weight changes for next time, new bests.
 import { countSets } from "../engine/schedule.js";
-import { h, fmtWeight } from "../ui.js";
+import { h, fmtWeight, picture, icon, toast } from "../ui.js";
+import { programStatus } from "../engine/programs.js";
+import { plural } from "./programs.js";
 
 // "12, 12, 11 reps at 20 lb"; a weight change mid-exercise starts a new group: "12, 12 reps at 20 lb; 10 reps at 22.5 lb".
 // Holds (no reps) read as "45 s" or "2 × 45 s" when seconds is known, else "done".
@@ -24,14 +26,15 @@ export function describeChange(c, name) {
 
 export async function render(root, ctx) {
   const session = ctx.params.id ? await ctx.store.get("sessions", ctx.params.id) : null;
-  const done = h("a", { class: "btn btn-primary btn-block", href: "#/today" }, "Done");
   if (!session) {
     root.append(h("h1", null, "Workout not found"),
-      h("div", { class: "card stack" }, h("p", null, "This workout summary isn't on this device."), done));
+      h("div", { class: "card stack" }, h("p", null, "This workout summary isn't on this device."),
+        h("a", { class: "btn btn-primary btn-block", href: "#/today" }, "Done")));
     return;
   }
   const { exercisesById, programsById } = ctx.data;
-  const workout = programsById[session.programId]?.workouts.find((w) => w.id === session.workoutId);
+  const program = programsById[session.programId];
+  const workout = program?.workouts.find((w) => w.id === session.workoutId);
   const nameOf = (id) => exercisesById[id]?.name ?? id;
   const secondsOf = (id) => workout?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === id)?.seconds ?? null;
   const minutes = Math.max(1, Math.round((new Date(session.date) - new Date(session.startedAt)) / 60000));
@@ -45,26 +48,46 @@ export async function render(root, ctx) {
   const moves = (session.changes ?? []).filter((c) => c.change === "up" || c.change === "down");
   const bests = session.bests ?? [];
   const count = countSets(session);
+  const row = (id, sub, aside = null) => h("li", null, h(exercisesById[id] ? "a" : "div", { class: "item", href: exercisesById[id] ? `#/exercise/${encodeURIComponent(id)}` : null },
+    picture(exercisesById[id], { size: "sm" }),
+    h("span", { class: "item-body" }, h("span", { class: "item-title" }, nameOf(id)), h("span", { class: "item-sub" }, sub)),
+    aside));
 
-  root.append(
-    h("p", { class: "muted summary-date" }, date),
+  // This session finished the program: celebrate, then offer the two ways on. Today never dead-ends either.
+  let complete = null;
+  if (session.programComplete && program) {
+    const status = programStatus(program, await ctx.store.get("enrollments", program.id));
+    const again = async () => {
+      try { await ctx.state.restart(ctx.store, program.id, ctx.now()); toast(`${program.name} starts again at session 1.`); ctx.go("#/today"); } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
+    };
+    complete = h("section", { class: "card hero summary-complete stack", "aria-labelledby": "complete-h" },
+      h("div", { class: "summary-sun", "aria-hidden": "true" }),
+      h("p", { class: "kicker" }, program.name),
+      h("h2", { id: "complete-h" }, "Program complete"),
+      h("p", null, `All ${program.sessions} sessions done.${status.completions > 1 ? ` That makes ${plural(status.completions, "time")}.` : ""}`),
+      status.state === "completed"
+        ? [h("button", { type: "button", class: "btn btn-primary btn-block", onclick: again }, "Do it again"),
+          h("a", { class: "btn btn-block", href: "#/programs" }, "Pick another program")]
+        : h("a", { class: "btn btn-block", href: "#/programs" }, "See programs"));
+  }
+
+  root.append(h("div", null, // h() drops null parts; root.append() would print them
+    h("p", { class: "kicker" }, date),
     h("h1", null, workout?.name ?? "Workout"),
+    program && h("p", { class: "muted summary-program" }, program.name),
+    complete,
     h("div", { class: "summary-stats" },
       h("div", { class: "card" }, h("span", { class: "big-number" }, String(minutes)), h("span", { class: "muted" }, minutes === 1 ? "minute" : "minutes")),
       h("div", { class: "card" }, h("span", { class: "big-number" }, String(count)), h("span", { class: "muted" }, count === 1 ? "set done" : "sets done"))),
-    h("h2", null, "What you did"),
-    byExercise.size
-      ? h("ul", { class: "card summary-list" }, [...byExercise].map(([id, sets]) =>
-        h("li", null, h("strong", null, exercisesById[id] ? h("a", { href: `#/exercise/${encodeURIComponent(id)}` }, nameOf(id)) : nameOf(id)),h("span", { class: "muted" }, describeSets(sets, secondsOf(id))))))
-      : h("p", { class: "muted" }, "No sets were logged."),
+    bests.length ? h("h2", null, "New bests") : null,
+    bests.length ? h("ul", { class: "card rows" }, bests.map((b) => row(b.exerciseId, `${fmtWeight(b.weight)} lb for ${b.reps} reps`, h("span", { class: "badge badge-completed" }, icon("check", "icon badge-icon"), "Best")))) : null,
     h("h2", null, "Next time"),
     moves.length
-      ? h("ul", { class: "card summary-list" }, moves.map((c) => h("li", null, describeChange(c, nameOf(c.exerciseId)))))
+      ? h("ul", { class: "card rows" }, moves.map((c) => row(c.exerciseId, describeChange(c, "").replace(/^: /, "").replace(/^go/, "Go"))))
       : h("p", { class: "muted" }, "Same weights next time. Keep building reps."),
-    bests.length ? h("h2", null, "New bests") : null,
-    bests.length
-      ? h("ul", { class: "card summary-list" }, bests.map((b) => h("li", null, `${nameOf(b.exerciseId)}: ${fmtWeight(b.weight)} lb for ${b.reps} reps`)))
-      : null,
-    h("div", { class: "summary-done" }, done),
-  );
+    h("h2", null, "What you did"),
+    byExercise.size
+      ? h("ul", { class: "card rows" }, [...byExercise].map(([id, sets]) => row(id, describeSets(sets, secondsOf(id)))))
+      : h("p", { class: "muted" }, "No sets were logged."),
+    h("div", { class: "summary-done" }, h("a", { class: `btn btn-block${complete ? "" : " btn-primary"}`, href: "#/today" }, "Done"))));
 }

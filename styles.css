@@ -82,6 +82,7 @@ a { color: var(--amber); }
   padding: var(--s4);
 }
 .card.tap { display: block; color: inherit; text-decoration: none; }
+.card > h2:first-child { margin-top: 0; }
 .card.hero { background: var(--sunrise), var(--green-2b); border-color: rgba(242, 165, 65, .35); padding: var(--s5) var(--s4); }
 .big-number { font-size: 56px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .pill {
@@ -212,7 +213,3 @@ body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + 112px); }
   main#app[data-screen="today"], main#app[data-screen="programs"], main#app[data-screen="progress"], main#app[data-screen="settings"] { max-width: 1040px; }
 }
 
-/* Settings: audio choices */
-.checks { border: 0; padding: 0; margin: 0; }
-.check { flex-wrap: nowrap; gap: 0.75rem; min-height: 44px; align-items: center; }
-.check input { width: 1.4rem; height: 1.4rem; flex: none; }
