@@ -6,7 +6,10 @@ import * as state from '../src/state.js';
 import {
   loggable, nextIndex, backIndex, setsBefore, remaining, duration, holdPhase, dueCues,
   applyWeightOverride, weightOf, setFor, backDraft, SWITCH_SEC,
+  tempoWords, safeSpeak, timerToDraft, timerFromDraft,
 } from '../src/screens/play.js';
+import { expandWorkout } from '../src/engine/sequence.js';
+import { CLIP_TEXT, clipsFor } from '../src/audio.js';
 import { describeSets, describeChange } from '../src/screens/summary.js';
 
 const dir = new URL('../data/', import.meta.url);
@@ -137,4 +140,52 @@ test('summary wording', () => {
   assert.equal(describeSets([{ reps: 8, weight: null }]), '8 reps');
   assert.equal(describeSets([{ reps: null, weight: null }], 45), '45 s');
   assert.equal(describeChange({ change: 'up', to: 22.5 }, 'Goblet squat'), 'Goblet squat: go up to 22.5 lb');
+});
+
+test('tempoWords spells out the tempo; a malformed value gives null', () => {
+  assert.equal(tempoWords('3-1-1'), 'Slow: 3 seconds down, 1 second pause, 1 second up');
+  assert.equal(tempoWords('4-0-2'), 'Slow: 4 seconds down, no pause, 2 seconds up');
+  for (const bad of ['3-1', 'fast', '', null, undefined, '3-1-x', '3-1-1-1']) assert.equal(tempoWords(bad), null);
+});
+
+test('slow-tempo is a fixed clip', () => {
+  assert.equal(CLIP_TEXT['slow-tempo'], 'Lower slowly for three seconds, and pause at the bottom.');
+  assert.deepEqual(clipsFor('slow-tempo', {}), ['slow-tempo']);
+});
+
+test('expandWorkout carries tempo onto the step', () => {
+  const w = { id: 'w', blocks: [{ type: 'straight', rounds: 1, restSec: 0, items: [{ exerciseId: exercises[0].id, reps: [8, 8], tempo: '3-1-1' }] }] };
+  assert.equal(expandWorkout(w, data.exercisesById).find((s) => s.kind === 'work').tempo, '3-1-1');
+});
+
+test('a timer saved in the draft resumes from the remaining time (fake clock)', () => {
+  let now = 1_000_000;
+  const t = { endsAt: now + 60_000, total: 60, left: null };
+  const draft = { stepIndex: 4, timer: timerToDraft(4, t) };
+  now += 25_000; // page closed for 25 s
+  const r = timerFromDraft(JSON.parse(JSON.stringify(draft)), 4);
+  assert.equal(remaining(r.endsAt, now), 35);
+  now += 60_000; // reopened long after the end
+  assert.equal(remaining(r.endsAt, now), 0);
+  assert.deepEqual(dueCues({ kind: 'rest', seconds: 60 }, 60 - remaining(r.endsAt, now) + 60, new Set(), 60).filter((c) => !c.stale), [], 'missed cues stay quiet');
+});
+
+test('a paused timer keeps its remaining time while the page is closed', () => {
+  const draft = { stepIndex: 2, timer: timerToDraft(2, { endsAt: 5, total: 90, left: 41 }) };
+  assert.deepEqual(timerFromDraft(draft, 2), { endsAt: null, total: 90, left: 41 });
+});
+
+test('old drafts without a timer, or a timer for another step, load fine', () => {
+  assert.equal(timerFromDraft({ stepIndex: 1, sets: [] }, 1), null);
+  assert.equal(timerFromDraft({ stepIndex: 1, timer: timerToDraft(0, { endsAt: 1, total: 5 }) }, 1), null);
+  assert.equal(timerFromDraft(null, 0), null);
+  assert.equal(timerFromDraft({ timer: { step: 0, total: 5 } }, 0), null);
+});
+
+test('safeSpeak swallows a throw and a rejection', async () => {
+  const unknown = safeSpeak(() => { throw new Error('Unknown line: x'); });
+  const rejects = safeSpeak(() => Promise.reject(new Error('nope')));
+  const ok = safeSpeak((a) => Promise.resolve(a));
+  await unknown('x'); await rejects('x');
+  assert.equal(await ok(7), 7);
 });
