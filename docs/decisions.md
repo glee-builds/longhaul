@@ -24,3 +24,4 @@ Every project decision, when it was made, and why. When a decision changes, don'
 | 2026-12-06 | Updates | Visible way to get the newest version ("Check for updates" in Settings); the app also updates itself when reopened | Owner decision |
 | 2026-12-06 | Two devices | Usable on iPhone and iPad with the same history. Phase 2 ships file backup and restore. Automatic sync is Phase 5 and needs the owner's choice of method | Owner decision |
 | 2026-12-06 | Audio | All sound goes through one `audio.js` so the method can change. Phase 0 tests which method lets cues play over a podcast on the phone | Biggest technical risk |
+| 2026-12-06 | Voice source | Recorded clips made offline with an open text-to-speech model, played with a volume boost. The built-in browser voice is only a fallback: it was too quiet over a podcast and sounded poor | Owner test on the phone |

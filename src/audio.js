@@ -77,7 +77,7 @@ export function clipsFor(lineId, values = {}, { exercise, short = false } = {}) 
     ids = short
       ? [`ex-${ex.id}-name`, load(), amount()]
       : [`ex-${ex.id}-name`, `ex-${ex.id}-intro`, load(), amount(), `ex-${ex.id}-tip`];
-  } else if (lineId === 'set-short') {
+  } else if (lineId.startsWith('set-short')) {
     ids = [setClip(values.set, values.sets), amount(),
       ex ? load() : weightClip(values.weight, false)];
   } else if (lineId === 'rest-next') {
