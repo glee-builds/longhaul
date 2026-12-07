@@ -8,7 +8,7 @@
   --muted: #93a0ad;        /* 5.9:1 on --panel, 4.7:1 on --raise */
   --accent: #ff8a5c;       /* main button, small labels, key highlights */
   --on-accent: #101418;
-  --sky: #cfe6f5;          /* behind the exercise pictures, the same as their own background */
+  --sky: #d8effd;          /* behind the exercise pictures: measured from their own background, so there is no seam */
   --on-sky: #101418;
   --line: rgba(255, 255, 255, .07);  /* hairline between list rows only */
   --field-line: #6b7885;   /* input edges, 3.5:1 on --panel */
