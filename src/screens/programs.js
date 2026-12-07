@@ -1,4 +1,5 @@
-import { h } from "../ui.js";
+import { h, picture, bar, badge } from "../ui.js";
+import { groupPrograms } from "../engine/programs.js";
 
 const PATTERNS = {
   "full-body": "Whole body every session",
@@ -17,19 +18,42 @@ export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const timedText = (block) => ({ emom: `one set a minute, ${block.rounds} min`, rounds: `as many rounds as you can, ${block.rounds} min` })[block.type] ?? null;
 export const repsText = (reps) => (reps[0] === reps[1] ? String(reps[0]) : `${reps[0]} to ${reps[1]}`);
 
+// Level as three dots (decorative) plus the word.
+export const levelTag = (level) => {
+  const dots = Math.min(Math.max(level, 1), 3);
+  return h("span", { class: "level" }, h("span", { class: "level-dots", "aria-hidden": "true" }, "●".repeat(dots) + "○".repeat(3 - dots)), levelLabel(level));
+};
+
+// One line on where the lifter stands, written out (the bar repeats it visually).
+export function statusLine(status) {
+  if (status.state === "completed") return status.completions > 1 ? `Completed ${plural(status.completions, "time")}` : "Completed";
+  if (status.done > 0) return `${status.done} of ${status.total} done`;
+  return status.active ? "Starts at session 1" : plural(status.total, "session");
+}
+
+// The program card used on the list. status comes from programStatus().
+export function programCard(program, status, data) {
+  return h("a", { class: "card tap program-card", href: `#/program/${encodeURIComponent(program.id)}` },
+    picture(data.exercisesById[data.programPics[program.id]], { size: "md" }),
+    h("div", { class: "program-card-body" },
+      h("div", { class: "program-card-top" }, h("h3", { class: "program-name" }, program.name), badge(status.state)),
+      h("p", { class: "program-summary" }, program.summary),
+      h("p", { class: "program-meta" }, levelTag(program.level), h("span", null, plural(program.sessions, "session"))),
+      (status.done > 0 || status.completions > 0) && h("div", { class: "program-progress" },
+        h("span", { class: "num" }, statusLine(status)),
+        status.state !== "completed" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`))));
+}
+
 export async function render(root, ctx) {
-  const enrollments = await ctx.store.all("enrollments");
-  const cards = ctx.data.programs.map((p) => {
-    const e = enrollments.find((x) => x.programId === p.id);
-    const dots = Math.min(Math.max(p.level, 1), 3);
-    return h("a", { class: "card tap program-card", href: `#/program/${encodeURIComponent(p.id)}` },
-      h("div", { class: "row spread" }, h("h2", { class: "program-name" }, p.name), e?.active && h("span", { class: "pill" }, "Current")),
-      h("p", null, p.summary),
-      h("p", { class: "muted" }, patternWords(p.pattern)),
-      h("p", { class: "level" },
-        h("span", { class: "dots", "aria-hidden": "true" }, "●".repeat(dots) + "○".repeat(3 - dots)), ` ${levelLabel(p.level)}`),
-      h("p", { class: "muted" }, `${plural(p.sessions, "session")} · ${plural(p.workouts.length, "workout")}`),
-      e && e.sessionsDone > 0 && h("p", { class: "program-progress" }, `${Math.min(e.sessionsDone, p.sessions)} of ${p.sessions} done`));
-  });
-  root.append(h("h1", null, "Programs"), h("div", { class: "stack" }, cards));
+  const { data } = ctx;
+  const g = groupPrograms(data.programs, await ctx.store.all("enrollments"));
+  const started = g.current.length + g.inProgress.length + g.completed.length > 0;
+  const group = (id, title, list) => list.length > 0 && h("section", { class: "program-group", "aria-labelledby": id },
+    h("h2", { id }, title),
+    h("div", { class: "program-grid" }, list.map(({ program, status }) => programCard(program, status, data))));
+  root.append(h("h1", null, "Programs"), h("div", null,
+    group("pg-current", "Current", g.current),
+    group("pg-progress", "In progress", g.inProgress),
+    group("pg-done", "Completed", g.completed),
+    group("pg-all", started ? "More programs" : "All programs", g.other)));
 }

@@ -1,8 +1,21 @@
-/* today screen styles */
-.today-session { margin: 0; font-size: 28px; }
-.today-workout { font-size: 20px; margin: 0; }
-.today-program { margin: 0; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; font-weight: 650; }
-.resume-card { border-color: var(--amber); border-width: 2px; }
-.resume-card h2 { margin: 0; }
-.week-line { margin-top: var(--s5); }
-main#app > .card { margin-bottom: var(--s4); }
+/* today screen */
+.today-title { margin: 0; font-size: 28px; }
+.today-session { margin: 0; font-size: 18px; font-weight: 700; }
+.today-mins { display: flex; align-items: center; gap: var(--s2); margin: 0; }
+.today-mins .icon { width: 20px; height: 20px; }
+.today-next .pic-strip { margin: var(--s1) 0; }
+.today-go { margin-top: var(--s2); }
+.today-week { margin: 0; font-size: 18px; }
+.today-week strong { font-size: 24px; }
+
+/* The workout left half-way is the first and loudest thing on the screen. */
+.today-resume { border: 2px solid var(--amber); display: flex; flex-direction: column; gap: var(--s4); }
+.today-resume-top { display: flex; align-items: center; gap: var(--s4); }
+.today-resume h2 { margin: 0; font-size: 24px; }
+.today-resume .today-go { margin-top: 0; }
+
+.today-other-link { color: var(--cream); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.today-other-link:hover { text-decoration: underline; }
+.today-switch { min-height: 48px; padding: 8px 16px; }
+.item-body .bar { margin-top: var(--s1); }
+.card > h2:first-child { margin-top: 0; }

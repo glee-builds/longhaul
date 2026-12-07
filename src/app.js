@@ -4,7 +4,7 @@ import { createSync } from "./sync.js";
 import { loadData } from "./data.js";
 import * as state from "./state.js";
 import { createAudio } from "./audio.js";
-import { h, clear, toast } from "./ui.js";
+import { h, clear, toast, icon } from "./ui.js";
 import { applyUpdate } from "./update.js";
 import * as today from "./screens/today.js";
 import * as programs from "./screens/programs.js";
@@ -20,6 +20,7 @@ const ROUTES = { today, programs, program, preview, play, summary, progress, set
 const NAV_FOR = { program: "programs", preview: "today", summary: "today", exercise: "progress" }; // which tab stays lit
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
+nav.querySelectorAll("a").forEach((a) => a.prepend(icon(a.dataset.nav)));
 
 function showError(err) {
   clear(root).append(
@@ -83,6 +84,7 @@ async function boot() {
       if (a.dataset.nav === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     clear(root);
+    root.dataset.screen = name;
     window.scrollTo(0, 0);
     try {
       cleanup = (await ROUTES[name].render(root, { ...ctx, params })) ?? null;
