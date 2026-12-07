@@ -19,7 +19,7 @@ One encrypted blob per sync code, under a key that is a SHA-256 hash of the code
 3. In the Worker's settings:
    - Bindings: add a KV namespace binding named `BLOBS` pointing at the namespace from step 1.
    - Variables: add `ALLOWED_ORIGIN` set to the exact origin the app is served from (for example `https://example.github.io`, no trailing slash or path).
-4. Copy the Worker's `https://` address. In the app, open Settings → Sync between devices and paste it in.
+4. Copy the Worker's `https://` address into `DEFAULT_SERVER` in `src/sync.js`. The app then needs no address typed in.
 
 The same can be done with the Cloudflare API (upload `worker.js` as an ES module with a KV binding named `BLOBS` and a plain-text variable `ALLOWED_ORIGIN`).
 
