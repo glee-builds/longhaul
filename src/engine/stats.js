@@ -41,6 +41,25 @@ export function exerciseHistory(sessions, exerciseId) {
     });
 }
 
+// Is set a better than set b? Heavier wins, then more reps; with no weights, more reps. Missing numbers count as 0.
+const beats = (a, b) => (a.weight ?? 0) - (b.weight ?? 0) || (a.reps ?? 0) - (b.reps ?? 0);
+
+// Newest first: { date, sessionId, sets: [{reps, weight}], best } per session with this exercise (warm-ups out);
+// best is the index of the session's best set (the first of equals). record is the best set ever: { weight, reps, date, sessionId, index }, or null.
+export function liftLog(sessions, exerciseId) {
+  const rows = live(sessions)
+    .map((s) => ({ date: s.date, sessionId: s.id ?? null, sets: (s.sets ?? []).filter((x) => x.exerciseId === exerciseId && !x.warm).map((x) => ({ reps: x.reps ?? null, weight: x.weight ?? null })) }))
+    .filter((s) => s.sets.length)
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .map((s) => ({ ...s, best: s.sets.reduce((bi, x, i) => (beats(x, s.sets[bi]) > 0 ? i : bi), 0) }));
+  let record = null, at = -1;
+  rows.forEach((r, i) => {
+    const x = r.sets[r.best];
+    if (!record || beats(x, record) > 0) { record = { weight: x.weight, reps: x.reps, date: r.date, sessionId: r.sessionId, index: r.best }; at = i; }
+  });
+  return { sessions: rows, record, recordSession: at };
+}
+
 export function minutesBetween(startedAt, date) {
   const ms = Date.parse(date) - Date.parse(startedAt);
   return Number.isFinite(ms) && ms >= 0 ? Math.max(1, Math.round(ms / 60000)) : 0;

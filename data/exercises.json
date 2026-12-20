@@ -481,6 +481,7 @@
     },
     {
       "id": "db-hip-thrust",
+      "retired": true,
       "name": "Dumbbell hip thrust",
       "pattern": "hinge",
       "compound": true,
@@ -579,6 +580,7 @@
     },
     {
       "id": "single-leg-hip-thrust",
+      "retired": true,
       "name": "Single-leg hip thrust",
       "pattern": "hinge",
       "compound": true,
@@ -1754,6 +1756,523 @@
       "startHint": null,
       "images": [
         "supine-twist-main.webp"
+      ]
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A curl with your palms facing each other, which works the arm and the thick muscle under it.",
+      "tip": "Keep your elbows pinned at your sides and lower slowly instead of swinging the weights up.",
+      "cues": [
+        "Palms face each other the whole time",
+        "Elbows stay by your ribs",
+        "Curl up without swinging",
+        "Mistake: leaning back to lift"
+      ],
+      "startHint": 10,
+      "images": [
+        "hammer-curl-start.webp",
+        "hammer-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "incline-curl",
+      "name": "Incline curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A curl sitting back on an incline bench, so your arms hang behind your body and the biceps stretch long.",
+      "tip": "Let your arms hang fully at the bottom, then curl without letting your elbows drift forward.",
+      "cues": [
+        "Sit back on the incline bench",
+        "Arms hang straight down",
+        "Curl up, elbows stay still",
+        "Mistake: shoulders rolling forward"
+      ],
+      "startHint": 7.5,
+      "images": [
+        "incline-curl-start.webp",
+        "incline-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "concentration-curl",
+      "name": "Concentration curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 2,
+      "loadType": "single",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A seated curl with your elbow braced on your inner thigh, one arm at a time.",
+      "tip": "Keep your upper arm still against your leg and squeeze at the top. Do all reps on one side, then switch.",
+      "cues": [
+        "Sit on the bench, feet wide",
+        "Brace your elbow on your inner thigh",
+        "Curl up and squeeze",
+        "Mistake: swinging your body to lift"
+      ],
+      "startHint": 7.5,
+      "images": [
+        "concentration-curl-start.webp",
+        "concentration-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "zottman-curl",
+      "name": "Zottman curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A curl that turns your hands over at the top, so the lowering part works the forearms.",
+      "tip": "Turn your wrists slowly at the top and lower with your palms facing down. Go lighter than a plain curl.",
+      "cues": [
+        "Curl up with palms facing up",
+        "Turn your palms down at the top",
+        "Lower slowly with palms down",
+        "Mistake: dropping the weights fast"
+      ],
+      "startHint": 7.5,
+      "images": [
+        "zottman-curl-start.webp",
+        "zottman-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "tricep-kickback",
+      "name": "Tricep kickback",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "Bend forward and straighten your arms behind you to work the back of the arms.",
+      "tip": "Hold your upper arms still and parallel to the floor. Use a light weight and squeeze at the end.",
+      "cues": [
+        "Hinge forward with a flat back",
+        "Upper arms stay tight to your sides",
+        "Straighten your arms behind you",
+        "Mistake: swinging the weights back"
+      ],
+      "startHint": 5,
+      "images": [
+        "tricep-kickback-start.webp",
+        "tricep-kickback-peak.webp"
+      ]
+    },
+    {
+      "id": "skull-crusher",
+      "name": "Skull crusher",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "Lying on a bench, bend your elbows to lower the dumbbells beside your head, then straighten them.",
+      "tip": "Keep your elbows pointing at the ceiling and lower slowly. Start light.",
+      "cues": [
+        "Lie on the bench, arms straight up",
+        "Elbows point at the ceiling",
+        "Lower the weights beside your head",
+        "Mistake: elbows flaring wide"
+      ],
+      "startHint": 7.5,
+      "images": [
+        "skull-crusher-start.webp",
+        "skull-crusher-peak.webp"
+      ]
+    },
+    {
+      "id": "close-grip-db-press",
+      "name": "Close-grip dumbbell press",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "A bench press with the dumbbells held close together, which shifts the work toward your triceps.",
+      "tip": "Keep your elbows tucked and the dumbbells touching or almost touching as you press.",
+      "cues": [
+        "Lie on the bench, dumbbells over your chest",
+        "Hold the dumbbells close together",
+        "Lower with elbows tucked",
+        "Mistake: elbows flaring out"
+      ],
+      "startHint": 10,
+      "images": [
+        "close-grip-db-press-start.webp",
+        "close-grip-db-press-peak.webp"
+      ]
+    },
+    {
+      "id": "diamond-push-up",
+      "name": "Diamond push-up",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A push-up with your hands close together under your chest, which works the triceps hard.",
+      "tip": "Keep your body in a straight line. Drop to your knees or lift your hands onto the bench if the last reps get sloppy.",
+      "cues": [
+        "Hands close, thumbs and fingers near each other",
+        "Body in one straight line",
+        "Lower your chest to your hands",
+        "Mistake: hips sagging"
+      ],
+      "startHint": null,
+      "images": [
+        "diamond-push-up-start.webp",
+        "diamond-push-up-peak.webp"
+      ]
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Lateral raise",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "Raise light dumbbells out to your sides to shoulder height to build the sides of the shoulders.",
+      "tip": "Use a light weight and lead with your elbows. Stop at shoulder height.",
+      "cues": [
+        "Stand tall, dumbbells at your sides",
+        "Slight bend in your elbows",
+        "Raise out to shoulder height",
+        "Mistake: shrugging or swinging up"
+      ],
+      "startHint": 5,
+      "images": [
+        "lateral-raise-start.webp",
+        "lateral-raise-peak.webp"
+      ]
+    },
+    {
+      "id": "front-raise",
+      "name": "Front raise",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "Raise the dumbbells straight in front of you to shoulder height to work the front of the shoulders.",
+      "tip": "Keep your ribs down and your body still. Lower slowly.",
+      "cues": [
+        "Stand tall, dumbbells in front of your thighs",
+        "Raise straight ahead to shoulder height",
+        "Lower slowly",
+        "Mistake: leaning back to swing up"
+      ],
+      "startHint": 5,
+      "images": [
+        "front-raise-start.webp",
+        "front-raise-peak.webp"
+      ]
+    },
+    {
+      "id": "db-shrug",
+      "name": "Dumbbell shrug",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "Lift your shoulders straight up toward your ears while holding dumbbells at your sides.",
+      "tip": "Lift straight up, hold for a beat, and lower slowly. Do not roll your shoulders.",
+      "cues": [
+        "Stand tall, dumbbells at your sides",
+        "Lift your shoulders toward your ears",
+        "Hold for a second at the top",
+        "Mistake: rolling your shoulders"
+      ],
+      "startHint": 15,
+      "images": [
+        "db-shrug-start.webp",
+        "db-shrug-peak.webp"
+      ]
+    },
+    {
+      "id": "wrist-curl",
+      "name": "Wrist curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "Sitting with your forearms on your thighs, curl the dumbbells up using only your wrists.",
+      "tip": "Keep your forearms still and use a light weight. Let the weights roll toward your fingers, then curl back up.",
+      "cues": [
+        "Sit with forearms on your thighs",
+        "Palms face up, wrists past your knees",
+        "Curl the weights up with your wrists",
+        "Mistake: lifting your forearms"
+      ],
+      "startHint": 5,
+      "images": [
+        "wrist-curl-start.webp",
+        "wrist-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "reverse-wrist-curl",
+      "name": "Reverse wrist curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "intro": "The same wrist curl with your palms facing down, which works the top of the forearms.",
+      "tip": "Go very light. Keep your forearms still and lift only with your wrists.",
+      "cues": [
+        "Sit with forearms on your thighs",
+        "Palms face down, wrists past your knees",
+        "Lift the backs of your hands up",
+        "Mistake: using too much weight"
+      ],
+      "startHint": 5,
+      "images": [
+        "reverse-wrist-curl-start.webp",
+        "reverse-wrist-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "reverse-curl",
+      "name": "Reverse curl",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "A curl with your palms facing down, which works the forearms and the muscle beside the elbow.",
+      "tip": "Keep your wrists straight and your elbows at your sides. Use less weight than a normal curl.",
+      "cues": [
+        "Palms face down",
+        "Elbows stay by your ribs",
+        "Curl up with straight wrists",
+        "Mistake: wrists bending back"
+      ],
+      "startHint": 7.5,
+      "images": [
+        "reverse-curl-start.webp",
+        "reverse-curl-peak.webp"
+      ]
+    },
+    {
+      "id": "calf-raise",
+      "name": "Dumbbell calf raise",
+      "pattern": "squat",
+      "compound": false,
+      "sides": 1,
+      "loadType": "pair",
+      "equipment": [
+        "dumbbell"
+      ],
+      "intro": "Standing with a dumbbell in each hand, rise onto your toes to work the calves.",
+      "tip": "Pause at the top and lower slowly. Stand next to a wall for balance if you need to.",
+      "cues": [
+        "Stand tall, dumbbells at your sides",
+        "Rise high onto your toes",
+        "Pause at the top",
+        "Mistake: bouncing at the bottom"
+      ],
+      "startHint": 15,
+      "images": [
+        "calf-raise-start.webp",
+        "calf-raise-peak.webp"
+      ]
+    },
+    {
+      "id": "bodyweight-calf-raise",
+      "name": "Bodyweight calf raise",
+      "pattern": "squat",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Rise onto your toes with no weight, to work the calves.",
+      "tip": "Pause at the top and lower slowly. Rest a hand on a wall if you wobble.",
+      "cues": [
+        "Stand tall, feet hip-width apart",
+        "Rise high onto your toes",
+        "Pause at the top",
+        "Mistake: bouncing at the bottom"
+      ],
+      "startHint": null,
+      "images": [
+        "bodyweight-calf-raise-start.webp",
+        "bodyweight-calf-raise-peak.webp"
+      ]
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lying on your back, curl your shoulders off the floor to work the upper abs.",
+      "tip": "Lift only your head and shoulders, and breathe out as you curl up. Do not pull on your neck.",
+      "cues": [
+        "Lie on your back, knees bent",
+        "Hands lightly by your head",
+        "Curl your shoulders off the floor",
+        "Mistake: pulling on your neck"
+      ],
+      "startHint": null,
+      "images": [
+        "crunch-start.webp",
+        "crunch-peak.webp"
+      ]
+    },
+    {
+      "id": "reverse-crunch",
+      "name": "Reverse crunch",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lying on your back, curl your knees toward your chest and lift your hips slightly to work the lower abs.",
+      "tip": "Move slowly and lower your legs under control. Do not swing your knees.",
+      "cues": [
+        "Lie on your back, knees over hips",
+        "Curl your knees toward your chest",
+        "Lift your hips a little",
+        "Mistake: swinging your legs"
+      ],
+      "startHint": null,
+      "images": [
+        "reverse-crunch-start.webp",
+        "reverse-crunch-peak.webp"
+      ]
+    },
+    {
+      "id": "bicycle-crunch",
+      "name": "Bicycle crunch",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lying on your back, bring each elbow toward the opposite knee as your legs pedal. Each rep is one side.",
+      "tip": "Turn from your ribs, not just your elbows, and keep the pace slow and steady.",
+      "cues": [
+        "Hands lightly by your head",
+        "Bring one elbow to the opposite knee",
+        "Straighten the other leg",
+        "Mistake: pulling on your neck"
+      ],
+      "startHint": null,
+      "images": [
+        "bicycle-crunch-start.webp",
+        "bicycle-crunch-peak.webp"
+      ]
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian twist",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Sitting leaned back with your feet low, turn your shoulders from side to side. Each rep is one side.",
+      "tip": "Keep your chest lifted and turn from your middle. Keep your feet on the floor to make it easier.",
+      "cues": [
+        "Sit leaned back a little",
+        "Hands together in front of you",
+        "Turn your shoulders side to side",
+        "Mistake: a rounded back"
+      ],
+      "startHint": null,
+      "images": [
+        "russian-twist-start.webp",
+        "russian-twist-peak.webp"
+      ]
+    },
+    {
+      "id": "lying-leg-raise",
+      "name": "Lying leg raise",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lying on your back, raise your straight legs up to vertical and lower them slowly.",
+      "tip": "Press your lower back into the floor and stop the lowering before it arches. Bend your knees to make it easier.",
+      "cues": [
+        "Lie on your back, hands by your sides",
+        "Raise your legs to vertical",
+        "Lower slowly, back stays flat",
+        "Mistake: your back arching up"
+      ],
+      "startHint": null,
+      "images": [
+        "lying-leg-raise-start.webp",
+        "lying-leg-raise-peak.webp"
+      ]
+    },
+    {
+      "id": "hollow-hold",
+      "name": "Hollow hold",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Lying on your back, lift your shoulders and straight legs off the floor and hold.",
+      "tip": "Press your lower back into the floor. Bend your knees or lower your arms if your back arches.",
+      "cues": [
+        "Lie on your back, arms overhead",
+        "Lift your shoulders and legs",
+        "Lower back pressed to the floor",
+        "Mistake: lower back arching up"
+      ],
+      "startHint": null,
+      "images": [
+        "hollow-hold-main.webp"
       ]
     }
   ]

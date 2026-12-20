@@ -1,0 +1,280 @@
+{
+  "id": "core-and-abs",
+  "name": "Core and Abs",
+  "summary": "A short add-on that pairs with a main program: crunches, leg raises, twists and holds, about 15 to 20 minutes.",
+  "pattern": "accessory",
+  "level": 1,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "core-a",
+      "name": "Core A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "crunch",
+              "reps": [
+                12,
+                20
+              ]
+            },
+            {
+              "exerciseId": "plank",
+              "seconds": 30
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "reverse-crunch",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "dead-bug",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cobra-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "supine-twist",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core-b",
+      "name": "Core B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "bicycle-crunch",
+              "reps": [
+                16,
+                24
+              ]
+            },
+            {
+              "exerciseId": "side-plank",
+              "seconds": 25
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "lying-leg-raise",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "plank-up",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cobra-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "supine-twist",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core-c",
+      "name": "Core C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "russian-twist",
+              "reps": [
+                16,
+                24
+              ]
+            },
+            {
+              "exerciseId": "hollow-hold",
+              "seconds": 20
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "reverse-crunch",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "dead-bug",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cobra-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "supine-twist",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

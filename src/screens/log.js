@@ -5,8 +5,9 @@ import { h, clear, fmtWeight, fmtTime, icon, picture, segmented, bar, toast } fr
 import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
 import { repsText, plural } from "./programs.js";
 import {
-  EFFORT_CHOICES, logPlan, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
+  EFFORT_CHOICES, buildSections, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, suggestion, shortHint,
+  fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise,
 } from "../engine/log.js";
 import { keepAwake } from "../wake.js";
 
@@ -44,8 +45,10 @@ export async function render(root, ctx) {
   }
   const { equipment } = await state.getSettings(ctx.store);
   const sessions = await ctx.store.all("sessions"); // for "Last time"
-  const sections = logPlan(workout, data.exercisesById);
+  // The plan with this draft's swapped lifts and added or dropped sets; rebuilt whenever the draft changes.
+  let sections = buildSections(workout, data.exercisesById, draft);
   draft = adoptDraft(draft, sections);
+  sections = buildSections(workout, data.exercisesById, draft);
   state.saveDraft(draft);
 
   let alive = true;
@@ -95,6 +98,7 @@ export async function render(root, ctx) {
   function change(next, fid) {
     const before = sections.map(sectionDone);
     draft = next;
+    sections = buildSections(workout, data.exercisesById, draft);
     save();
     const after = sections.map(sectionDone);
     // A section just finished: fold its cards away and open the next unfinished one. Never otherwise.
@@ -107,7 +111,7 @@ export async function render(root, ctx) {
     focusId = fid ?? null;
     draw();
   }
-  const last = (e) => state.lastSets(sessions, e.exerciseId);
+  const last = (e) => state.lastSets(sessions, e.exerciseId, draft.programId);
   const lastText = (hist) => {
     const same = hist.every((x) => x.weight === hist[0].weight);
     const lb = (x) => (x.weight != null ? ` at ${fmtWeight(x.weight)} lb` : "");
@@ -170,9 +174,11 @@ export async function render(root, ctx) {
     const w = currentWeight(draft, entry.exerciseId);
     const hist = last(entry);
     const planned = draft.weights?.[entry.exerciseId];
-    const sug = suggestion(entry, planned, state.lastChange(sessions, entry.exerciseId), hist);
+    const sug = suggestion(entry, planned, state.lastChange(sessions, entry.exerciseId, draft.programId), hist);
     const moved = sug && w !== planned.weight;
     const firstOpen = entry.slots.find((sl) => !draft.log?.[sl]);
+    const fill = canFillFromLast(draft, entry, hist) && h("button", { type: "button", class: "btn btn-quiet log-use", "data-fid": `${entry.exerciseId}-fill`,
+      onclick: () => change(fillFromLast(draft, entry, hist), `${entry.exerciseId}-fill`) }, "Same as last time");
     const weight = entry.weighted && h("div", { class: "log-weight" },
       sug && !moved && h("p", { class: "log-suggest" }, "Suggested"),
       h("p", { class: "log-weight-line num" }, w == null ? "Set the weight on any set below" : `${fmtWeight(w)} lb${ex?.loadType === "single" ? ", one dumbbell" : " each hand"}`),
@@ -181,13 +187,56 @@ export async function render(root, ctx) {
       moved && h("p", { class: "muted small" }, `Suggested was ${fmtWeight(planned.weight)} lb.`),
       moved && firstOpen && h("button", { type: "button", class: "btn btn-quiet log-use", "data-fid": `${entry.exerciseId}-use`,
         onclick: () => change(editSlot(draft, entry, firstOpen, { weight: planned.weight }), `${entry.exerciseId}-use`) }, "Use suggested"),
-      hist.length ? h("p", { class: "muted small" }, lastText(hist)) : null);
+      hist.length ? h("p", { class: "muted small" }, lastText(hist)) : null,
+      fill);
     const cues = h("div", { class: "log-guide" },
       ex?.tip && h("p", null, ex.tip),
       ex?.cues?.length ? h("ul", { class: "log-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
       tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)),
+      swapBtn(entry),
       h("a", { class: "log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more"));
-    return { pics, weight, cues };
+    return { pics, weight: weight || (fill ? h("div", { class: "log-weight" }, fill) : null), cues };
+  }
+
+  // Add or drop the last set: quiet buttons under the rows, each off at its limit.
+  function setCountRow(entry) {
+    if (!entry.adjustable) return null;
+    const room = entry.slots.length < entry.plannedCount + MAX_EXTRA_SETS;
+    const btn = (label, delta, on) => h("button", { type: "button", class: "btn btn-quiet log-setbtn", disabled: !on, "data-fid": `${entry.exerciseId}-${delta > 0 ? "add" : "drop"}`,
+      onclick: () => {
+        const n = entry.slots.length + delta;
+        say(`${n} ${n === 1 ? "set" : "sets"}, ${data.exercisesById[entry.exerciseId]?.name ?? ""}`);
+        change(changeSetCount(draft, entry, delta), `${entry.exerciseId}-${delta > 0 ? "add" : "drop"}`);
+      } }, label);
+    return h("div", { class: "log-setbtns" }, btn("Add a set", 1, room), btn("Remove a set", -1, entry.slots.length > 1));
+  }
+
+  // "Swap exercise", only where there is something to swap to.
+  function swapBtn(entry) {
+    if (!swapCandidates(entry, sections, data.exercises).length) return null;
+    return h("button", { type: "button", class: "btn btn-quiet log-swap", "data-fid": `${entry.exerciseId}-swap`, onclick: (e) => onSwap(entry, e.currentTarget) }, "Swap exercise");
+  }
+
+  function onSwap(entry, opener) {
+    const name = data.exercisesById[entry.exerciseId]?.name ?? entry.exerciseId;
+    const ticked = entry.slots.some((s) => draft.log?.[s]);
+    const actions = swapCandidates(entry, sections, data.exercises).map(({ exercise, original }) => ({
+      label: original ? `${exercise.name} (original)` : exercise.name, run: () => doSwap(entry, exercise.id) }));
+    actions.push({ label: `Keep ${name}`, cls: "btn-quiet" });
+    dialog({ title: `Swap ${name}`, lines: ["Use a different exercise for this one today. It is remembered for the next session of this program.",
+      ...(ticked ? [`Sets already ticked for ${name} will be cleared.`] : [])], actions }, opener);
+  }
+
+  async function doSwap(entry, newId) {
+    try {
+      const planned = await state.planExerciseWeight(ctx.store, data, newId, entry.loadFactor, ctx.now(), draft.programId);
+      await state.rememberSwap(ctx.store, draft.programId, draft.workoutId, entry.originalId, newId, ctx.now());
+      if (!alive) return;
+      change(swapExercise(draft, entry, newId, planned), `${newId}-head`);
+    } catch (err) {
+      console.error(err);
+      toast("Could not swap the exercise.");
+    }
   }
 
   // After a set that fell short: offer a lighter weight for the next set.
@@ -224,6 +273,7 @@ export async function render(root, ctx) {
       isOpen && h("div", { class: "log-body" },
         parts.pics, parts.weight,
         entry.slots.length ? h("ul", { class: "log-rows" }, entry.slots.map((slot, si) => setRow(section, entry, ei, slot, si))) : null,
+        setCountRow(entry),
         shortHintRow(entry),
         entry.asks && done && h("div", { class: "log-effort" },
           h("p", { class: "log-effort-label" }, `How was ${ex?.name ?? "it"}?`),

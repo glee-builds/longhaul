@@ -15,7 +15,9 @@ export function liftsTitle(items, exercisesById) {
 
 // One section per block: { blockIndex, type, title, minutes, restSec, entries }.
 // Each entry has one slot id per planned set; a rounds block has none (rounds are counted instead).
-export function logPlan(workout, exercisesById) {
+// swaps: draft.swaps, { "<blockIndex>:<originalExerciseId>": newExerciseId }; an entry uses the new lift's id (and slot ids),
+// and keeps originalId so its swap and set count stay findable. A swap to an unknown exercise is ignored.
+export function logPlan(workout, exercisesById, swaps = {}) {
   return workout.blocks.map((block, blockIndex) => {
     const { type, items, rounds } = block;
     const timed = type === 'emom' || type === 'rounds';
@@ -27,8 +29,11 @@ export function logPlan(workout, exercisesById) {
     const warm = type === 'warmup' || type === 'cooldown';
 
     const entries = items.map((item, i) => {
-      const ex = exercisesById[item.exerciseId];
-      if (!ex) throw new Error(`Unknown exercise: ${item.exerciseId}`);
+      const originalId = item.exerciseId;
+      const swapped = swaps?.[`${blockIndex}:${originalId}`];
+      const exerciseId = swapped && exercisesById[swapped] ? swapped : originalId;
+      const ex = exercisesById[exerciseId];
+      if (!ex) throw new Error(`Unknown exercise: ${originalId}`);
       let count = 0;
       if (warm) count = 1;
       else if (type === 'emom') {
@@ -38,7 +43,8 @@ export function logPlan(workout, exercisesById) {
       const loadFactor = item.loadFactor ?? null;
       const isWeighted = weighted(ex);
       return {
-        exerciseId: item.exerciseId,
+        exerciseId,
+        originalId,
         blockIndex,
         reps,
         seconds: item.seconds ?? null,
@@ -48,11 +54,122 @@ export function logPlan(workout, exercisesById) {
         warm,
         weighted: isWeighted,
         asks: isWeighted && !!reps && loadFactor == null && !warm,
-        slots: Array.from({ length: count }, (_, n) => `b${blockIndex}:${item.exerciseId}:${n + 1}`),
+        slots: Array.from({ length: count }, (_, n) => `b${blockIndex}:${exerciseId}:${n + 1}`),
+        plannedCount: count,
+        // Sets can be added or dropped on straight and pair lifts; emom sets are tied to the minutes, rounds have none.
+        adjustable: count > 0 && !warm && type !== 'emom' && type !== 'rounds',
       };
     });
     return { blockIndex, type, title, minutes: timed ? rounds : null, restSec: block.restSec ?? 0, entries };
   });
+}
+
+export const MAX_EXTRA_SETS = 3;
+export const entryKey = (entry) => `${entry.blockIndex}:${entry.originalId}`;
+
+// The sets an entry shows once the lifter has added or dropped some: at least 1, at most planned + 3.
+export function setCountOf(entry, draft) {
+  if (!entry.adjustable) return entry.slots.length;
+  const n = draft.setCount?.[entryKey(entry)];
+  return Number.isInteger(n) ? Math.min(entry.plannedCount + MAX_EXTRA_SETS, Math.max(1, n)) : entry.plannedCount;
+}
+
+// The planned sections with the draft's added and dropped sets applied. Slot ids of added sets continue the scheme.
+export function withSetCounts(sections, draft) {
+  return sections.map((section) => ({
+    ...section,
+    entries: section.entries.map((entry) => {
+      const n = setCountOf(entry, draft);
+      if (n === entry.slots.length) return entry;
+      const slots = Array.from({ length: n }, (_, i) => entry.slots[i] ?? `b${entry.blockIndex}:${entry.exerciseId}:${i + 1}`);
+      return { ...entry, slots };
+    }),
+  }));
+}
+
+// Everything the screen and the save need: the plan with the draft's swaps and set counts applied.
+export const buildSections = (workout, exercisesById, draft) => withSetCounts(logPlan(workout, exercisesById, draft?.swaps), draft ?? {});
+
+// Adds (delta 1) or drops (delta -1) the last set. A dropped set's logged and typed values go with it.
+export function changeSetCount(draft, entry, delta) {
+  if (!entry.adjustable) return draft;
+  const have = entry.slots.length;
+  const n = Math.min(entry.plannedCount + MAX_EXTRA_SETS, Math.max(1, have + delta));
+  if (n === have) return draft;
+  const next = { ...draft, setCount: { ...draft.setCount, [entryKey(entry)]: n } };
+  if (n < have) {
+    next.log = { ...draft.log };
+    next.edits = { ...draft.edits };
+    for (const slot of entry.slots.slice(n)) { delete next.log[slot]; delete next.edits[slot]; }
+  }
+  return next;
+}
+
+// "Same as last time": every set not yet ticked takes last session's reps and weight for its set number
+// (the last set it had, when last time had fewer). Nothing is ticked. last: [{ reps, weight }].
+export function fillFromLast(draft, entry, last = []) {
+  if (entry.reps == null || !last.length) return draft;
+  const edits = { ...draft.edits };
+  let carried = null; // the weight the card then shows: the first filled set's
+  entry.slots.forEach((slot, i) => {
+    if (draft.log?.[slot]) return;
+    const prev = last[i] ?? last[last.length - 1];
+    if (prev.reps == null) return;
+    const patch = { ...edits[slot], reps: prev.reps };
+    if (entry.weighted && prev.weight != null) { patch.weight = prev.weight; carried ??= prev.weight; }
+    edits[slot] = patch;
+  });
+  const next = { ...draft, edits };
+  if (carried != null) next.overrides = { ...draft.overrides, [entry.exerciseId]: carried };
+  return next;
+}
+
+// True when the button would change something: there is history, an open set, and an open set differs from it.
+export function canFillFromLast(draft, entry, last = []) {
+  if (entry.reps == null || !last.length) return false;
+  const filled = fillFromLast(draft, entry, last);
+  return entry.slots.some((slot) => {
+    if (draft.log?.[slot]) return false;
+    const a = slotValues(entry, slot, draft, last);
+    const b = slotValues(entry, slot, filled, last);
+    return a.reps !== b.reps || a.weight !== b.weight;
+  });
+}
+
+// Exercises that can stand in for this entry's lift, best first, at most `limit`.
+// exercises: the whole list. A swapped entry also offers its original first ({ original: true }), even if retired.
+const NAME_NOISE = new Set(['dumbbell', 'single', 'arm', 'leg', 'one', 'the', 'and', 'bodyweight', 'seated', 'incline', 'half', 'kneeling', 'reverse', 'weighted', 'alternating']);
+export function swapCandidates(entry, sections, exercises, limit = 6) {
+  const byId = Object.fromEntries(exercises.map((e) => [e.id, e]));
+  const cur = byId[entry.exerciseId];
+  if (!cur || entry.warm || !entry.slots.length || entry.reps == null || cur.loadType === 'timed') return [];
+  const used = new Set(sections.flatMap((s) => s.entries.map((e) => e.exerciseId)));
+  const out = [];
+  if (entry.originalId !== entry.exerciseId && byId[entry.originalId]) out.push({ exercise: byId[entry.originalId], original: true });
+  const kind = (ex) => (weighted(ex) ? 'weighted' : ex.loadType === 'bodyweight' ? 'bodyweight' : 'other');
+  // Closest first: a move that shares a name word with the current one (curl for curl, row for row), then the same load type.
+  const words = (ex) => new Set((ex.name ?? ex.id).toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !NAME_NOISE.has(w)));
+  const mine = words(cur);
+  const rank = (ex) => ([...words(ex)].some((w) => mine.has(w)) ? 0 : 2) + (ex.loadType === cur.loadType ? 0 : 1);
+  const rest = exercises
+    .filter((ex) => ex.pattern === cur.pattern && !ex.retired && !used.has(ex.id) && ex.pattern !== 'mobility' && kind(ex) === kind(cur) && !!ex.compound === !!cur.compound && ex.id !== entry.originalId)
+    .sort((a, b) => rank(a) - rank(b) || (a.name ?? a.id).localeCompare(b.name ?? b.id));
+  for (const ex of rest) out.push({ exercise: ex, original: false });
+  return out.slice(0, limit);
+}
+
+// Puts newId in this entry's place for today. The old lift's ticked and typed sets are dropped.
+// planned: the weight plan for newId ({ weight, source, ... }), kept only when the draft has none yet.
+export function swapExercise(draft, entry, newId, planned = null) {
+  const key = entryKey(entry);
+  const swaps = { ...draft.swaps };
+  if (newId === entry.originalId) delete swaps[key]; else swaps[key] = newId;
+  const log = { ...draft.log };
+  const edits = { ...draft.edits };
+  for (const slot of entry.slots) { delete log[slot]; delete edits[slot]; }
+  const weights = { ...draft.weights };
+  if (planned && !weights[newId]) weights[newId] = planned;
+  return { ...draft, swaps, log, edits, weights };
 }
 
 // The reps set n (1-based) starts at. last: [{ reps, weight }] per set from last time.
@@ -182,7 +299,7 @@ export function setsFromLog(sections, draft) {
 // Makes any draft usable by the log; an old player draft has its sets moved onto the plan's slots.
 export function adoptDraft(draft, sections) {
   if (draft.log && typeof draft.log === 'object') {
-    return { ...draft, edits: draft.edits ?? {}, overrides: draft.overrides ?? {}, rounds: draft.rounds ?? {} };
+    return { ...draft, edits: draft.edits ?? {}, overrides: draft.overrides ?? {}, rounds: draft.rounds ?? {}, swaps: draft.swaps ?? {}, setCount: draft.setCount ?? {} };
   }
   const free = {}; // exerciseId -> its slots in plan order
   for (const e of sections.flatMap((s) => s.entries)) (free[e.exerciseId] ??= []).push(...e.slots);
@@ -195,5 +312,5 @@ export function adoptDraft(draft, sections) {
     taken[set.exerciseId] = k + 1;
     log[slot] = { reps: set.reps, weight: set.weight };
   }
-  return { ...draft, log, edits: {}, overrides: draft.overrides ?? {}, rounds: {}, sets: [] };
+  return { ...draft, log, edits: {}, overrides: draft.overrides ?? {}, rounds: {}, swaps: draft.swaps ?? {}, setCount: draft.setCount ?? {}, sets: [] };
 }

@@ -17,6 +17,19 @@
 .chart { width: 100%; height: auto; max-height: 180px; display: block; }
 .chart-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .chart-dot { fill: var(--text); }
-.recent { list-style: none; margin: 0; padding: 0 var(--s4); }
-.recent li { display: flex; flex-direction: column; padding: var(--s3) 0; border-top: 1px solid var(--line); }
-.recent li:first-child { border-top: 0; }
+.log-best { margin: 0; font-size: 18px; font-weight: 750; color: var(--accent); }
+.log-list { list-style: none; margin: 0; padding: 0 var(--s4); }
+.log-row { border-top: 1px solid var(--line); }
+.log-row:first-child { border-top: 0; }
+.log-link { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) 0; min-height: 48px; color: inherit; text-decoration: none; }
+a.log-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-s); }
+.log-date { font-size: 16px; font-weight: 750; }
+.set-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.set-chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; padding: var(--s1) var(--s3); border-radius: var(--radius-s); background: var(--raise); border: 2px solid transparent; max-width: 100%; }
+.set-val { font-size: 17px; font-weight: 700; }
+.set-tag { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.set-chip.is-best { border-color: var(--accent); }
+.set-chip.is-record { background: var(--accent); border-color: var(--accent); }
+.set-chip.is-record .set-tag { color: var(--on-accent); }
+.set-chip.is-record .set-val { color: var(--on-accent); }
+.log-more { align-self: stretch; }

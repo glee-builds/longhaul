@@ -1,0 +1,319 @@
+{
+  "id": "shoulders-and-upper-back",
+  "name": "Shoulders and Upper Back",
+  "summary": "A short add-on that pairs with a main program: raises, rear-shoulder work and shrugs, about 15 to 20 minutes.",
+  "pattern": "accessory",
+  "level": 1,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "shoulders-a",
+      "name": "Shoulders A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "arnold-press",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "reverse-fly",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "prone-y-raise",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shoulders-b",
+      "name": "Shoulders B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "reverse-fly",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "front-raise",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "db-shrug",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shoulders-c",
+      "name": "Shoulders C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "arnold-press",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "db-shrug",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "front-raise",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "prone-y-raise",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "id": "forearms-grip-and-calves",
+  "name": "Forearms, Grip and Calves",
+  "summary": "A short add-on that pairs with a main program: wrist curls, carries and calf raises, about 15 to 20 minutes.",
+  "pattern": "accessory",
+  "level": 1,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "grip-a",
+      "name": "Grip and Calves A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "wrist-curl",
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "reverse-wrist-curl",
+              "reps": [
+                12,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "calf-raise",
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "farmers-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "calf-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grip-b",
+      "name": "Grip and Calves B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "reverse-curl",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "wrist-curl",
+              "reps": [
+                12,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "bodyweight-calf-raise",
+              "reps": [
+                15,
+                20
+              ]
+            },
+            {
+              "exerciseId": "suitcase-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "calf-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grip-c",
+      "name": "Grip and Calves C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "reverse-wrist-curl",
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "db-curl",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "calf-raise",
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "farmers-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "calf-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

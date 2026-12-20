@@ -70,7 +70,7 @@ test('programPictures: the real programs that have pictures each get a different
   const byId = Object.fromEntries(exercises.map((e) => [e.id, e]));
   const programs = await Promise.all((await read('programs/index.json')).programs.map((id) => read(`programs/${id}.json`)));
   const pics = programPictures(programs, (id) => !!byId[id]?.images?.length, (id) => byId[id]?.images?.[0] ?? id);
-  assert.equal(programs.length, 20);
+  assert.equal(programs.length, 24);
   assert.ok(programs.every((p) => p.id in pics), 'every program has an entry');
   const files = programs.map((p) => byId[pics[p.id]]?.images?.[0]).filter(Boolean);
   assert.ok(files.length > 0);

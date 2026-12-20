@@ -1,5 +1,5 @@
 // Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
-const VERSION = "2026-12-20-8";
+const VERSION = "2026-12-20-9";
 const CACHE = `longhaul-${VERSION}`;
 
 // Every app file. tests/sw.test.mjs fails if one is missing here.
@@ -65,6 +65,10 @@ const PRECACHE = [
   "data/programs/dumbbell-hiit.json",
   "data/programs/floor-and-free-weights.json",
   "data/programs/shoulders-and-spine.json",
+  "data/programs/arms-biceps-and-triceps.json",
+  "data/programs/shoulders-and-upper-back.json",
+  "data/programs/core-and-abs.json",
+  "data/programs/forearms-grip-and-calves.json",
   "icons/icon-180.png",
   "icons/icon-512.png",
   "icons/icon.svg",
