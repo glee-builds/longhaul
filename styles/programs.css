@@ -5,7 +5,7 @@ h1 + div > .program-group:first-child > h2 { margin-top: 0; }
 .program-row { display: flex; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2) 0; color: inherit; text-decoration: none; }
 .program-row + .program-row { border-top: 1px solid var(--line); }
 .program-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.program-row:active { background: rgba(255, 255, 255, .04); }
+.program-row:active { background: var(--tint-soft); }
 .program-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .program-row .pic { flex: none; }
 .program-row-meta { font-size: 15px; color: var(--muted); }

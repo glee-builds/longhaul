@@ -10,7 +10,7 @@
 .ring { position: relative; width: 100%; max-width: 160px; margin: 0 auto; }
 .ring-svg { width: 100%; height: auto; display: block; }
 .ring-track, .ring-bar { fill: none; stroke-width: 10; }
-.ring-track { stroke: rgba(255, 255, 255, .12); }
+.ring-track { stroke: var(--tint); }
 .ring-bar { stroke: var(--accent); stroke-linecap: round; }
 .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ring-num { font-size: 32px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }

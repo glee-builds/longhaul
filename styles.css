@@ -1,18 +1,22 @@
 /* Shared tokens and components. Screen-specific rules go in styles/<screen>.css.
-   Studio look: near-black page, one panel colour, white text, one coral accent, pictures on light blue. */
+   Light studio look: pale grey page, white cards, dark text, one coral accent, pictures on light blue. */
 :root {
-  --bg: #101418;           /* page, player, bars */
-  --panel: #1c232b;        /* cards, chips, controls on the page */
-  --raise: #2a3440;        /* controls sitting on a panel, toasts */
-  --text: #ffffff;
-  --muted: #93a0ad;        /* 5.9:1 on --panel, 4.7:1 on --raise */
-  --accent: #ff8a5c;       /* main button, small labels, key highlights */
-  --on-accent: #101418;
+  --bg: #f3f5f7;           /* page, bars */
+  --panel: #ffffff;        /* cards, chips, controls on the page */
+  --raise: #e6ebf0;        /* controls sitting on a panel, toasts */
+  --text: #14181d;
+  --muted: #5a6673;        /* 5.9:1 on --panel, 4.9:1 on --raise */
+  --accent: #c2451a;       /* main button, small labels, key highlights; 4.9:1 as text on --panel */
+  --on-accent: #ffffff;
   --sky: #d8effd;          /* behind the exercise pictures: measured from their own background, so there is no seam */
   --on-sky: #101418;
-  --line: rgba(255, 255, 255, .07);  /* hairline between list rows only */
-  --field-line: #6b7885;   /* input edges, 3.5:1 on --panel */
-  --danger: #ff9b9b;
+  --line: rgba(0, 0, 0, .09);  /* hairline between list rows only */
+  --field-line: #7d8995;   /* input edges, 3.5:1 on --panel */
+  --danger: #b3261e;
+  --tint: rgba(0, 0, 0, .10);       /* bar and ring tracks */
+  --tint-soft: rgba(0, 0, 0, .04);  /* pressed rows */
+  --shadow: rgba(0, 0, 0, .18);
+  --scrim: rgba(20, 24, 29, .45);   /* behind dialogs */
   --radius: 18px;
   --radius-m: 14px;
   --radius-s: 12px;
@@ -143,7 +147,7 @@ a { color: var(--accent); }
 .banner-sm { --banner-h: 140px; }
 
 /* Progress bar and state badges */
-.bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.bar { height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
 .badge {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px;
@@ -166,7 +170,7 @@ a { color: var(--accent); }
 .item-aside { flex: none; font-size: 15px; color: var(--muted); text-align: right; }
 .card > .rows { margin: calc(-1 * var(--s2)) 0; }
 .card.rows { padding: var(--s1) var(--s4); }
-a.item:active { background: rgba(255, 255, 255, .04); }
+a.item:active { background: var(--tint-soft); }
 
 /* Empty states: what is missing, what to do, and the button to do it */
 .empty { text-align: left; }
@@ -204,7 +208,7 @@ a.item:active { background: rgba(255, 255, 255, .04); }
 main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px); }
 .toast {
   pointer-events: auto; max-width: min(520px, calc(100vw - 32px)); background: var(--raise); color: var(--text);
-  padding: 12px 18px; border-radius: var(--radius-m); font-weight: 600; box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  padding: 12px 18px; border-radius: var(--radius-m); font-weight: 600; box-shadow: 0 8px 28px var(--shadow);
   display: flex; align-items: center; gap: var(--s3); animation: toast-in .2s ease;
 }
 .toast button { min-height: 44px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 750; cursor: pointer; }
@@ -212,7 +216,7 @@ main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px)
 
 /* Dialogs (confirm steps) */
 .dialog-backdrop {
-  position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .72);
+  position: fixed; inset: 0; z-index: 50; background: var(--scrim);
   display: flex; align-items: center; justify-content: center; padding: var(--s4);
 }
 .dialog { max-width: 480px; width: 100%; background: var(--panel); border-radius: var(--radius); padding: var(--s5); }
