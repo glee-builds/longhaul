@@ -27,6 +27,7 @@ function checkExercises(exercises, p) {
     seen.add(e.id);
     for (const f of ["name", "intro", "tip"]) if (!isStr(e[f])) p.push(`${w}: missing ${f}`);
     if (!PATTERNS.includes(e.pattern)) p.push(`${w}: bad pattern '${e.pattern}'`);
+    if (e.retired !== undefined && typeof e.retired !== "boolean") p.push(`${w}: retired must be true or false`);
     if (typeof e.compound !== "boolean") p.push(`${w}: compound must be true or false`);
     if (![1, 2].includes(e.sides)) p.push(`${w}: sides must be 1 or 2`);
     if (!LOAD_TYPES.includes(e.loadType)) p.push(`${w}: bad loadType '${e.loadType}'`);
