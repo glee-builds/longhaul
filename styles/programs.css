@@ -18,7 +18,7 @@ h1 + div > .program-group:first-child > h2 { margin-top: 0; }
 .program-summary { font-size: 16px; color: var(--muted); line-height: 1.4; }
 .program-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); font-size: 15px; font-weight: 600; margin: 0; }
 .level { display: inline-flex; align-items: center; gap: 6px; }
-.level-dots { letter-spacing: 2px; color: var(--accent-ink); font-size: 12px; }
+.level-dots { letter-spacing: 2px; color: var(--accent); font-size: 12px; }
 .program-progress { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 650; }
 
 /* Program page */

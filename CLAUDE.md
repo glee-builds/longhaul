@@ -20,7 +20,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 
 - Adult app: the kids' app rules in `../CLAUDE.md` do not apply (timers and the system keyboard are fine), except the privacy rule above.
 - Phone first, portrait, tap targets at least 48px, real `<button>`s, visible focus.
-- Colors (light studio look): page light coral `#fbe3d9`, panel `#fff5f0`, text `#1d1614`, muted `#5f524d`, one coral accent: `#e9582c` for fills (dark text on it) and `#a83810` where coral is text (`--accent-ink`), pictures on light blue `#d8effd`. Use the CSS variables in `styles.css`, never raw colours.
+- Colors (light studio look): page `#f3f5f7`, panel `#ffffff`, text `#14181d`, muted `#5a6673`, one coral accent `#c2451a` (white text on it), pictures on light blue `#d8effd`. Use the CSS variables in `styles.css`, never raw colours.
 - No sound: the app never plays audio. Nothing moves on by a clock; the lifter paces the workout.
 
 ## Repo layout

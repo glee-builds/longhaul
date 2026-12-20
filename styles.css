@@ -1,23 +1,22 @@
 /* Shared tokens and components. Screen-specific rules go in styles/<screen>.css.
-   Light studio look: light coral page, warm white cards, dark text, one coral accent, pictures on light blue. */
+   Light studio look: pale grey page, white cards, dark text, one coral accent, pictures on light blue. */
 :root {
-  --bg: #fbe3d9;   /* page, bars: light coral */
-  --panel: #fff5f0;   /* cards, chips, controls on the page */
-  --raise: #f4d3c6;   /* controls sitting on a panel, toasts */
-  --text: #1d1614;
-  --muted: #5f524d;   /* 7:1 on --panel, 5.3:1 on --raise */
-  --accent: #e9582c;   /* fills only: main button, ticked sets, bars, rings; dark text on it */
-  --accent-ink: #a83810;   /* coral as text: labels, links, key numbers; 6:1 on --panel, 4.6:1 on --raise */
-  --on-accent: #1d1614;
+  --bg: #f3f5f7;           /* page, bars */
+  --panel: #ffffff;        /* cards, chips, controls on the page */
+  --raise: #e6ebf0;        /* controls sitting on a panel, toasts */
+  --text: #14181d;
+  --muted: #5a6673;        /* 5.9:1 on --panel, 4.9:1 on --raise */
+  --accent: #c2451a;       /* main button, small labels, key highlights; 4.9:1 as text on --panel */
+  --on-accent: #ffffff;
   --sky: #d8effd;          /* behind the exercise pictures: measured from their own background, so there is no seam */
   --on-sky: #101418;
   --line: rgba(0, 0, 0, .09);  /* hairline between list rows only */
-  --field-line: #8a7a73;   /* input edges, 3.8:1 on --panel */
-  --danger: #a8221b;
+  --field-line: #7d8995;   /* input edges, 3.5:1 on --panel */
+  --danger: #b3261e;
   --tint: rgba(0, 0, 0, .10);       /* bar and ring tracks */
   --tint-soft: rgba(0, 0, 0, .04);  /* pressed rows */
   --shadow: rgba(0, 0, 0, .18);
-  --scrim: rgba(29, 22, 20, .45);   /* behind dialogs */
+  --scrim: rgba(20, 24, 29, .45);   /* behind dialogs */
   --radius: 18px;
   --radius-m: 14px;
   --radius-s: 12px;
@@ -44,7 +43,7 @@ h1 { font-size: 32px; line-height: 1.1; font-weight: 800; margin: 0 0 var(--s4);
 h2 { font-size: 21px; line-height: 1.25; font-weight: 750; margin: var(--s6) 0 var(--s3); letter-spacing: -.01em; }
 h3 { font-size: 18px; line-height: 1.3; margin: 0 0 var(--s1); }
 p { margin: 0 0 var(--s3); }
-a { color: var(--accent-ink); }
+a { color: var(--accent); }
 .muted { color: var(--muted); }
 .small { font-size: 15px; }
 .num { font-variant-numeric: tabular-nums; }
@@ -55,7 +54,7 @@ a { color: var(--accent-ink); }
 /* Small uppercase label in the accent colour, above a title */
 .kicker, .label {
   font-size: 13px; line-height: 1.3; font-weight: 750; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--accent-ink); margin: 0;
+  color: var(--accent); margin: 0;
 }
 
 /* Layout helpers */
@@ -197,7 +196,7 @@ a.item:active { background: var(--tint-soft); }
   flex: 1; max-width: 140px; min-height: var(--nav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: var(--muted); text-decoration: none; font-weight: 650; font-size: 14px; border-top: 3px solid transparent;
 }
-.nav a[aria-current="page"] { color: var(--accent-ink); border-top-color: var(--accent); }
+.nav a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); }
 .nav a:focus-visible { outline-offset: -4px; }
 
 /* Toast */
@@ -212,7 +211,7 @@ main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px)
   padding: 12px 18px; border-radius: var(--radius-m); font-weight: 600; box-shadow: 0 8px 28px var(--shadow);
   display: flex; align-items: center; gap: var(--s3); animation: toast-in .2s ease;
 }
-.toast button { min-height: 44px; border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-weight: 750; cursor: pointer; }
+.toast button { min-height: 44px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 750; cursor: pointer; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Dialogs (confirm steps) */
