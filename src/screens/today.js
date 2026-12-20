@@ -4,6 +4,7 @@ import { weekRings } from "../engine/stats.js";
 import { groupPrograms, liftIds, programStatus } from "../engine/programs.js";
 import { logPlan, adoptDraft, progress } from "../engine/log.js";
 import { plural } from "./programs.js";
+import { refreshApp } from "../update.js";
 
 const ago = (d) => (d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`);
 
@@ -147,5 +148,7 @@ export async function render(root, ctx) {
           onclick: () => run(() => state.join(store, data, program.id, ctx.now()), `${program.name} is back on Today, session ${st.done + 1}.`) }, "Resume"))))));
   }
 
-  root.append(h("h1", null, "Today"), h("div", { class: "cols today-cols" }, h("div", { class: "stack" }, main), h("div", { class: "stack" }, side)));
+  const refresh = h("button", { type: "button", class: "today-refresh", "aria-label": "Refresh",
+    onclick: () => { refresh.disabled = true; refresh.setAttribute("aria-busy", "true"); refreshApp(); } }, icon("refresh"));
+  root.append(h("div", { class: "today-head" }, h("h1", null, "Today"), refresh), h("div", { class: "cols today-cols" }, h("div", { class: "stack" }, main), h("div", { class: "stack" }, side)));
 }

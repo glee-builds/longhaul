@@ -66,6 +66,7 @@ const ICONS = {
   programs: "M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z",
   progress: "M5 20V11M12 20V5M19 20v-6",
   settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+  refresh: "M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5",
   clock: "M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z",
 };
 export function icon(name, cls = "icon") {
