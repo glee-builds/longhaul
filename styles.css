@@ -1,18 +1,18 @@
 /* Shared tokens and components. Screen-specific rules go in styles/<screen>.css.
-   Light studio look: soft grey page, off-white cards, dark text, one coral accent, pictures on light blue. */
+   Light studio look: pale grey page, white cards, dark text, one coral accent, pictures on light blue. */
 :root {
-  --bg: #e3e7ec;           /* page, bars */
-  --panel: #f1f3f6;        /* cards, chips, controls on the page */
-  --raise: #d9dfe6;        /* controls sitting on a panel, toasts */
+  --bg: #f3f5f7;           /* page, bars */
+  --panel: #ffffff;        /* cards, chips, controls on the page */
+  --raise: #e6ebf0;        /* controls sitting on a panel, toasts */
   --text: #14181d;
-  --muted: #4f5b68;        /* 6.2:1 on --panel, 5.2:1 on --raise */
-  --accent: #a83810;       /* main button, small labels, key highlights; 5.8:1 as text on --panel, 4.8:1 on --raise */
+  --muted: #5a6673;        /* 5.9:1 on --panel, 4.9:1 on --raise */
+  --accent: #c2451a;       /* main button, small labels, key highlights; 4.9:1 as text on --panel */
   --on-accent: #ffffff;
   --sky: #d8effd;          /* behind the exercise pictures: measured from their own background, so there is no seam */
   --on-sky: #101418;
   --line: rgba(0, 0, 0, .09);  /* hairline between list rows only */
-  --field-line: #75818d;   /* input edges, 3.5:1 on --panel */
-  --danger: #a8221b;
+  --field-line: #7d8995;   /* input edges, 3.5:1 on --panel */
+  --danger: #b3261e;
   --tint: rgba(0, 0, 0, .10);       /* bar and ring tracks */
   --tint-soft: rgba(0, 0, 0, .04);  /* pressed rows */
   --shadow: rgba(0, 0, 0, .18);
