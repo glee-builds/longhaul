@@ -121,14 +121,19 @@ export async function render(root, ctx) {
   }
   if (actives.length) main.push(h("a", { class: "btn btn-quiet btn-block", href: "#/programs" }, "Add another program"));
 
-  // This week, from the same numbers as the Progress rings.
-  const week = weekRings(sessions, ctx.now());
-  const side = [h("section", { class: "card stack", "aria-labelledby": "week-h" },
-    h("h2", { id: "week-h" }, "This week"),
-    h("div", { class: "stack-s" },
-      h("p", { class: "today-week num" }, h("strong", null, `${week.sessions} of ${week.sessionGoal}`), " workouts"),
-      bar(Math.min(week.sessions, week.sessionGoal), week.sessionGoal, "Workouts this week")),
-    h("p", { class: "muted small" }, weekLine(weekSummary(sessions, ctx.now()))))];
+  // One compact row below the workouts, from the same numbers as the Progress rings; the whole row opens Progress.
+  if (sessions.length) {
+    const week = weekRings(sessions, ctx.now());
+    main.push(h("a", { class: "today-week-row", href: "#/progress" },
+      h("span", { class: "today-week-text stack-s" },
+        h("span", { class: "today-week num" }, `${week.sessions} of ${week.sessionGoal} workouts this week`),
+        bar(Math.min(week.sessions, week.sessionGoal), week.sessionGoal, "Workouts this week")),
+      h("span", { class: "today-week-go" }, "Progress", icon("back"))));
+  } else {
+    main.push(h("p", { class: "muted today-first" }, weekLine(weekSummary(sessions, ctx.now()))));
+  }
+
+  const side = [];
 
   // Programs with progress that are paused: one tap puts them back on Today.
   const others = groupPrograms(data.programs, enrollments).inProgress;
