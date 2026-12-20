@@ -6,7 +6,7 @@ import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
 import { repsText, plural } from "./programs.js";
 import {
   EFFORT_CHOICES, buildSections, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
-  entryDone, progress, setsFromLog, suggestion, shortHint,
+  entryDone, progress, setsFromLog, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, suggestion, shortHint,
   fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise,
 } from "../engine/log.js";
 import { keepAwake } from "../wake.js";
@@ -57,11 +57,11 @@ export async function render(root, ctx) {
   let focusId = null; // data-fid of the control to refocus after a redraw
   const timers = new Map(); // timer key -> { endsAt, total }; survives redraws
   const ekey = (s, i) => `${s.blockIndex}-${i}`;
-  const sectionDone = (s) => (s.type === "rounds" ? (draft.rounds[s.blockIndex] ?? 0) > 0 : s.entries.every((e) => entryDone(e, draft)));
-  const setOpen = (s, v) => s.entries.forEach((_, i) => open.set(ekey(s, i), v));
-  const open = new Map();
-  const firstUnfinished = sections.find((s) => !sectionDone(s));
-  if (firstUnfinished) setOpen(firstUnfinished, true);
+  // Exactly one block is open at a time (or none). howto: exercises whose written cues are showing.
+  let openBlock = firstOpenBlock(sections, draft);
+  let activeKey = null; // the chip last jumped to, kept while its block stays open
+  const howto = new Set();
+  let chipRow = null;
 
   const save = () => state.saveDraft(draft);
   const say = (text) => { live.textContent = text; };
@@ -96,20 +96,26 @@ export async function render(root, ctx) {
 
   // ---- changes: always draft = fn(draft), save, redraw ----
   function change(next, fid) {
-    const before = sections.map(sectionDone);
+    const before = sections.map((s) => sectionDone(s, draft));
     draft = next;
     sections = buildSections(workout, data.exercisesById, draft);
     save();
-    const after = sections.map(sectionDone);
-    // A section just finished: fold its cards away and open the next unfinished one. Never otherwise.
+    const after = sections.map((s) => sectionDone(s, draft));
+    // The open block just finished: fold it away and open the next unfinished one. Never otherwise.
+    // A rounds block stays open, because the lifter keeps counting rounds in it.
+    let advanced = null;
     sections.forEach((s, i) => {
-      if (before[i] || !after[i]) return;
-      setOpen(s, false);
-      const nextSec = sections.find((o, j) => j > i && !after[j]);
-      if (nextSec) setOpen(nextSec, true);
+      if (before[i] || !after[i] || s.type === "rounds" || s.blockIndex !== openBlock) return;
+      openBlock = nextOpenBlock(sections, draft, s);
+      advanced = openBlock;
     });
     focusId = fid ?? null;
     draw();
+    if (advanced != null) {
+      const name = sections.find((s) => s.blockIndex === advanced)?.title;
+      say(`${name} is open`);
+      jumpTo(advanced, 0, false);
+    }
   }
   const last = (e) => state.lastSets(sessions, e.exerciseId, draft.programId);
   const lastText = (hist) => {
@@ -141,6 +147,16 @@ export async function render(root, ctx) {
       stepper(`Reps for set ${n}`, val(String(v.reps), v.reps === 1 ? "rep" : "reps"), ["One less rep", "One more rep"],
         () => change(editSlot(draft, entry, slot, { reps: Math.max(1, v.reps - 1) }), `${fid}-less`),
         () => change(editSlot(draft, entry, slot, { reps: v.reps + 1 }), `${fid}-more`), `${fid}-reps`, v.reps <= 1));
+  }
+
+  // The big round tick on a set row or a warm-up row.
+  function tickBtn(entry, slot, n, key, v, label) {
+    return h("button", { type: "button", class: "log-tick", "aria-pressed": String(v.done), "aria-label": label, "data-fid": `${key}-tick`,
+      onclick: () => {
+        const next = toggleSlot(draft, entry, slot, last(entry));
+        say(`${label.replace(/ done$/, "")} ${slotValues(entry, slot, next, last(entry)).done ? "done" : "not done"}${n > 0 ? `, ${n} of ${entry.slots.length}` : ""}`);
+        change(next, `${key}-tick`);
+      } }, icon("check"));
   }
 
   function setRow(section, entry, ei, slot, si) {
@@ -192,10 +208,9 @@ export async function render(root, ctx) {
     const cues = h("div", { class: "log-guide" },
       ex?.tip && h("p", null, ex.tip),
       ex?.cues?.length ? h("ul", { class: "log-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
-      tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)),
-      swapBtn(entry),
-      h("a", { class: "log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more"));
-    return { pics, weight: weight || (fill ? h("div", { class: "log-weight" }, fill) : null), cues };
+      tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)));
+    const hasCues = !!(ex?.tip || ex?.cues?.length || tempoWords(entry.tempo));
+    return { pics, weight: weight || (fill ? h("div", { class: "log-weight" }, fill) : null), cues, hasCues };
   }
 
   // Add or drop the last set: quiet buttons under the rows, each off at its limit.
@@ -252,24 +267,53 @@ export async function render(root, ctx) {
         onclick: () => change(editSlot(draft, entry, hint.slot, { weight: lighter }), `${entry.exerciseId}-hint`) }, `Use ${fmtWeight(lighter)} lb`));
   }
 
-  function card(section, entry, ei) {
-    const ex = data.exercisesById[entry.exerciseId];
-    const k = ekey(section, ei);
-    const isOpen = open.get(k) === true;
-    const parts = isOpen ? guide(entry, ex) : null; // pictures and weight above the set rows, cues below them
+  // "How to" toggle for one exercise; its content shows only while the exercise is in `howto`.
+  function howtoBtn(entry, fid, cls = "") {
+    const on = howto.has(entry.exerciseId);
+    return h("button", { type: "button", class: `btn btn-quiet log-howto ${cls}`.trim(), "aria-expanded": String(on), "data-fid": fid,
+      onclick: () => { if (on) howto.delete(entry.exerciseId); else howto.add(entry.exerciseId); focusId = fid; draw(); } }, "How to");
+  }
+
+  // Swap and History side by side, quiet, at the bottom of an open card.
+  function footRow(entry) {
+    const swap = swapBtn(entry);
+    return h("div", { class: "log-foot" }, swap,
+      h("a", { class: "btn btn-quiet log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more"));
+  }
+
+  const isWarm = (s) => s.type === "warmup" || s.type === "cooldown";
+  const cardKey = (s, i) => (isWarm(s) ? `${s.blockIndex}` : `${s.blockIndex}-${i}`);
+
+  // Open or close the block that holds a header the lifter tapped.
+  function toggleBlock(section, key) {
+    openBlock = openBlock === section.blockIndex ? null : section.blockIndex;
+    activeKey = key;
+    focusId = `${key}-head`;
+    draw();
+  }
+
+  function cardStatus(entry) {
     const done = entry.slots.length > 0 && entryDone(entry, draft);
     const n = entry.slots.filter((s) => slotValues(entry, s, draft, last(entry)).done).length;
-    const status = !entry.slots.length ? null
+    return !entry.slots.length ? null
       : done ? h("span", { class: "log-status log-status-done" }, icon("check"), "Done")
         : h("span", { class: "log-status num" }, `${n} of ${entry.slots.length}`);
-    return h("section", { class: "card log-card", "aria-label": ex?.name ?? entry.exerciseId },
-      h("button", { type: "button", class: "log-head", "aria-expanded": String(isOpen), "data-fid": `${k}-head`,
-        onclick: () => { open.set(k, !isOpen); focusId = `${k}-head`; draw(); } },
+  }
+
+  function card(section, entry, ei) {
+    const ex = data.exercisesById[entry.exerciseId];
+    const k = cardKey(section, ei);
+    const isOpen = openBlock === section.blockIndex;
+    const parts = isOpen ? guide(entry, ex) : null; // pictures and weight above the set rows, cues behind "How to"
+    const done = entry.slots.length > 0 && entryDone(entry, draft);
+    const on = howto.has(entry.exerciseId);
+    return h("section", { class: "card log-card", "data-card": k, "aria-label": ex?.name ?? entry.exerciseId },
+      h("button", { type: "button", class: "log-head", "aria-expanded": String(isOpen), "data-fid": `${k}-head`, onclick: () => toggleBlock(section, k) },
         picture(ex, { size: "sm" }),
         h("span", { class: "log-head-text" },
           h("span", { class: "log-name" }, ex?.name ?? entry.exerciseId),
           h("span", { class: "log-target muted" }, targetText(section, entry) + (entry.weighted && entry.reps && currentWeight(draft, entry.exerciseId) != null ? ` · ${fmtWeight(currentWeight(draft, entry.exerciseId))} lb` : ""))),
-        status),
+        cardStatus(entry)),
       isOpen && h("div", { class: "log-body" },
         parts.pics, parts.weight,
         entry.slots.length ? h("ul", { class: "log-rows" }, entry.slots.map((slot, si) => setRow(section, entry, ei, slot, si))) : null,
@@ -282,11 +326,52 @@ export async function render(root, ctx) {
             save();
           }),
           h("p", { class: "muted small" }, "Optional. Easy raises the weight next time, Hard keeps it.")),
-        parts.cues));
+        parts.hasCues && h("div", { class: "log-howto-wrap" }, howtoBtn(entry, `${k}-howto`), on && parts.cues),
+        footRow(entry)));
+  }
+
+  // One compact warm-up or cool-down row: small picture, name, target, timer, tick. "How to" opens the rest.
+  function warmRow(section, entry, ei) {
+    const ex = data.exercisesById[entry.exerciseId];
+    const key = ekey(section, ei);
+    const slot = entry.slots[0];
+    const v = slotValues(entry, slot, draft, last(entry));
+    const timed = v.reps == null;
+    const name = ex?.name ?? entry.exerciseId;
+    const on = howto.has(entry.exerciseId);
+    const parts = guide(entry, ex);
+    return h("li", { class: `log-warm${v.done ? " log-row-done" : ""}`, "aria-label": name },
+      h("div", { class: "log-warm-line" },
+        h("button", { type: "button", class: "log-warm-info", "aria-expanded": String(on), "data-fid": `${key}-howto`,
+          onclick: () => { if (on) howto.delete(entry.exerciseId); else howto.add(entry.exerciseId); focusId = `${key}-howto`; draw(); } },
+          picture(ex, { size: "sm" }),
+          h("span", { class: "log-head-text" },
+            h("span", { class: "log-name" }, name),
+            h("span", { class: "log-target muted" }, targetText(section, entry)),
+            h("span", { class: "log-howto-word" }, "How to"))),
+        timed && timerButton(`t:${key}/${slot}`, entry.seconds, `Timer for ${name}`, `${key}/${slot}-timer`),
+        tickBtn(entry, slot, 0, key + "/" + slot, v, `${name} done`)),
+      on && h("div", { class: "log-warm-more" },
+        parts.pics,
+        !timed && controls(entry, slot, 1, v, `${key}/${slot}`),
+        parts.cues,
+        footRow(entry)));
   }
 
   function sectionView(section) {
     const bi = section.blockIndex;
+    const isOpen = openBlock === bi;
+    if (isWarm(section)) {
+      const nDone = section.entries.filter((e) => entryDone(e, draft)).length;
+      const all = nDone === section.entries.length;
+      const k = cardKey(section, 0);
+      return h("section", { class: "log-section", "data-card": k },
+        h("h2", { class: "log-h2" },
+          h("button", { type: "button", class: "log-head log-warm-head", "aria-expanded": String(isOpen), "data-fid": `${k}-head`, onclick: () => toggleBlock(section, k) },
+            h("span", { class: "log-head-text" }, h("span", { class: "log-name log-section-name" }, section.title)),
+            all ? h("span", { class: "log-status log-status-done" }, icon("check"), "Done") : h("span", { class: "log-status num" }, `${nDone} of ${section.entries.length}`))),
+        isOpen && h("ul", { class: "log-warm-list" }, section.entries.map((e, i) => warmRow(section, e, i))));
+    }
     const notes = [];
     if (section.type === "pair" && section.entries.length >= 2) notes.push("Do these in any order: alternate them or finish one first.");
     if ((section.type === "pair" || section.type === "straight") && section.restSec > 0) notes.push(`Rest about ${section.restSec} s between sets.`);
@@ -295,14 +380,54 @@ export async function render(root, ctx) {
     const rounds = draft.rounds[bi] ?? 0;
     return h("section", { class: "log-section" },
       h("h2", null, section.title),
-      notes.length ? h("p", { class: "muted small log-note" }, notes.join(" ")) : null,
-      section.minutes != null && timerButton(`s:${bi}`, section.minutes * 60, `Countdown, ${section.minutes} minutes`, `s${bi}-timer`),
+      isOpen && notes.length ? h("p", { class: "muted small log-note" }, notes.join(" ")) : null,
+      isOpen && section.minutes != null && timerButton(`s:${bi}`, section.minutes * 60, `Countdown, ${section.minutes} minutes`, `s${bi}-timer`),
       h("div", { class: "log-cards" }, section.entries.map((e, i) => card(section, e, i))),
-      section.type === "rounds" && h("div", { class: "card log-card log-rounds" },
+      isOpen && section.type === "rounds" && h("div", { class: "card log-card log-rounds" },
         h("h3", null, "Rounds done"),
         stepper("Rounds done", String(rounds), ["One less round", "One more round"],
           () => change(setRounds(draft, bi, Math.max(0, rounds - 1)), `r${bi}-less`),
           () => change(setRounds(draft, bi, rounds + 1), `r${bi}-more`), `r${bi}`, rounds <= 0)));
+  }
+
+  // Open a block from a chip or after one finishes: scroll its card to just under the strip and move focus to its header.
+  function jumpTo(blockIndex, entryIndex, focus = true) {
+    const sec = sections.find((s) => s.blockIndex === blockIndex);
+    if (!sec) return;
+    const k = cardKey(sec, entryIndex);
+    const card_ = page.querySelector(`[data-card="${k}"]`);
+    if (!card_) return;
+    card_.scrollIntoView({ block: "start", behavior: "auto" });
+    if (focus) card_.querySelector(".log-head")?.focus({ preventScroll: true });
+  }
+
+  function onChip(chip) {
+    openBlock = chip.blockIndex;
+    activeKey = chip.key;
+    draw();
+    jumpTo(chip.blockIndex, chip.entryIndex);
+  }
+
+  function chipsNav() {
+    const chips = chipList(sections, draft, data.exercisesById);
+    const active = activeChipKey(chips, openBlock, activeKey);
+    const prevLeft = chipRow ? chipRow.scrollLeft : 0;
+    chipRow = h("nav", { class: "log-chips", "aria-label": "Exercises" }, chips.map((c) =>
+      h("button", { type: "button", class: `log-chip${c.done ? " log-chip-done" : ""}`, "data-chip": c.key, "aria-current": c.key === active ? "true" : null, onclick: () => onChip(c) },
+        c.done && icon("check"),
+        h("span", { class: "log-chip-label" }, c.label),
+        c.done && h("span", { class: "log-sr" }, "done"))));
+    chipRow.scrollLeft = prevLeft;
+    return chipRow;
+  }
+
+  // Keep the current chip inside the visible part of the row (by scrolling the row only, never the page).
+  function revealChip() {
+    const cur = chipRow?.querySelector('[aria-current="true"]');
+    if (!cur) return;
+    const left = cur.offsetLeft - chipRow.offsetLeft;
+    if (left < chipRow.scrollLeft) chipRow.scrollLeft = left - 8;
+    else if (left + cur.offsetWidth > chipRow.scrollLeft + chipRow.clientWidth) chipRow.scrollLeft = left + cur.offsetWidth - chipRow.clientWidth + 8;
   }
 
   // ---- the page ----
@@ -310,13 +435,17 @@ export async function render(root, ctx) {
     if (!alive) return;
     const y = window.scrollY;
     const { done, total } = progress(sections, draft);
+    const strip = h("div", { class: "log-strip" },
+      h("p", { class: "log-strip-text num" }, total ? `${done} of ${total} sets` : "Count your rounds below"),
+      bar(done, total, "Workout progress"),
+      allTicked(sections, draft)
+        ? h("button", { type: "button", class: "btn btn-primary btn-block log-finish-top", id: "log-finish-top", disabled: finishing, onclick: onFinish }, "Finish workout")
+        : chipsNav());
     clear(page);
     page.append(
       h("a", { class: "back", href: "#/today" }, icon("back"), "Today"),
       h("h1", null, workout.name),
-      h("div", { class: "log-strip" },
-        h("p", { class: "log-strip-text num" }, total ? `${done} of ${total} sets` : "Count your rounds below"),
-        bar(done, total, "Workout progress")),
+      strip,
       ...sections.map(sectionView),
       h("div", { class: "log-end" },
         saveFailed && h("p", { class: "muted" }, "Could not save the workout. Nothing is lost: it is still kept on this device."),
@@ -324,6 +453,8 @@ export async function render(root, ctx) {
           saveFailed ? "Try again" : "Finish workout"),
         h("button", { type: "button", class: "btn btn-quiet btn-block", id: "log-discard", onclick: onDiscard }, "Discard workout")));
     window.scrollTo(0, y);
+    page.style.setProperty("--log-strip-h", `${strip.offsetHeight}px`);
+    revealChip();
     if (focusId) page.querySelector(`[data-fid="${focusId}"]`)?.focus({ preventScroll: true });
     focusId = null;
   }

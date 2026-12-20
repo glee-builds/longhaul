@@ -23,3 +23,9 @@
 .today-refresh .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .today-refresh:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .today-refresh:disabled { opacity: .6; cursor: default; }
+
+.today-compact-meta { margin: 0; font-size: 15px; }
+.today-compact-actions { display: flex; align-items: center; gap: var(--s2); }
+.today-start { flex: 1; min-height: 48px; white-space: nowrap; }
+.today-plan { flex: none; min-height: 48px; padding: 8px 10px; white-space: nowrap; }
+.today-start:disabled { opacity: .6; }

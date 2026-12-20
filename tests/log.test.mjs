@@ -6,7 +6,7 @@ import * as state from '../src/state.js';
 import {
   EFFORT_CHOICES, suggestion, shortHint, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, adoptDraft,
-  buildSections, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS,
+  buildSections, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS,
 } from '../src/engine/log.js';
 
 const exercises = {
@@ -491,4 +491,51 @@ test('swapExercise: slot ids and name use the new lift, ticked sets are cleared,
   assert.equal(buildSections(cw, cById, d)[0].entries[0].exerciseId, 'sq');
   // a swap to an unknown exercise is ignored
   assert.equal(buildSections(cw, cById, { swaps: { '0:sq': 'gone' } })[0].entries[0].exerciseId, 'sq');
+});
+
+test('jump chips: one for the warm-up, one per lift or move between, one for the cool-down', () => {
+  const chips = chipList(sections, fresh(), exercises);
+  assert.deepEqual(chips.map((c) => c.key), ['0', '1-0', '1-1', '2-0', '3-0', '3-1', '3-2', '4-0', '4-1', '5']);
+  assert.equal(chips[0].label, 'Warm-up');
+  assert.equal(chips.at(-1).label, 'Cool-down');
+  assert.ok(chips.every((c) => !c.done));
+});
+
+test('chips turn done when their sets are ticked; the warm-up chip needs the whole warm-up', () => {
+  let d = fresh();
+  for (const slot of entry(1, 'squat').slots) d = toggleSlot(d, entry(1, 'squat'), slot);
+  let chips = chipList(sections, d, exercises);
+  assert.equal(chips.find((c) => c.key === '1-0').done, true);
+  assert.equal(chips.find((c) => c.key === '1-1').done, false);
+  d = toggleSlot(d, entry(0, 'cat'), entry(0, 'cat').slots[0]);
+  assert.equal(chipList(sections, d, exercises)[0].done, false);
+  d = toggleSlot(d, entry(0, 'bird'), entry(0, 'bird').slots[0]);
+  assert.equal(chipList(sections, d, exercises)[0].done, true);
+});
+
+test('which block opens: the first with work left, then the next after one finishes', () => {
+  let d = fresh();
+  assert.equal(firstOpenBlock(sections, d), 0);
+  for (const e of sections[0].entries) d = toggleSlot(d, e, e.slots[0]);
+  assert.equal(sectionDone(sections[0], d), true);
+  assert.equal(firstOpenBlock(sections, d), 1);
+  assert.equal(nextOpenBlock(sections, d, sections[0]), 1);
+  assert.equal(nextOpenBlock(sections, d, sections[5]), null);
+  d = setRounds(d, 4, 1);
+  assert.equal(sectionDone(sections[4], d), true);
+});
+
+test('activeChipKey keeps the wanted chip only while its block is open', () => {
+  const chips = chipList(sections, fresh(), exercises);
+  assert.equal(activeChipKey(chips, 1, '1-1'), '1-1');
+  assert.equal(activeChipKey(chips, 2, '1-1'), '2-0');
+  assert.equal(activeChipKey(chips, 1, null), '1-0');
+  assert.equal(activeChipKey(chips, null, '1-1'), null);
+});
+
+test('allTicked is true only when every set is ticked', () => {
+  let d = fresh();
+  assert.equal(allTicked(sections, d), false);
+  for (const s of sections) for (const e of s.entries) for (const slot of e.slots) if (!d.log?.[slot]) d = toggleSlot(d, e, slot);
+  assert.equal(allTicked(sections, d), true);
 });
