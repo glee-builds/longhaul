@@ -101,14 +101,29 @@ export const draftSteps = (draft, restScale, weightOf) => ({
   restScale, liftOrder: draft.liftOrder ?? 'alternate', effort: !!draft.liftOrder, loadOf: weightOf,
 });
 
-// Reps the lifter logged for each set of exerciseId the last time it was done (warm-up sets left out), or [].
-export function lastReps(sessions, exerciseId) {
+// The sets ({ reps, weight }) the lifter logged for exerciseId the last time it was done (warm-ups left out), or [].
+export function lastSets(sessions, exerciseId) {
+  const mine = (s) => (s.sets ?? []).filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null);
   let best = null;
   for (const s of sessions) {
-    if (s.deleted || !(s.sets ?? []).some((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null)) continue;
+    if (s.deleted || !mine(s).length) continue;
     if (!best || new Date(s.date) > new Date(best.date)) best = s;
   }
-  return best ? best.sets.filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null).map((x) => x.reps) : [];
+  return best ? mine(best).map((x) => ({ reps: x.reps, weight: x.weight ?? null })) : [];
+}
+
+export const lastReps = (sessions, exerciseId) => lastSets(sessions, exerciseId).map((s) => s.reps);
+
+// The weight change worked out for exerciseId in the latest session that has one ({ exerciseId, from, to, change,
+// reason, date }), or null.
+export function lastChange(sessions, exerciseId) {
+  let best = null;
+  for (const s of sessions) {
+    if (s.deleted || !(s.changes ?? []).some((c) => c.exerciseId === exerciseId)) continue;
+    if (!best || new Date(s.date) > new Date(best.date)) best = s;
+  }
+  const c = best?.changes.find((x) => x.exerciseId === exerciseId);
+  return c ? { ...c, date: best.date } : null;
 }
 
 // ---- draft (the workout in progress, kept in localStorage) ----

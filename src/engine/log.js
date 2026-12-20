@@ -48,11 +48,15 @@ export function logPlan(workout, exercisesById) {
   });
 }
 
-// The reps set n (1-based) starts at: last time's reps for that set, capped at the top of the range.
-export function startReps(reps, n, last = []) {
+// The reps set n (1-based) starts at. last: [{ reps, weight }] per set from last time.
+// Last time's reps for that set (or the last one logged), capped at the top of the range, but only when
+// today's weight is not heavier than that set's weight; otherwise, and with no history, the bottom of the range.
+export function startReps(reps, n, last = [], weight = null) {
   if (!reps) return null;
   const prev = last[n - 1] ?? last[last.length - 1];
-  return prev == null ? reps[0] : Math.min(prev, reps[1]);
+  if (prev == null || prev.reps == null) return reps[0];
+  if (prev.weight != null && weight != null && weight > prev.weight) return reps[0];
+  return Math.min(prev.reps, reps[1]);
 }
 
 export const currentWeight = (draft, exerciseId) =>
@@ -63,10 +67,43 @@ export function slotValues(entry, slot, draft, last = []) {
   const logged = draft.log?.[slot];
   const edited = draft.edits?.[slot];
   const n = entry.slots.indexOf(slot) + 1;
-  const reps = entry.reps == null ? null : (logged?.reps ?? edited?.reps ?? startReps(entry.reps, n, last));
   const weight = !entry.weighted || entry.reps == null ? null
     : (logged?.weight ?? edited?.weight ?? currentWeight(draft, entry.exerciseId));
+  const reps = entry.reps == null ? null : (logged?.reps ?? edited?.reps ?? startReps(entry.reps, n, last, weight));
   return { reps, weight, done: !!logged };
+}
+
+const fmt = (lb) => String(Math.round(lb * 100) / 100);
+
+// The weight to suggest for a lift and why, or null when there is nothing to suggest.
+// planned: draft.weights[exerciseId]; change: state.lastChange(...) or null.
+export function suggestion(entry, planned, change, last = []) {
+  if (!entry.weighted || !entry.reps || planned?.weight == null) return null;
+  const headline = `Suggested: ${fmt(planned.weight)} lb`;
+  let reason;
+  if (planned.eased) reason = 'A little lighter after time away.';
+  else if (entry.loadFactor != null) reason = 'A lighter day on purpose.';
+  else if (planned.source === 'history' && change && change.to === planned.weight) {
+    if (change.change === 'up') reason = `Up from ${fmt(change.from)} lb. ${change.reason}`;
+    else if (change.change === 'down') reason = `Down from ${fmt(change.from)} lb. ${change.reason}`;
+    else reason = `Same as last time. ${change.reason}`;
+  } else if (planned.source === 'history') reason = 'Your working weight.';
+  else if (planned.source === 'similar') reason = 'A cautious start, based on your similar lifts.';
+  else reason = 'A starting point. Change it if it feels off.';
+  return { headline, reason };
+}
+
+// After a set that fell short of the bottom of the range with sets still to do: the next set to offer
+// a lighter weight for, { slot, reps, weight } (reps and weight of the short set), or null.
+export function shortHint(entry, draft) {
+  if (!entry.weighted || !entry.reps) return null;
+  let lastLogged = -1;
+  entry.slots.forEach((s, i) => { if (draft.log?.[s]) lastLogged = i; });
+  if (lastLogged < 0) return null;
+  const hit = draft.log[entry.slots[lastLogged]];
+  if (hit.reps == null || hit.reps >= entry.reps[0]) return null;
+  const next = entry.slots.slice(lastLogged + 1).find((s) => !draft.log?.[s]);
+  return next ? { slot: next, reps: hit.reps, weight: hit.weight } : null;
 }
 
 // Ticks a set on, or off again (its numbers stay on the row).

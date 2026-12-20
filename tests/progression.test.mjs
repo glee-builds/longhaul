@@ -6,11 +6,41 @@ const EQ = { handleLb: 7.5, platePairs: { '1.25': 2, '2.5': 2, '5': 2, '10': 2 }
 const reps = (...r) => r.map((n) => ({ reps: n }));
 const next = (weight, sets, effort) => nextWeight({ weight, repRange: [8, 12], sets, equipment: EQ, effort });
 
-test('nextWeight: every set at the top with no answer holds (a plain Done never raises)', () => {
+const withW = (w, ...r) => r.map((n) => ({ reps: n, weight: w }));
+
+test('nextWeight: topping out raises with no answer and with About right', () => {
   const r = next(20, reps(12, 12, 12));
+  assert.deepEqual([r.weight, r.change, r.reason], [22.5, 'up', 'Every set reached 12 reps.']);
+  assert.equal(next(20, reps(12, 13, 12), 'right').change, 'up');
+});
+
+test('nextWeight: Hard never raises, even when topped out', () => {
+  const r = next(20, reps(12, 12, 12), 'hard');
   assert.deepEqual([r.weight, r.change], [20, 'hold']);
-  assert.equal(next(20, reps(12, 13, 12), 'right').change, 'hold');
-  assert.equal(next(20, reps(12, 12, 12), 'hard').change, 'hold');
+});
+
+test('nextWeight: one set short of the top holds with the Reach reason', () => {
+  const r = next(20, reps(12, 11, 12));
+  assert.deepEqual([r.weight, r.change, r.reason], [20, 'hold', 'Reach 12 reps on every set to go up.']);
+});
+
+test('nextWeight: a fixed rep count never raises without Easy', () => {
+  const fixed = (sets, effort) => nextWeight({ weight: 20, repRange: [8, 8], sets, equipment: EQ, effort });
+  const r = fixed(reps(8, 8, 8));
+  assert.deepEqual([r.weight, r.change, r.reason], [20, 'hold', 'Tap Easy to go up.']);
+  assert.equal(fixed(reps(8, 8, 8), 'right').change, 'hold');
+  assert.equal(fixed(reps(8, 8, 8), 'easy').change, 'up');
+});
+
+test('nextWeight: sets at a lighter weight than the working weight are ignored for topping out', () => {
+  const sets = [...withW(17.5, 12), ...withW(20, 12, 12)];
+  assert.equal(next(20, sets).change, 'up');
+  assert.equal(next(20, [...withW(17.5, 12, 12), ...withW(20, 12, 9)]).change, 'hold');
+  assert.equal(next(20, [...withW(17.5, 12, 12), ...withW(20, 12)]).change, 'hold', 'only one set at 20');
+});
+
+test('nextWeight: fewer than 2 sets never tops out', () => {
+  assert.equal(next(20, reps(12)).change, 'hold');
 });
 
 test('nextWeight: Easy goes up one step, whatever the reps', () => {

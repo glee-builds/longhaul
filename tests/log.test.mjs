@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createStore, memoryBackend } from '../src/store.js';
 import * as state from '../src/state.js';
 import {
-  EFFORT_CHOICES, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
+  EFFORT_CHOICES, suggestion, shortHint, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, adoptDraft,
 } from '../src/engine/log.js';
 
@@ -82,14 +82,19 @@ test('logPlan: unknown exercise and block type throw', () => {
   assert.throws(() => logPlan({ blocks: [{ type: 'weird', rounds: 1, items: [] }] }, exercises), /Unknown block type: weird/);
 });
 
-test('startReps: history, cap, and none', () => {
+test('startReps: history, cap, heavier weight, and none', () => {
+  const L = [{ reps: 10, weight: 20 }, { reps: 9, weight: 20 }];
   assert.equal(startReps(R, 1), 8);
   assert.equal(startReps(R, 2, []), 8);
-  assert.equal(startReps(R, 1, [10, 9]), 10);
-  assert.equal(startReps(R, 2, [10, 9]), 9);
-  assert.equal(startReps(R, 3, [10, 9]), 9); // past the history: the last set
-  assert.equal(startReps(R, 1, [20]), 12); // capped
-  assert.equal(startReps(null, 1, [5]), null);
+  assert.equal(startReps(R, 1, L, 20), 10);
+  assert.equal(startReps(R, 2, L, 20), 9);
+  assert.equal(startReps(R, 3, L, 20), 9); // past the history: the last set
+  assert.equal(startReps(R, 1, [{ reps: 20, weight: 20 }], 20), 12); // capped
+  assert.equal(startReps(R, 1, L, 17.5), 10); // lighter than last time: history holds
+  assert.equal(startReps(R, 1, L, 22.5), 8); // heavier than last time: the bottom of the range
+  assert.equal(startReps(R, 1, [{ reps: 10, weight: null }], 22.5), 10); // no weight on record
+  assert.equal(startReps(R, 1, L, null), 10);
+  assert.equal(startReps(null, 1, [{ reps: 5, weight: 20 }]), null);
 });
 
 test('currentWeight: override, then plan, then null', () => {
@@ -103,7 +108,7 @@ test('slotValues: defaults, holds, bodyweight, logged and edited win', () => {
   const sq = entry(1, 'squat');
   const d = fresh();
   assert.deepEqual(slotValues(sq, sq.slots[0], d), { reps: 8, weight: 20, done: false });
-  assert.deepEqual(slotValues(sq, sq.slots[1], d, [10, 9, 8]), { reps: 9, weight: 20, done: false });
+  assert.deepEqual(slotValues(sq, sq.slots[1], d, [10, 9, 8].map((r) => ({ reps: r, weight: 20 }))), { reps: 9, weight: 20, done: false });
   assert.deepEqual(slotValues(entry(0, 'cat'), 'b0:cat:1', d), { reps: null, weight: null, done: false });
   assert.deepEqual(slotValues(entry(0, 'bird'), 'b0:bird:1', d), { reps: 8, weight: null, done: false });
   const e = { ...d, edits: { [sq.slots[0]]: { reps: 5 } } };
@@ -113,16 +118,17 @@ test('slotValues: defaults, holds, bodyweight, logged and edited win', () => {
 });
 
 test('toggleSlot: on logs the row values, off restores the row; no mutation', () => {
+  const L10 = [{ reps: 10, weight: 20 }];
   const sq = entry(1, 'squat');
   const d = fresh();
   const frozen = JSON.stringify(d);
-  const on = toggleSlot(d, sq, sq.slots[0], [10]);
+  const on = toggleSlot(d, sq, sq.slots[0], L10);
   assert.equal(JSON.stringify(d), frozen);
   assert.deepEqual(on.log[sq.slots[0]], { reps: 10, weight: 20 });
-  assert.equal(slotValues(sq, sq.slots[0], on, [10]).done, true);
-  const off = toggleSlot(on, sq, sq.slots[0], [10]);
+  assert.equal(slotValues(sq, sq.slots[0], on, L10).done, true);
+  const off = toggleSlot(on, sq, sq.slots[0], L10);
   assert.equal(off.log[sq.slots[0]], undefined);
-  assert.deepEqual(slotValues(sq, sq.slots[0], off, [10]), { reps: 10, weight: 20, done: false });
+  assert.deepEqual(slotValues(sq, sq.slots[0], off, L10), { reps: 10, weight: 20, done: false });
   assert.deepEqual(off.edits[sq.slots[0]], { reps: 10, weight: 20 });
 });
 
@@ -292,4 +298,45 @@ test('integration: logged sets are what finishSession saves', async () => {
   assert.deepEqual(session.sets, sets);
   assert.deepEqual(session.sets.map((s) => s.reps), [null, 8, 12]);
   assert.equal((await store.get('sessions', 'sess-1')).sets.length, 3);
+});
+
+test('slotValues: a heavier weight than last time starts at the bottom of the range', () => {
+  const sq = entry(1, 'squat');
+  const d = { ...fresh(), overrides: { squat: 25 } };
+  assert.equal(slotValues(sq, sq.slots[0], d, [{ reps: 12, weight: 20 }]).reps, 8);
+});
+
+test('suggestion: null cases and each reason', () => {
+  const e = { weighted: true, reps: [8, 12], loadFactor: null };
+  const p = (o) => ({ weight: 20, source: 'history', eased: false, ...o });
+  assert.equal(suggestion({ ...e, weighted: false }, p(), null), null);
+  assert.equal(suggestion({ ...e, reps: null }, p(), null), null);
+  assert.equal(suggestion(e, p({ weight: null }), null), null);
+  assert.equal(suggestion(e, undefined, null), null);
+  assert.equal(suggestion(e, p(), null).headline, 'Suggested: 20 lb');
+  assert.equal(suggestion(e, p({ weight: 22.5 }), null).headline, 'Suggested: 22.5 lb');
+  assert.equal(suggestion(e, p({ eased: true }), null).reason, 'A little lighter after time away.');
+  assert.equal(suggestion({ ...e, loadFactor: 0.8 }, p(), null).reason, 'A lighter day on purpose.');
+  const ch = (change, from, to) => ({ from, to, change, reason: 'Why.' });
+  assert.equal(suggestion(e, p({ weight: 22.5 }), ch('up', 20, 22.5)).reason, 'Up from 20 lb. Why.');
+  assert.equal(suggestion(e, p({ weight: 17.5 }), ch('down', 20, 17.5)).reason, 'Down from 20 lb. Why.');
+  assert.equal(suggestion(e, p(), ch('hold', 20, 20)).reason, 'Same as last time. Why.');
+  assert.equal(suggestion(e, p(), ch('up', 17.5, 20.5)).reason, 'Your working weight.', 'change does not match');
+  assert.equal(suggestion(e, p(), null).reason, 'Your working weight.');
+  assert.equal(suggestion(e, p({ source: 'similar' }), null).reason, 'A cautious start, based on your similar lifts.');
+  for (const source of ['hint', 'ask', 'none']) {
+    assert.equal(suggestion(e, p({ source }), null).reason, 'A starting point. Change it if it feels off.');
+  }
+});
+
+test('shortHint: offers the next unlogged set after a short one', () => {
+  const sq = entry(1, 'squat');
+  const [s1, s2] = sq.slots;
+  const base = fresh();
+  assert.equal(shortHint(sq, base), null, 'nothing logged');
+  assert.deepEqual(shortHint(sq, { ...base, log: { [s1]: { reps: 6, weight: 20 } } }), { slot: s2, reps: 6, weight: 20 });
+  assert.equal(shortHint(sq, { ...base, log: { [s1]: { reps: 8, weight: 20 } } }), null, 'at the bottom is not short');
+  const all = Object.fromEntries(sq.slots.map((s) => [s, { reps: 5, weight: 20 }]));
+  assert.equal(shortHint(sq, { ...base, log: all }), null, 'no later unlogged set');
+  assert.equal(shortHint(entry(0, 'cat'), base), null);
 });

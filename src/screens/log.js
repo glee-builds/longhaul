@@ -6,7 +6,7 @@ import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
 import { repsText, plural } from "./programs.js";
 import {
   EFFORT_CHOICES, logPlan, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
-  entryDone, progress, setsFromLog,
+  entryDone, progress, setsFromLog, suggestion, shortHint,
 } from "../engine/log.js";
 import { keepAwake } from "../wake.js";
 
@@ -108,7 +108,13 @@ export async function render(root, ctx) {
     focusId = fid ?? null;
     draw();
   }
-  const last = (e) => state.lastReps(sessions, e.exerciseId);
+  const last = (e) => state.lastSets(sessions, e.exerciseId);
+  const lastText = (hist) => {
+    const same = hist.every((x) => x.weight === hist[0].weight);
+    const lb = (x) => (x.weight != null ? ` at ${fmtWeight(x.weight)} lb` : "");
+    return same ? `Last time: ${hist.map((x) => x.reps).join(", ")} reps${lb(hist[0])}`
+      : `Last time: ${hist.map((x) => `${x.reps}${lb(x)}`).join(", ")}`;
+  };
   const stepWeight = (e, w, dir) => {
     const from = w ?? snapDown(0, equipment);
     return dir > 0 ? stepUp(from, equipment) : stepDown(from, equipment);
@@ -169,16 +175,38 @@ export async function render(root, ctx) {
       : null;
     const w = currentWeight(draft, entry.exerciseId);
     const hist = last(entry);
+    const planned = draft.weights?.[entry.exerciseId];
+    const sug = suggestion(entry, planned, state.lastChange(sessions, entry.exerciseId), hist);
+    const moved = sug && w !== planned.weight;
+    const firstOpen = entry.slots.find((sl) => !draft.log?.[sl]);
     const weight = entry.weighted && h("div", { class: "log-weight" },
+      sug && !moved && h("p", { class: "log-suggest" }, "Suggested"),
       h("p", { class: "log-weight-line num" }, w == null ? "Choose a weight on a set below" : `${fmtWeight(w)} lb${ex?.loadType === "single" ? ", one dumbbell" : " each hand"}`),
       w != null && h("p", { class: "muted small" }, platesText(platesFor(w, equipment))),
-      hist.length ? h("p", { class: "muted small" }, `Last time: ${hist.join(", ")} reps`) : null);
+      sug && !moved && h("p", { class: "muted small" }, sug.reason),
+      moved && h("p", { class: "muted small" }, `Suggested was ${fmtWeight(planned.weight)} lb.`),
+      moved && firstOpen && h("button", { type: "button", class: "btn btn-quiet log-use", "data-fid": `${entry.exerciseId}-use`,
+        onclick: () => change(editSlot(draft, entry, firstOpen, { weight: planned.weight }), `${entry.exerciseId}-use`) }, "Use suggested"),
+      hist.length ? h("p", { class: "muted small" }, lastText(hist)) : null);
     const cues = h("div", { class: "log-guide" },
       ex?.tip && h("p", null, ex.tip),
       ex?.cues?.length ? h("ul", { class: "log-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
       tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)),
       h("a", { class: "log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more"));
     return { pics, weight, cues };
+  }
+
+  // After a set that fell short: offer a lighter weight for the next set.
+  function shortHintRow(entry) {
+    const hint = shortHint(entry, draft);
+    if (!hint || hint.weight == null) return null;
+    const lighter = stepDown(hint.weight, equipment);
+    if (!(lighter < hint.weight)) return null;
+    if (slotValues(entry, hint.slot, draft, last(entry)).weight !== hint.weight) return null;
+    return h("div", { class: "log-hint" },
+      h("p", { class: "muted small" }, `That fell short of ${entry.reps[0]}. Try ${fmtWeight(lighter)} lb next set?`),
+      h("button", { type: "button", class: "btn btn-quiet log-use", "data-fid": `${entry.exerciseId}-hint`,
+        onclick: () => change(editSlot(draft, entry, hint.slot, { weight: lighter }), `${entry.exerciseId}-hint`) }, `Use ${fmtWeight(lighter)} lb`));
   }
 
   function card(section, entry, ei) {
@@ -197,18 +225,19 @@ export async function render(root, ctx) {
         picture(ex, { size: "sm" }),
         h("span", { class: "log-head-text" },
           h("span", { class: "log-name" }, ex?.name ?? entry.exerciseId),
-          h("span", { class: "log-target muted" }, targetText(section, entry))),
+          h("span", { class: "log-target muted" }, targetText(section, entry) + (entry.weighted && entry.reps && currentWeight(draft, entry.exerciseId) != null ? ` · ${fmtWeight(currentWeight(draft, entry.exerciseId))} lb` : ""))),
         status),
       isOpen && h("div", { class: "log-body" },
         parts.pics, parts.weight,
         entry.slots.length ? h("ul", { class: "log-rows" }, entry.slots.map((slot, si) => setRow(section, entry, ei, slot, si))) : null,
+        shortHintRow(entry),
         entry.asks && done && h("div", { class: "log-effort" },
           h("p", { class: "log-effort-label" }, `How was ${ex?.name ?? "it"}?`),
           segmented(`How was ${ex?.name ?? "it"}?`, EFFORT_CHOICES, draft.effort?.[entry.exerciseId] ?? null, (v) => {
             draft = { ...draft, effort: { ...draft.effort, [entry.exerciseId]: v } };
             save();
           }),
-          h("p", { class: "muted small" }, "Optional. Easy means more weight next time.")),
+          h("p", { class: "muted small" }, "Optional. Easy raises the weight next time, Hard keeps it.")),
         parts.cues));
   }
 

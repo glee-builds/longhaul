@@ -102,3 +102,8 @@ button.log-vals { cursor: pointer; text-decoration: underline; text-decoration-c
 /* An open card shows the large pictures, so its small one steps aside; the cues sit under the set rows. */
 .log-head[aria-expanded="true"] .pic { display: none; }
 .log-guide { margin-top: var(--s3); }
+
+.log-suggest { font-size: 13px; font-weight: 700; color: var(--accent); }
+.log-use { min-height: 48px; margin-top: var(--s1); }
+.log-hint { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.log-hint p { margin: 0; }

@@ -108,7 +108,7 @@ export async function render(root, ctx) {
     bests.length ? h("h2", null, "New bests") : null,
     bests.length ? h("ul", { class: "card rows" }, bests.map((b) => row(b.exerciseId, `${fmtWeight(b.weight)} lb for ${b.reps} reps`, h("span", { class: "badge badge-completed" }, icon("check", "icon badge-icon"), "Best")))) : null,
     count >= FEW || changes.length ? h("h2", null, "Next time") : null,
-    changes.length ? h("p", { class: "muted summary-help" }, "How did each lift feel? Easy means more weight next time.") : null,
+    changes.length ? h("p", { class: "muted summary-help" }, "Weights follow your reps: reach the top of the range on every set and the weight goes up. Your answer here can override that.") : null,
     !count ? null : changes.length
       ? h("ul", { class: "card rows" }, changes.map(nextRow))
       : count < FEW ? h("p", { class: "muted" }, `Only ${plural(count, "lifting set")} logged this time.`)

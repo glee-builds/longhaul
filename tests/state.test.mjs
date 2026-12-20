@@ -154,12 +154,22 @@ test('planWorkout: lift order comes from settings and is kept on the draft', asy
   assert.equal(state.draftSteps({}, 1, () => null).effort, false, 'an old draft keeps its old steps');
 });
 
-test('a plain Done with no answer never raises the weight', async () => {
+test('no answer: reaching the top of a rep range raises, a fixed rep count holds, Hard holds', async () => {
   const store = fresh();
   await state.join(store, data, FBF, T0);
   const { result } = await session(store, day(1));
   assert.ok(result.changes.length > 0);
-  for (const c of result.changes) assert.equal(c.change, 'hold', c.exerciseId);
+  const workout = data.programsById[FBF].workouts[0];
+  const items = workout.blocks.flatMap((b) => b.items);
+  for (const c of result.changes) {
+    const [lo, hi] = items.find((it) => it.exerciseId === c.exerciseId).reps;
+    const sets = result.session.sets.filter((x) => x.exerciseId === c.exerciseId).length;
+    assert.equal(c.change, hi > lo && sets >= 2 ? 'up' : 'hold', c.exerciseId);
+  }
+  const hard = fresh();
+  await state.join(hard, data, FBF, T0);
+  const { result: r2 } = await session(hard, day(1), { effort: 'hard' });
+  for (const c of r2.changes) assert.equal(c.change, 'hold', c.exerciseId);
 });
 
 test('setEffort on the Summary changes the next weight and the saved working weight', async () => {
@@ -179,6 +189,24 @@ test('setEffort on the Summary changes the next weight and the saved working wei
 
 test('lastReps: the newest session that has the exercise, warm-ups and deleted sessions left out', () => {
   const set = (exerciseId, reps, warm) => ({ exerciseId, reps, ...(warm ? { warm } : {}) });
+
+test('lastSets: reps and weight per set from the newest session; lastChange: the newest recorded change', () => {
+  const set = (exerciseId, reps, weight, warm) => ({ exerciseId, reps, weight, ...(warm ? { warm } : {}) });
+  const ch = (exerciseId, to) => ({ exerciseId, from: 10, to, change: 'up', reason: 'r' });
+  const sessions = [
+    { date: day(1), sets: [set('a', 10, 20)], changes: [ch('a', 1)] },
+    { date: day(3), sets: [set('a', 5, 5, true), set('a', 8, 20), set('a', 7, 22.5), set('b', 12)], changes: [ch('a', 2)] },
+    { date: day(5), sets: [set('a', 3, 30)], changes: [ch('a', 3)], deleted: true },
+    { date: day(4), sets: [set('b', 6, 8)], changes: [ch('b', 4)] },
+  ];
+  assert.deepEqual(state.lastSets(sessions, 'a'), [{ reps: 8, weight: 20 }, { reps: 7, weight: 22.5 }]);
+  assert.deepEqual(state.lastSets(sessions, 'b'), [{ reps: 6, weight: 8 }]);
+  assert.deepEqual(state.lastSets(sessions, 'c'), []);
+  assert.equal(state.lastChange(sessions, 'a').to, 2);
+  assert.equal(state.lastChange(sessions, 'a').date, day(3));
+  assert.equal(state.lastChange(sessions, 'b').to, 4);
+  assert.equal(state.lastChange(sessions, 'c'), null);
+});
   const sessions = [
     { date: day(1), sets: [set('a', 10), set('a', 9)] },
     { date: day(3), sets: [set('a', 5, true), set('a', 8), set('a', 7), set('b', 12)] },

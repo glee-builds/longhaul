@@ -1,5 +1,6 @@
 import { h, clear, fmtWeight, picture, icon } from "../ui.js";
 import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
+import { suggestion } from "../engine/log.js";
 import { repsText, timedText, plural } from "./programs.js";
 
 const HEADINGS = { warmup: "Warm-up", cooldown: "Cool-down" };
@@ -30,6 +31,7 @@ export async function render(root, ctx) {
         h("a", { class: "btn btn-primary btn-block", href: "#/log" }, icon("play"), "Resume workout")));
     return;
   }
+  const sessions = await store.all("sessions");
   const plan = await state.planWorkout(store, data, ctx.now());
   if (!plan) { ctx.go("#/programs"); return; }
   const { equipment } = await state.getSettings(store);
@@ -56,13 +58,17 @@ export async function render(root, ctx) {
     const w = weightOf(id);
     const text = weightText(ex, w);
     const weighted = isWeighted(ex);
+    const sug = weighted && w != null && w === plan.weights[id]?.weight
+      ? suggestion({ weighted: true, reps: item.reps ?? null, loadFactor: item.loadFactor ?? null }, plan.weights[id], state.lastChange(sessions, id), state.lastSets(sessions, id))
+      : null;
     return h("li", { class: "ex" },
       h("div", { class: "item" },
         picture(ex, { size: "sm" }),
         h("div", { class: "item-body" },
           ex ? h("a", { class: "item-title ex-link", href: `#/exercise/${encodeURIComponent(id)}` }, ex.name) : h("span", { class: "item-title" }, id),
           h("span", { class: "item-sub" }, setsText(block, item, ex)),
-          text && h("span", { class: weighted ? `ex-weight${w == null ? " need" : ""}` : "item-sub" }, w == null && weighted ? "Needs a starting weight" : text)),
+          text && h("span", { class: weighted ? `ex-weight${w == null ? " need" : ""}` : "item-sub" }, w == null && weighted ? "Needs a starting weight" : text),
+          sug && h("span", { class: "item-sub" }, sug.reason)),
         weighted && w != null && h("button", { type: "button", class: "btn btn-quiet ex-change", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
       weighted && (w == null || open.has(id)) && stepper(id, ex));
   };
