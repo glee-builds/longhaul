@@ -22,6 +22,9 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+/* Quick repeated taps (the + and − on a set) must not trigger the phone's double-tap zoom. Pinch zoom still works. */
+html, body, button, a, .btn { touch-action: manipulation; }
+button, .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 18px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
