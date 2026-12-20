@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -148,17 +142,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -249,17 +237,11 @@
           "items": [
             {
               "exerciseId": "reverse-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "seated-shoulder-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -353,17 +335,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "renegade-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },

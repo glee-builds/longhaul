@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -165,17 +153,11 @@
           "items": [
             {
               "exerciseId": "reverse-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "arnold-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -186,17 +168,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "half-kneeling-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -283,17 +259,11 @@
           "items": [
             {
               "exerciseId": "lateral-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "single-arm-shoulder-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -304,17 +274,11 @@
           "items": [
             {
               "exerciseId": "b-stance-rdl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },

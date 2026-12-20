@@ -50,17 +50,11 @@
           "items": [
             {
               "exerciseId": "arnold-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "reverse-fly",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -71,10 +65,7 @@
           "items": [
             {
               "exerciseId": "lateral-raise",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "prone-y-raise",
@@ -153,17 +144,11 @@
           "items": [
             {
               "exerciseId": "lateral-raise",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "reverse-fly",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -174,17 +159,11 @@
           "items": [
             {
               "exerciseId": "front-raise",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-shrug",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -256,17 +235,11 @@
           "items": [
             {
               "exerciseId": "arnold-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-shrug",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -277,10 +250,7 @@
           "items": [
             {
               "exerciseId": "front-raise",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "prone-y-raise",

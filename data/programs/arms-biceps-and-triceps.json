@@ -50,17 +50,11 @@
           "items": [
             {
               "exerciseId": "db-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "skull-crusher",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -71,17 +65,11 @@
           "items": [
             {
               "exerciseId": "hammer-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "tricep-extension",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -150,17 +138,11 @@
           "items": [
             {
               "exerciseId": "close-grip-db-press",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "incline-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -171,17 +153,11 @@
           "items": [
             {
               "exerciseId": "tricep-kickback",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "reverse-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -257,10 +233,7 @@
             },
             {
               "exerciseId": "zottman-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -271,17 +244,11 @@
           "items": [
             {
               "exerciseId": "skull-crusher",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "concentration-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },

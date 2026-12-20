@@ -250,7 +250,7 @@
         "Sit down between your knees",
         "Mistake: heels lifting or chest dropping"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "db-goblet-squat-start.webp",
         "db-goblet-squat-peak.webp"
@@ -275,7 +275,7 @@
         "Lower to chest level with control",
         "Mistake: flaring elbows wide"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "db-bench-press-start.webp",
         "db-bench-press-peak.webp"
@@ -299,7 +299,7 @@
         "Dumbbells slide down your legs",
         "Mistake: rounding your back"
       ],
-      "startHint": 12.5,
+      "startHint": 20,
       "images": [
         "dumbbell-romanian-deadlift-start.webp",
         "dumbbell-romanian-deadlift-peak.webp"
@@ -324,7 +324,7 @@
         "Pull the elbow toward your hip",
         "Mistake: twisting your torso"
       ],
-      "startHint": 12.5,
+      "startHint": 20,
       "images": [
         "single-arm-db-row-start.webp",
         "single-arm-db-row-peak.webp"
@@ -348,7 +348,7 @@
         "Push the floor away to stand",
         "Mistake: rounding or jerking up"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "dumbbell-deadlift-start.webp",
         "dumbbell-deadlift-peak.webp"
@@ -373,7 +373,7 @@
         "Press up and slightly in",
         "Mistake: arching your lower back"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "seated-db-press-start.webp",
         "seated-db-press-peak.webp"
@@ -398,7 +398,7 @@
         "Lower straight down",
         "Mistake: front knee caving in"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "bulgarian-split-squat-start.webp",
         "bulgarian-split-squat-peak.webp"
@@ -424,7 +424,7 @@
         "Pull elbows toward your hips",
         "Mistake: lifting your chest off"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "chest-supported-db-row-start.webp",
         "chest-supported-db-row-peak.webp"
@@ -448,7 +448,7 @@
         "Front heel stays planted",
         "Mistake: leaning forward"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "reverse-lunge-start.webp",
         "reverse-lunge-peak.webp"
@@ -473,7 +473,7 @@
         "Press up over your upper chest",
         "Mistake: bouncing at the bottom"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "incline-db-press-start.webp",
         "incline-db-press-peak.webp"
@@ -499,7 +499,7 @@
         "Drive through your heels",
         "Mistake: arching at the top"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "dumbbell-hip-thrust-start.webp",
         "dumbbell-hip-thrust-peak.webp"
@@ -523,7 +523,7 @@
         "Pull elbows toward your hips",
         "Mistake: standing up as you pull"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "bent-over-db-row-start.webp",
         "bent-over-db-row-peak.webp"
@@ -548,7 +548,7 @@
         "Stand tall at the top",
         "Mistake: pushing off the back foot"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "step-ups-start.webp",
         "step-ups-peak.webp"
@@ -572,7 +572,7 @@
         "Lower behind your head",
         "Mistake: elbows flaring wide"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "overhead-tricep-extension-start.webp",
         "overhead-tricep-extension-peak.webp"
@@ -598,7 +598,7 @@
         "Drive through your heel",
         "Mistake: hips twisting open"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "single-leg-hip-thrust-start.webp",
         "single-leg-hip-thrust-peak.webp"
@@ -622,7 +622,7 @@
         "Lower slowly",
         "Mistake: swinging your torso"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "bicep-curl-start.webp",
         "bicep-curl-peak.webp"
@@ -646,7 +646,7 @@
         "Lower until elbows touch the floor",
         "Mistake: flaring elbows wide"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "dumbbell-floor-press-start.webp",
         "dumbbell-floor-press-peak.webp"
@@ -670,7 +670,7 @@
         "Sit back, other leg straight",
         "Mistake: knee caving inward"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "side-lunge-start.webp",
         "side-lunge-peak.webp"
@@ -694,7 +694,7 @@
         "Finish with arms overhead",
         "Mistake: arching your lower back"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "arnold-press-start.webp",
         "arnold-press-peak.webp"
@@ -718,7 +718,7 @@
         "Squeeze glutes to lift",
         "Mistake: arching your lower back"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "glute-bridge-start.webp",
         "glute-bridge-peak.webp"
@@ -742,7 +742,7 @@
         "Open arms to shoulder height",
         "Mistake: swinging the weights"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "dumbbell-reverse-fly-start.webp",
         "dumbbell-reverse-fly-peak.webp"
@@ -766,7 +766,7 @@
         "Dumbbells slide down the front leg",
         "Mistake: rounding your back or hopping the back foot"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "double-db-kickstand-deadlift-start.webp",
         "double-db-kickstand-deadlift-peak.webp"
@@ -873,7 +873,7 @@
         "Ribs down, torso stays square",
         "Mistake: twisting toward the pressing arm"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "single-arm-dumbbell-bench-press-start.webp",
         "single-arm-dumbbell-bench-press-peak.webp"
@@ -897,7 +897,7 @@
         "Press straight up beside your ear",
         "Mistake: leaning back or to the side"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "one-arm-dumbbell-shoulder-press-start.webp",
         "one-arm-dumbbell-shoulder-press-peak.webp"
@@ -921,7 +921,7 @@
         "Spine stays flat, hips stay square",
         "Mistake: rounding your back or opening your hips"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "one-arm-single-leg-dumbbell-romanian-deadlift-start.webp",
         "one-arm-single-leg-dumbbell-romanian-deadlift-peak.webp"
@@ -945,7 +945,7 @@
         "Walk with short, steady steps",
         "Mistake: leaning toward the dumbbell"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "suitcase-carry-main.webp"
       ]
@@ -969,7 +969,7 @@
         "Lower with control, then switch",
         "Mistake: twisting or lifting your hips"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "incline-db-press-start.webp",
         "incline-db-press-peak.webp"
@@ -993,7 +993,7 @@
         "Press straight up, ribs down",
         "Mistake: leaning back to press"
       ],
-      "startHint": 7.5
+      "startHint": 10
     },
     {
       "id": "half-kneeling-row",
@@ -1013,7 +1013,7 @@
         "Pull the elbow toward your hip",
         "Mistake: twisting your torso"
       ],
-      "startHint": 12.5
+      "startHint": 20
     },
     {
       "id": "single-leg-glute-bridge",
@@ -1055,7 +1055,7 @@
         "Lower slowly",
         "Mistake: swinging your torso"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "bicep-curl-start.webp",
         "bicep-curl-peak.webp"
@@ -1079,7 +1079,7 @@
         "Short steady steps, eyes forward",
         "Mistake: shrugging or leaning back"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "dumbbell-farmers-walk-main.webp"
       ]
@@ -1102,7 +1102,7 @@
         "Short steady steps",
         "Mistake: leaning back as you walk"
       ],
-      "startHint": 10
+      "startHint": 15
     },
     {
       "id": "overhead-carry",
@@ -1122,7 +1122,7 @@
         "Ribs down, walk tall",
         "Mistake: leaning back to hold it up"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "db-overhead-carry-main.webp"
       ]
@@ -1146,7 +1146,7 @@
         "Row the elbow to your hip, hips stay square",
         "Mistake: hips twisting open as you pull"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "renegade-row-start.webp",
         "renegade-row-peak.webp"
@@ -1170,7 +1170,7 @@
         "Land softly with knees bent",
         "Mistake: landing stiff-legged or with knees caving in"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "jump-squat-start.webp",
         "jump-squat-peak.webp"
@@ -1194,7 +1194,7 @@
         "Drive up with your legs and press overhead",
         "Mistake: leaning back or arching"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "dumbbell-push-press-start.webp",
         "dumbbell-push-press-peak.webp"
@@ -1218,7 +1218,7 @@
         "Stand and press overhead in one move",
         "Mistake: heels lifting or arching your back"
       ],
-      "startHint": 7.5
+      "startHint": 10
     },
     {
       "id": "db-snatch",
@@ -1238,7 +1238,7 @@
         "Punch up and lock the arm overhead",
         "Mistake: pulling with your back or arm only"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "dumbbell-snatch-start.webp",
         "dumbbell-snatch-peak.webp"
@@ -1262,7 +1262,7 @@
         "Snap your hips forward to float it to chest height",
         "Mistake: squatting it or rounding your back"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "one-arm-dumbbell-swing-start.webp",
         "one-arm-dumbbell-swing-peak.webp"
@@ -1776,7 +1776,7 @@
         "Curl up without swinging",
         "Mistake: leaning back to lift"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "hammer-curl-start.webp",
         "hammer-curl-peak.webp"
@@ -1801,7 +1801,7 @@
         "Curl up, elbows stay still",
         "Mistake: shoulders rolling forward"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "incline-curl-start.webp",
         "incline-curl-peak.webp"
@@ -1826,7 +1826,7 @@
         "Curl up and squeeze",
         "Mistake: swinging your body to lift"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "concentration-curl-start.webp",
         "concentration-curl-peak.webp"
@@ -1850,7 +1850,7 @@
         "Lower slowly with palms down",
         "Mistake: dropping the weights fast"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "zottman-curl-start.webp",
         "zottman-curl-peak.webp"
@@ -1874,7 +1874,7 @@
         "Straighten your arms behind you",
         "Mistake: swinging the weights back"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "tricep-kickback-start.webp",
         "tricep-kickback-peak.webp"
@@ -1899,7 +1899,7 @@
         "Lower the weights beside your head",
         "Mistake: elbows flaring wide"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "skull-crusher-start.webp",
         "skull-crusher-peak.webp"
@@ -1924,7 +1924,7 @@
         "Lower with elbows tucked",
         "Mistake: elbows flaring out"
       ],
-      "startHint": 10,
+      "startHint": 15,
       "images": [
         "close-grip-db-press-start.webp",
         "close-grip-db-press-peak.webp"
@@ -1970,7 +1970,7 @@
         "Raise out to shoulder height",
         "Mistake: shrugging or swinging up"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "lateral-raise-start.webp",
         "lateral-raise-peak.webp"
@@ -1994,7 +1994,7 @@
         "Lower slowly",
         "Mistake: leaning back to swing up"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "front-raise-start.webp",
         "front-raise-peak.webp"
@@ -2018,7 +2018,7 @@
         "Hold for a second at the top",
         "Mistake: rolling your shoulders"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "db-shrug-start.webp",
         "db-shrug-peak.webp"
@@ -2043,7 +2043,7 @@
         "Curl the weights up with your wrists",
         "Mistake: lifting your forearms"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "wrist-curl-start.webp",
         "wrist-curl-peak.webp"
@@ -2068,7 +2068,7 @@
         "Lift the backs of your hands up",
         "Mistake: using too much weight"
       ],
-      "startHint": 5,
+      "startHint": 7.5,
       "images": [
         "reverse-wrist-curl-start.webp",
         "reverse-wrist-curl-peak.webp"
@@ -2092,7 +2092,7 @@
         "Curl up with straight wrists",
         "Mistake: wrists bending back"
       ],
-      "startHint": 7.5,
+      "startHint": 10,
       "images": [
         "reverse-curl-start.webp",
         "reverse-curl-peak.webp"
@@ -2116,7 +2116,7 @@
         "Pause at the top",
         "Mistake: bouncing at the bottom"
       ],
-      "startHint": 15,
+      "startHint": 22.5,
       "images": [
         "calf-raise-start.webp",
         "calf-raise-peak.webp"

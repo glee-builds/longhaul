@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                6,
-                8
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [
-                6,
-                8
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                6,
-                8
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                6,
-                8
-              ]
+              "reps": [10, 12]
             }
           ]
         },

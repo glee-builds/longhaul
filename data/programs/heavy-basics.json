@@ -1,7 +1,7 @@
 {
   "id": "heavy-basics",
   "name": "Heavy Basics",
-  "summary": "Three full-body workouts of low-rep dumbbell lifts with long rests.",
+  "summary": "Three full-body workouts of big dumbbell lifts with long rests.",
   "pattern": "full-body",
   "level": 3,
   "sessions": 12,
@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -151,17 +139,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "seated-shoulder-press",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -172,17 +154,11 @@
           "items": [
             {
               "exerciseId": "reverse-lunge",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -255,17 +231,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "incline-db-press",
-              "reps": [
-                4,
-                6
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -276,17 +246,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                5,
-                8
-              ]
+              "reps": [10, 12]
             }
           ]
         },
