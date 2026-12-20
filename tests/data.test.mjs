@@ -19,8 +19,11 @@ test("real data validates clean", () => {
   assert.deepEqual(validateAll(real.exercises, real.programs), []);
 });
 
-test("real data has the ten programs and every exercise is used", () => {
-  assert.deepEqual(real.programs.map((p) => p.id).sort(), ["busy-weeks-minimum", "carry-grip-core", "density-circuits", "full-body-foundation", "power-athleticism", "push-pull-strength", "single-leg-strength-balance", "slow-controlled", "strength-mobility-flow", "strong-back-loose-hips"]);
+test("real data has 78 exercises and 20 programs, and every exercise is used", () => {
+  assert.equal(real.exercises.length, 78);
+  assert.equal(real.programs.length, 20);
+  const ids = real.programs.map((p) => p.id);
+  for (const id of ["busy-weeks-minimum", "carry-grip-core", "density-circuits", "full-body-foundation", "power-athleticism", "push-pull-strength", "single-leg-strength-balance", "slow-controlled", "strength-mobility-flow", "strong-back-loose-hips"]) assert.ok(ids.includes(id), `${id} missing`);
   const used = new Set(real.programs.flatMap((p) => p.workouts.flatMap((w) => w.blocks.flatMap((b) => b.items.map((i) => i.exerciseId)))));
   for (const e of real.exercises) assert.ok(used.has(e.id), `${e.id} unused`);
 });
@@ -79,4 +82,31 @@ test("bad rep range and bad id", () => {
 test("small made-up data is checked too", () => {
   const ex = [{ id: "x", name: "X", pattern: "squat", compound: true, sides: 1, loadType: "bodyweight", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: 10 }];
   hasProblem(validateAll(ex, []), /startHint must be null/);
+});
+
+// A tiny valid mobility program over made-up exercises, for the new program kinds.
+const mk = (id, pattern, compound = false) => ({ id, name: id, pattern, compound, sides: 1, loadType: "timed", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: null, images: [] });
+const tiny = (pattern, focus, ids) => {
+  const block = (type, rounds = 1) => ({ type, rounds, restSec: 0, items: ids.map((exerciseId) => ({ exerciseId, seconds: 30 })) });
+  return { id: "p", name: "P", summary: "s", pattern, level: 1, sessions: 3, workouts: [{ id: "w", name: "W", focus, blocks: [block("warmup"), block("pair", 2), block("cooldown")] }] };
+};
+const tinyEx = [mk("stretch", "mobility"), mk("plank", "core"), mk("squat", "squat", true)];
+
+test("mobility and mixed are program kinds; mobility and conditioning are focuses", () => {
+  assert.deepEqual(validateAll(tinyEx, [tiny("mobility", "mobility", ["stretch", "plank"])]), []);
+  assert.deepEqual(validateAll(tinyEx, [tiny("mixed", "conditioning", ["squat", "stretch"])]), []);
+});
+
+test("mixed programs have no compound-lift requirements", () => {
+  assert.deepEqual(validateAll(tinyEx, [tiny("mixed", "full", ["stretch"])]), []);
+});
+
+test("mobility program with a non-mobility exercise", () => {
+  hasProblem(validateAll(tinyEx, [tiny("mobility", "mobility", ["stretch", "squat"])]), /mobility program has non-mobility exercise 'squat'/);
+});
+
+test("unknown program kind and focus are still rejected", () => {
+  const p = validateAll(tinyEx, [tiny("yoga", "stretchy", ["stretch"])]);
+  hasProblem(p, /bad pattern 'yoga'/);
+  hasProblem(p, /bad focus 'stretchy'/);
 });

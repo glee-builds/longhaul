@@ -1,0 +1,322 @@
+{
+  "id": "heavy-basics",
+  "name": "Heavy Basics",
+  "summary": "Three full-body workouts of low-rep dumbbell lifts with long rests.",
+  "pattern": "full-body",
+  "level": 3,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Workout A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 4,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "goblet-squat",
+              "reps": [
+                4,
+                6
+              ]
+            },
+            {
+              "exerciseId": "db-bench-press",
+              "reps": [
+                4,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "db-romanian-deadlift",
+              "reps": [
+                5,
+                8
+              ]
+            },
+            {
+              "exerciseId": "bent-over-row",
+              "reps": [
+                5,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Workout B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 4,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "db-deadlift",
+              "reps": [
+                4,
+                6
+              ]
+            },
+            {
+              "exerciseId": "seated-shoulder-press",
+              "reps": [
+                4,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "reverse-lunge",
+              "reps": [
+                5,
+                8
+              ]
+            },
+            {
+              "exerciseId": "chest-supported-row",
+              "reps": [
+                5,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Workout C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 4,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "goblet-squat",
+              "reps": [
+                4,
+                6
+              ]
+            },
+            {
+              "exerciseId": "incline-db-press",
+              "reps": [
+                4,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 120,
+          "items": [
+            {
+              "exerciseId": "db-deadlift",
+              "reps": [
+                5,
+                8
+              ]
+            },
+            {
+              "exerciseId": "one-arm-row",
+              "reps": [
+                5,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

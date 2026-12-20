@@ -1,0 +1,364 @@
+{
+  "id": "floor-and-free-weights",
+  "name": "Floor & Free Weights",
+  "summary": "Full-body workouts with dumbbells only, no bench: floor presses, rows, squats, hinges and carries.",
+  "pattern": "full-body",
+  "level": 2,
+  "sessions": 15,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Workout A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "goblet-squat",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "db-floor-press",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "db-romanian-deadlift",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bent-over-row",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "farmers-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Workout B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "reverse-lunge",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "arnold-press",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "db-deadlift",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "half-kneeling-row",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "front-rack-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Workout C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "lateral-lunge",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "single-arm-shoulder-press",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 75,
+          "items": [
+            {
+              "exerciseId": "b-stance-rdl",
+              "reps": [
+                8,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bent-over-row",
+              "reps": [
+                8,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 45,
+          "items": [
+            {
+              "exerciseId": "suitcase-carry",
+              "reps": [
+                20,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@ const PATTERNS = {
   "push-pull": "Alternates push days and pull days",
   "rotating-emphasis": "Whole body, with a rotating focus",
   "heavy-light": "Heavy day, then a lighter day",
+  "mobility": "Stretching and mobility every session",
+  "mixed": "A mix of strength, conditioning and mobility",
 };
 const LEVELS = ["Easier", "Moderate", "Demanding"];
 

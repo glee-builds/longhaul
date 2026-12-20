@@ -34,6 +34,19 @@ const entry = (b, id) => sections[b].entries.find((e) => e.exerciseId === id);
 const draft0 = { id: 'd', weights: { squat: { weight: 20 }, press: { weight: 15 } }, effort: {}, sets: [] };
 const fresh = () => adoptDraft(draft0, sections);
 
+test('logPlan titles: Stretches for all-mobility blocks, Moves with nothing weighted, Lifts otherwise', () => {
+  const ex = { ...exercises, dog: { id: 'dog', pattern: 'mobility', sides: 1, loadType: 'timed' }, twist: { id: 'twist', pattern: 'mobility', sides: 2, loadType: 'timed' },
+    plank2: { id: 'plank2', pattern: 'core', sides: 1, loadType: 'timed' }, burpee: { id: 'burpee', pattern: 'power', sides: 1, loadType: 'bodyweight' } };
+  const blk = (type, ...ids) => ({ type, rounds: 2, restSec: 0, items: ids.map((exerciseId) => ({ exerciseId, seconds: 30 })) });
+  const titles = logPlan({ id: 'w', blocks: [blk('pair', 'dog', 'twist'), blk('straight', 'dog'), blk('pair', 'burpee', 'plank2'), blk('straight', 'dog', 'burpee'), blk('pair', 'dog', 'squat')] }, ex).map((s) => s.title);
+  assert.deepEqual(titles, ['Stretches', 'Stretches', 'Moves', 'Moves', 'Lifts']);
+});
+
+test('logPlan: restSec 0 is kept, so the screen shows no rest note', () => {
+  assert.equal(sections[0].restSec, 0);
+  assert.equal(sections[1].restSec, 60);
+});
+
 test('EFFORT_CHOICES', () => {
   assert.deepEqual(EFFORT_CHOICES.map((c) => c[0]), ['easy', 'right', 'hard']);
 });

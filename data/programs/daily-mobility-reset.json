@@ -1,0 +1,158 @@
+{
+  "id": "daily-mobility-reset",
+  "name": "Daily Mobility Reset",
+  "summary": "A short all-over stretch session: gentle moves, then a few holds for the whole body.",
+  "pattern": "mobility",
+  "level": 1,
+  "sessions": 14,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Reset A",
+      "focus": "mobility",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "downward-dog",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 30
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "supine-twist",
+              "seconds": 30
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Reset B",
+      "focus": "mobility",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "cobra-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "figure-four-stretch",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "overhead-triceps-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "standing-quad-stretch",
+              "seconds": 30
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "seated-forward-fold",
+              "seconds": 45
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

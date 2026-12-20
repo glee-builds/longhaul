@@ -1,0 +1,364 @@
+{
+  "id": "bodyweight-hiit",
+  "name": "Bodyweight HIIT",
+  "summary": "Short interval blocks with no equipment: a minute-by-minute cycle, then fixed-rep rounds.",
+  "pattern": "mixed",
+  "level": 2,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Intervals A",
+      "focus": "conditioning",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "emom",
+          "rounds": 8,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "burpee",
+              "reps": [
+                5,
+                5
+              ]
+            },
+            {
+              "exerciseId": "push-up",
+              "reps": [
+                8,
+                8
+              ]
+            },
+            {
+              "exerciseId": "squat-jump",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rounds",
+          "rounds": 6,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "bodyweight-squat",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "mountain-climber",
+              "reps": [
+                16,
+                16
+              ]
+            },
+            {
+              "exerciseId": "jumping-jack",
+              "reps": [
+                20,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Intervals B",
+      "focus": "conditioning",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "emom",
+          "rounds": 9,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "squat-jump",
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
+              "exerciseId": "push-up",
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
+              "exerciseId": "burpee",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rounds",
+          "rounds": 7,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "bodyweight-squat",
+              "reps": [
+                15,
+                15
+              ]
+            },
+            {
+              "exerciseId": "skater-hop",
+              "reps": [
+                16,
+                16
+              ]
+            },
+            {
+              "exerciseId": "high-knees",
+              "reps": [
+                20,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Intervals C",
+      "focus": "conditioning",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "emom",
+          "rounds": 10,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "burpee",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bodyweight-squat",
+              "reps": [
+                15,
+                15
+              ]
+            },
+            {
+              "exerciseId": "push-up",
+              "reps": [
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rounds",
+          "rounds": 8,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "squat-jump",
+              "reps": [
+                8,
+                8
+              ]
+            },
+            {
+              "exerciseId": "mountain-climber",
+              "reps": [
+                20,
+                20
+              ]
+            },
+            {
+              "exerciseId": "skater-hop",
+              "reps": [
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

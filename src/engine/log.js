@@ -6,6 +6,13 @@ export const EFFORT_CHOICES = [["easy", "Easy"], ["right", "About right"], ["har
 const TITLES = { warmup: 'Warm-up', cooldown: 'Cool-down' };
 const weighted = (ex) => ex?.loadType === 'pair' || ex?.loadType === 'single';
 
+// What a block of exercises is called: "Stretches" when every move is mobility, "Moves" when none is weighted, else "Lifts".
+export function liftsTitle(items, exercisesById) {
+  const exs = items.map((it) => exercisesById[it.exerciseId]);
+  if (exs.length > 0 && exs.every((ex) => ex?.pattern === 'mobility')) return 'Stretches';
+  return exs.some(weighted) ? 'Lifts' : 'Moves';
+}
+
 // One section per block: { blockIndex, type, title, minutes, restSec, entries }.
 // Each entry has one slot id per planned set; a rounds block has none (rounds are counted instead).
 export function logPlan(workout, exercisesById) {
@@ -13,7 +20,7 @@ export function logPlan(workout, exercisesById) {
     const { type, items, rounds } = block;
     const timed = type === 'emom' || type === 'rounds';
     let title = TITLES[type];
-    if (type === 'pair' || type === 'straight') title = 'Lifts';
+    if (type === 'pair' || type === 'straight') title = liftsTitle(items, exercisesById);
     else if (type === 'emom') title = `Every minute, ${rounds} min`;
     else if (type === 'rounds') title = `Rounds, ${rounds} min`;
     else if (!title) throw new Error(`Unknown block type: ${type}`);

@@ -1264,6 +1264,447 @@
         "one-arm-dumbbell-swing-start.webp",
         "one-arm-dumbbell-swing-peak.webp"
       ]
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight squat",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A squat with no weight, sitting your hips down and back and standing up again.",
+      "tip": "Keep your whole foot on the floor and let your knees track in line with your toes.",
+      "cues": [
+        "Feet shoulder width, toes slightly out",
+        "Sit your hips down and back",
+        "Stand up by pushing the floor away",
+        "Mistake: heels lifting or knees caving in"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "push-up",
+      "name": "Push-up",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A press from the floor in a straight line from head to heels.",
+      "tip": "Keep your body in one straight line and lower your chest, not just your head.",
+      "cues": [
+        "Hands under shoulders, body in a line",
+        "Lower until your chest is near the floor",
+        "Press back up without sagging your hips",
+        "Mistake: hips sagging or elbows flaring wide"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "incline-push-up",
+      "name": "Incline push-up",
+      "pattern": "push",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [
+        "bench"
+      ],
+      "intro": "A push-up with your hands on the bench, which makes it easier than from the floor.",
+      "tip": "Set the bench so you can do every rep with a straight body, then lower the bench as you get stronger.",
+      "cues": [
+        "Hands on the bench edge, a little wider than shoulders",
+        "Body in a straight line from head to heels",
+        "Lower your chest to the bench",
+        "Mistake: hips sagging or piking up"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "bench-dip",
+      "name": "Bench dip",
+      "pattern": "push",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [
+        "bench"
+      ],
+      "intro": "A dip with your hands on the bench behind you, lowering and pressing your body up.",
+      "tip": "Keep your back close to the bench and stop lowering if your shoulders feel pinched.",
+      "cues": [
+        "Hands on the bench edge beside your hips",
+        "Bend your elbows straight back to lower",
+        "Press up until your arms are straight",
+        "Mistake: sinking low or letting shoulders roll forward"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "bodyweight-reverse-lunge",
+      "name": "Bodyweight reverse lunge",
+      "pattern": "squat",
+      "compound": true,
+      "sides": 2,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A lunge where you step one foot back, lower, and return to standing.",
+      "tip": "Step back far enough that your front shin stays close to upright.",
+      "cues": [
+        "Stand tall, step one foot back",
+        "Lower until both knees bend about 90 degrees",
+        "Push through the front foot to stand",
+        "Mistake: front knee drifting far past your toes"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "good-morning",
+      "name": "Bodyweight good morning",
+      "pattern": "hinge",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A hip hinge with your hands behind your head, pushing your hips back and standing tall again.",
+      "tip": "Push your hips back with a flat back and soft knees, and go only as low as you can keep your back flat.",
+      "cues": [
+        "Hands behind your head, feet hip width",
+        "Soft knees, push your hips straight back",
+        "Lower your chest with a flat back",
+        "Mistake: rounding your back or squatting down"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "prone-y-raise",
+      "name": "Prone Y raise",
+      "pattern": "pull",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "Lying face down, you lift your arms off the floor in a Y shape.",
+      "tip": "Lift with your upper back and keep your neck long, looking at the floor.",
+      "cues": [
+        "Lie face down, arms overhead in a Y",
+        "Thumbs up, forehead just off the floor",
+        "Lift your arms using your upper back",
+        "Mistake: craning your neck or arching your lower back"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "mountain-climber",
+      "name": "Mountain climber",
+      "pattern": "core",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "In a plank, you drive one knee at a time toward your chest.",
+      "tip": "Keep your hips level and your shoulders over your hands, and move at a pace you can control.",
+      "cues": [
+        "Hands under shoulders, body in a line",
+        "Drive one knee toward your chest",
+        "Switch legs with control",
+        "Mistake: hips bouncing up high"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "pattern": "power",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A full-body move: drop to the floor, jump your feet back, return, and stand or jump up.",
+      "tip": "Move at a pace that lets you keep a flat back, and step instead of jumping if you need to.",
+      "cues": [
+        "Squat down and place your hands on the floor",
+        "Jump or step your feet back to a plank",
+        "Return your feet and stand up",
+        "Mistake: letting your hips sag in the plank"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "jumping-jack",
+      "name": "Jumping jack",
+      "pattern": "power",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A jump that swings your arms overhead as your feet move apart, then back together.",
+      "tip": "Land softly on the balls of your feet with your knees slightly bent.",
+      "cues": [
+        "Start with feet together, arms by your sides",
+        "Jump your feet apart, arms up overhead",
+        "Jump back to the start",
+        "Mistake: landing stiff-legged"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "high-knees",
+      "name": "High knees",
+      "pattern": "power",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A fast run in place, lifting your knees toward hip height.",
+      "tip": "Stay tall and land softly on the balls of your feet.",
+      "cues": [
+        "Stand tall, drive one knee up",
+        "Swing your arms as you would when running",
+        "Switch quickly and stay light",
+        "Mistake: leaning back or landing heavily"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "squat-jump",
+      "name": "Squat jump",
+      "pattern": "power",
+      "compound": true,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A squat that you follow with a jump straight up.",
+      "tip": "Land softly with bent knees and reset before the next jump.",
+      "cues": [
+        "Sit down into a squat, chest up",
+        "Drive up through your feet into a jump",
+        "Land softly with bent knees",
+        "Mistake: landing with straight, stiff legs"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "skater-hop",
+      "name": "Skater hop",
+      "pattern": "power",
+      "compound": false,
+      "sides": 1,
+      "loadType": "bodyweight",
+      "equipment": [],
+      "intro": "A side-to-side hop from one foot to the other, like a speed skater.",
+      "tip": "Land softly on one foot with a slightly bent knee and keep your hips low and steady.",
+      "cues": [
+        "Hop sideways, landing on one foot",
+        "Swing the other leg behind you",
+        "Swing your arms to stay balanced",
+        "Mistake: landing with a locked knee"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "downward-dog",
+      "name": "Downward dog",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "A stretch on hands and feet with your hips high, forming an upside-down V.",
+      "tip": "Bend your knees as much as you need so you can keep your back long.",
+      "cues": [
+        "Hands shoulder width, hips lifted high",
+        "Press the floor away, keep your back long",
+        "Bend your knees if your hamstrings are tight",
+        "Breathe slowly and stay relaxed"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "cobra-stretch",
+      "name": "Cobra stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Lying face down, you press your chest up while your hips stay on the floor.",
+      "tip": "Press up only as far as feels comfortable and keep your shoulders away from your ears.",
+      "cues": [
+        "Lie face down, hands under shoulders",
+        "Press up and lift your chest",
+        "Keep your hips on the floor",
+        "Stop if you feel pinching in your lower back"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "figure-four-stretch",
+      "name": "Figure-four stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Lying on your back, you cross one ankle over the opposite knee and draw the legs toward you.",
+      "tip": "Keep your head down and relaxed, and pull gently until you feel a stretch in the outer hip.",
+      "cues": [
+        "Lie on your back, knees bent",
+        "Cross one ankle over the opposite knee",
+        "Draw the legs toward your chest",
+        "Do both sides and stay relaxed"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "seated-forward-fold",
+      "name": "Seated forward fold",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Sitting with your legs straight, you hinge forward over them.",
+      "tip": "Hinge from your hips with a long back and bend your knees slightly if needed.",
+      "cues": [
+        "Sit with your legs straight out",
+        "Hinge forward from the hips",
+        "Reach toward your shins or feet",
+        "Mistake: forcing it or bouncing"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "butterfly-stretch",
+      "name": "Butterfly stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 1,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Sitting with the soles of your feet together and your knees dropped out to the sides.",
+      "tip": "Sit tall, and let your knees relax down instead of pressing on them.",
+      "cues": [
+        "Sit tall, soles of the feet together",
+        "Let your knees fall out to the sides",
+        "Lean forward slightly with a long back",
+        "Breathe slowly and stay relaxed"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "cross-body-shoulder-stretch",
+      "name": "Cross-body shoulder stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "One arm pulled across your chest to stretch the back of the shoulder.",
+      "tip": "Keep your shoulders down and pull the arm in gently from the forearm or elbow.",
+      "cues": [
+        "Reach one arm across your chest",
+        "Hold it with your other arm",
+        "Keep your shoulders down",
+        "Do both sides"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "overhead-triceps-stretch",
+      "name": "Overhead triceps stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "One elbow raised overhead with your hand down your back to stretch the back of the arm.",
+      "tip": "Keep your ribs down and ease the elbow back gently with your other hand.",
+      "cues": [
+        "Raise one elbow overhead",
+        "Let your hand reach down your back",
+        "Gently press the elbow back with your other hand",
+        "Do both sides"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "standing-quad-stretch",
+      "name": "Standing quad stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Standing on one leg, you pull the other heel toward your hip to stretch the front of the thigh.",
+      "tip": "Keep your knees close together and stand tall, holding a wall if you need balance.",
+      "cues": [
+        "Stand tall, hold a wall if needed",
+        "Bend one knee and hold your ankle",
+        "Draw your heel toward your hip",
+        "Mistake: arching your lower back"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "calf-stretch",
+      "name": "Calf stretch",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "With your hands on a wall or the bench, you step one foot back and press its heel down.",
+      "tip": "Keep the back heel on the floor and the back leg straight.",
+      "cues": [
+        "Hands on a wall or the bench",
+        "Step one foot back, heel down",
+        "Lean forward until you feel the calf stretch",
+        "Do both sides"
+      ],
+      "startHint": null,
+      "images": []
+    },
+    {
+      "id": "supine-twist",
+      "name": "Lying spinal twist",
+      "pattern": "mobility",
+      "compound": false,
+      "sides": 2,
+      "loadType": "timed",
+      "equipment": [],
+      "intro": "Lying on your back, you drop your bent knees to one side to twist your spine gently.",
+      "tip": "Keep both shoulders on the floor and let gravity do the work.",
+      "cues": [
+        "Lie on your back, knees bent",
+        "Drop both knees to one side",
+        "Keep both shoulders on the floor",
+        "Do both sides and breathe slowly"
+      ],
+      "startHint": null,
+      "images": []
     }
   ]
 }

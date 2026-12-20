@@ -8,8 +8,8 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PATTERNS = ["squat", "hinge", "push", "pull", "carry", "core", "mobility", "power"];
 const LOAD_TYPES = ["pair", "single", "bodyweight", "timed"];
 const EQUIPMENT = ["dumbbell", "bench"];
-const PROGRAM_PATTERNS = ["full-body", "push-pull", "rotating-emphasis", "heavy-light"];
-const FOCUSES = ["full", "push", "pull", "legs", "heavy", "light"];
+const PROGRAM_PATTERNS = ["full-body", "push-pull", "rotating-emphasis", "heavy-light", "mobility", "mixed"];
+const FOCUSES = ["full", "push", "pull", "legs", "heavy", "light", "mobility", "conditioning"];
 const BLOCK_TYPES = ["warmup", "pair", "straight", "emom", "rounds", "cooldown"];
 const LIFT_BLOCKS = ["pair", "straight", "emom", "rounds"];
 
@@ -87,6 +87,13 @@ function checkProgram(prog, byId, p) {
           if (sawIsolation) p.push(`${w}: compound '${ex.id}' comes after a non-compound lift`);
           compounds.push(ex);
         } else sawIsolation = true;
+      }
+    }
+
+    if (prog.pattern === "mobility") {
+      for (const b of blocks) for (const item of Array.isArray(b.items) ? b.items : []) {
+        const ex = byId.get(item.exerciseId);
+        if (ex && !["mobility", "core"].includes(ex.pattern)) p.push(`${w}: mobility program has non-mobility exercise '${ex.id}'`);
       }
     }
 
