@@ -2,7 +2,7 @@ import { h, clear, toast, picture, banner, chip, bar, icon } from "../ui.js";
 import { weekSummary } from "../engine/schedule.js";
 import { weekRings } from "../engine/stats.js";
 import { groupPrograms, liftIds, programStatus } from "../engine/programs.js";
-import { expandWorkout } from "../engine/sequence.js";
+import { logPlan, adoptDraft, progress } from "../engine/log.js";
 import { plural } from "./programs.js";
 
 const ago = (d) => (d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`);
@@ -17,17 +17,20 @@ export function weekLine({ sessions, sets, daysSinceLast }) {
 }
 
 // The workout left mid-way: where it stands and what is on screen when it resumes.
-function resumeCard(ctx, draft, restScale) {
+function resumeCard(ctx, draft) {
   const { data } = ctx;
   const program = data.programsById[draft.programId];
   const workout = program?.workouts.find((w) => w.id === draft.workoutId);
   let where = null, ex = null;
   try {
-    const steps = expandWorkout(workout, data.exercisesById, ctx.state.draftSteps(draft, restScale, () => null)); // loads change no step count
-    const i = Math.min(draft.stepIndex ?? 0, steps.length - 1);
-    where = `Step ${i + 1} of ${steps.length - 1}`;
-    ex = data.exercisesById[steps.slice(i).find((s) => s.exerciseId)?.exerciseId];
-  } catch { /* an old or removed workout: the player explains */ }
+    const sections = logPlan(workout, data.exercisesById);
+    const { done, total } = progress(sections, adoptDraft(draft, sections));
+    where = `${done} of ${total} sets logged`;
+    const logged = adoptDraft(draft, sections).log ?? {};
+    const entries = sections.flatMap((sec) => sec.entries);
+    const next = entries.find((e) => e.slots.some((slot) => !logged[slot])) ?? entries[0];
+    ex = data.exercisesById[next?.exerciseId];
+  } catch { /* an old or removed workout: the log explains */ }
   return h("section", { class: "card lead today-resume", "aria-labelledby": "resume-h" },
     banner([ex]),
     h("div", { class: "lead-body stack" },
@@ -35,13 +38,12 @@ function resumeCard(ctx, draft, restScale) {
         h("p", { class: "kicker" }, "Workout in progress"),
         h("h2", { id: "resume-h", class: "today-title" }, workout?.name ?? "Workout"),
         where && h("p", { class: "muted num" }, where)),
-      h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
+      h("a", { class: "btn btn-primary btn-block", href: "#/log" }, icon("play"), "Resume workout")));
 }
 
 export async function render(root, ctx) {
   const { store, data, state } = ctx;
   const draft = state.loadDraft();
-  const settings = await state.getSettings(store);
   const active = await state.getActive(store, data);
   const sessions = await store.all("sessions");
   const enrollments = await store.all("enrollments");
@@ -52,7 +54,7 @@ export async function render(root, ctx) {
   };
 
   const main = [];
-  if (draft) main.push(resumeCard(ctx, draft, settings.restScale));
+  if (draft) main.push(resumeCard(ctx, draft));
 
   const status = active && programStatus(active.program, active.enrollment);
   const go = draft ? "btn btn-block" : "btn btn-primary btn-block"; // one coral button: Resume wins when a workout is going

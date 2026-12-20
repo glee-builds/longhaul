@@ -32,7 +32,6 @@ main#app {
   max-width: 560px; margin: 0 auto; outline: none;
   padding: var(--s5) var(--s4) calc(var(--nav-real) + var(--s6));
 }
-body.no-nav main#app { padding-bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
 h1 { font-size: 32px; line-height: 1.1; font-weight: 800; margin: 0 0 var(--s4); letter-spacing: -.025em; }
 h2 { font-size: 21px; line-height: 1.25; font-weight: 750; margin: var(--s6) 0 var(--s3); letter-spacing: -.01em; }
 h3 { font-size: 18px; line-height: 1.3; margin: 0 0 var(--s1); }
@@ -43,7 +42,7 @@ a { color: var(--accent); }
 .num { font-variant-numeric: tabular-nums; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-.btn-primary:focus-visible, .play-ctrl[aria-pressed="true"]:focus-visible, .seg-btn[aria-pressed="true"]:focus-visible { outline-color: var(--text); }
+.btn-primary:focus-visible, .seg-btn[aria-pressed="true"]:focus-visible { outline-color: var(--text); }
 
 /* Small uppercase label in the accent colour, above a title */
 .kicker, .label {
@@ -200,7 +199,6 @@ a.item:active { background: rgba(255, 255, 255, .04); }
 }
 /* Preview keeps a Start button above the tab bar: lift toasts over it. */
 main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px); }
-body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + 112px); }
 .toast {
   pointer-events: auto; max-width: min(520px, calc(100vw - 32px)); background: var(--raise); color: var(--text);
   padding: 12px 18px; border-radius: var(--radius-m); font-weight: 600; box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
@@ -210,7 +208,7 @@ body.no-nav #toasts { bottom: calc(env(safe-area-inset-bottom) + 112px); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Dialogs (confirm steps) */
-.dialog-backdrop, .play-dialog-backdrop {
+.dialog-backdrop {
   position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .72);
   display: flex; align-items: center; justify-content: center; padding: var(--s4);
 }

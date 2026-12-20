@@ -1,10 +1,9 @@
 # longhaul
 
-A simple, private strength and mobility coach that runs in the browser, for one adult lifter.
+A simple, private strength and mobility workout log that runs in the browser, for one adult lifter.
 It is meant to be added to an iPhone Home Screen and to work offline.
-It will pick weights from the lifter's own history, count sets and rests, and speak each step.
+It plans each session and picks weights from the lifter's own history, shows pictures and form cues for every exercise, and the lifter ticks off sets at their own pace. No sound.
 Built with plain HTML, CSS, and JavaScript. No framework, no build step, no outside requests.
-The audio test page from Phase 0 is still available at `/audio-test.html`.
 
 **Live:** https://glee-builds.github.io/longhaul/
 
@@ -16,8 +15,8 @@ From this folder, run:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 in a browser (the app is at `/`, the audio test at `/audio-test.html`). Press `Ctrl+C` in the terminal to stop the server.
-Run the tests with `node --test "tests/*.test.mjs"` (plain `node --test` also picks up `src/audio-test.js` by its name, so point it at the folder).
+Then open http://localhost:8000 in a browser (the app is at `/`). Press `Ctrl+C` in the terminal to stop the server.
+Run the tests with `node --test "tests/*.test.mjs"`.
 
 ## Credits
 

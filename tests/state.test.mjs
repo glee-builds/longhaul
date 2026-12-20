@@ -13,7 +13,7 @@ const realPrograms = readdirSync(new URL('programs/', dir))
   .map((f) => read(`programs/${f}`));
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 const makeData = (exercises = realExercises, programs = realPrograms) => ({
-  exercises, exercisesById: byId(exercises), programs, programsById: byId(programs), lines: read('lines.json').lines,
+  exercises, exercisesById: byId(exercises), programs, programsById: byId(programs),
 });
 const data = makeData();
 
@@ -50,15 +50,15 @@ async function session(store, now, opts = {}) {
 test('settings: defaults, then a saved patch merges over them', async () => {
   const store = fresh();
   assert.deepEqual(await state.getSettings(store), state.DEFAULT_SETTINGS);
-  await state.saveSettings(store, { voice: 'short', equipment: { maxLb: 30 } }, T0);
+  await state.saveSettings(store, { note: 'short', equipment: { maxLb: 30 } }, T0);
   const s = await state.getSettings(store);
-  assert.equal(s.voice, 'short');
+  assert.equal(s.note, 'short');
   assert.equal(s.sounds, true);
   assert.equal(s.equipment.maxLb, 30);
   assert.equal(s.equipment.handleLb, 7.5);
   assert.deepEqual(s.equipment.platePairs, EQUIPMENT.platePairs);
   await state.saveSettings(store, { restScale: 0.75 }, day(1));
-  assert.equal((await state.getSettings(store)).voice, 'short');
+  assert.equal((await state.getSettings(store)).note, 'short');
 });
 
 // ---- enrollments ----

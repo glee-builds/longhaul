@@ -21,13 +21,6 @@
 .fold[open] summary::after, .more[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
 .fold[open] { padding-bottom: var(--s4); }
 .fold summary:focus-visible, .more summary:focus-visible { outline-offset: 2px; }
-
-/* "During a workout, play": one row per choice, a large box to tick */
-.checks { border: 0; padding: 0; margin: 0; min-width: 0; }
-.checks legend { padding: 0; margin-bottom: var(--s2); }
-.check { display: flex; flex-wrap: nowrap; gap: var(--s3); min-height: 48px; align-items: center; padding: var(--s1) 0; cursor: pointer; }
-.check + .check { border-top: 1px solid var(--line); }
-.check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--accent); }
 .settings-label { font-weight: 650; margin: 0; }
 .settings-help { font-size: 16px; margin: 0; padding-left: var(--s5); }
 p.settings-help { padding-left: 0; }

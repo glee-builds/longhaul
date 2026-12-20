@@ -9,14 +9,14 @@ const real = loadData(fileURLToPath(new URL("../data", import.meta.url)));
 function broken(mutate) {
   const d = structuredClone(real);
   mutate(d);
-  return validateAll(d.exercises, d.programs, d.lines);
+  return validateAll(d.exercises, d.programs);
 }
 const prog = (d, id) => d.programs.find((p) => p.id === id);
 const lift = (d, id, w = 0, b = 1) => prog(d, id).workouts[w].blocks[b];
 const hasProblem = (problems, re) => assert.ok(problems.some((m) => re.test(m)), `no problem matching ${re} in:\n${problems.join("\n")}`);
 
 test("real data validates clean", () => {
-  assert.deepEqual(validateAll(real.exercises, real.programs, real.lines), []);
+  assert.deepEqual(validateAll(real.exercises, real.programs), []);
 });
 
 test("real data has the ten programs and every exercise is used", () => {
@@ -63,10 +63,6 @@ test("barbell in equipment", () => {
   hasProblem(broken((d) => { d.exercises[11].equipment = ["barbell"]; }), /'barbell' not allowed/);
 });
 
-test("unknown template placeholder", () => {
-  hasProblem(broken((d) => { d.lines.lines["halfway"] = "Halfway, {nickname}."; }), /unknown placeholder \{nickname\}/);
-});
-
 test("duplicate exercise id", () => {
   hasProblem(broken((d) => { d.exercises.push(structuredClone(d.exercises[0])); }), /duplicate id/);
 });
@@ -82,6 +78,5 @@ test("bad rep range and bad id", () => {
 
 test("small made-up data is checked too", () => {
   const ex = [{ id: "x", name: "X", pattern: "squat", compound: true, sides: 1, loadType: "bodyweight", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: 10 }];
-  hasProblem(validateAll(ex, [], { lines: {} }), /startHint must be null/);
-  hasProblem(validateAll(ex, [], { lines: {} }), /missing line/);
+  hasProblem(validateAll(ex, []), /startHint must be null/);
 });

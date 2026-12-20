@@ -3,7 +3,7 @@ import { countSets } from "../engine/schedule.js";
 import { h, clear, fmtWeight, picture, icon, toast, chip, segmented } from "../ui.js";
 import { programStatus } from "../engine/programs.js";
 import { plural } from "./programs.js";
-import { EFFORT_CHOICES } from "./play.js";
+import { EFFORT_CHOICES } from "../engine/log.js";
 
 // "12, 12, 11 reps at 20 lb"; a weight change mid-exercise starts a new group: "12, 12 reps at 20 lb; 10 reps at 22.5 lb".
 // Holds (no reps) read as "45 s" or "2 × 45 s" when seconds is known, else "done".

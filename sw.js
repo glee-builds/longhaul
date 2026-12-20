@@ -1,35 +1,33 @@
 // Offline cache + update flow. Keep VERSION in step with version.json (tests/sw.test.mjs checks).
-const VERSION = "2026-12-07-11";
+const VERSION = "2026-12-20-1";
 const CACHE = `longhaul-${VERSION}`;
 
 // Every app file. tests/sw.test.mjs fails if one is missing here.
 const PRECACHE = [
   "./",
   "index.html",
-  "audio-test.html",
-  "audio-test.css",
   "styles.css",
   "manifest.webmanifest",
   "version.json",
   "styles/today.css",
   "styles/programs.css",
   "styles/preview.css",
-  "styles/play.css",
+  "styles/log.css",
   "styles/summary.css",
   "styles/progress.css",
   "styles/exercise.css",
   "styles/session.css",
   "styles/settings.css",
   "src/app.js",
-  "src/audio-test.js",
-  "src/audio.js",
   "src/data.js",
   "src/state.js",
   "src/store.js",
   "src/sync.js",
   "src/ui.js",
   "src/update.js",
+  "src/wake.js",
   "src/engine/loads.js",
+  "src/engine/log.js",
   "src/engine/progression.js",
   "src/engine/schedule.js",
   "src/engine/sequence.js",
@@ -39,14 +37,13 @@ const PRECACHE = [
   "src/screens/programs.js",
   "src/screens/program.js",
   "src/screens/preview.js",
-  "src/screens/play.js",
+  "src/screens/log.js",
   "src/screens/summary.js",
   "src/screens/progress.js",
   "src/screens/exercise.js",
   "src/screens/session.js",
   "src/screens/settings.js",
   "data/exercises.json",
-  "data/lines.json",
   "data/programs/index.json",
   "data/programs/full-body-foundation.json",
   "data/programs/push-pull-strength.json",
@@ -61,24 +58,18 @@ const PRECACHE = [
   "icons/icon-180.png",
   "icons/icon-512.png",
   "icons/icon.svg",
-  "sounds/chime.wav",
-  "sounds/voice/index.json",
 ];
 
-// The voice clips are listed in sounds/voice/index.json rather than here.
-const VOICE = "sounds/voice/";
 const IMAGES = "images/exercises/";
 
 self.addEventListener("install", (event) => {
   // Not activating here: a new worker waits until the page says so, never mid-workout.
-  // The app shell must all cache or the install fails; voice clips are best effort (a missing one
-  // falls back to the built-in voice, and the fetch handler caches clips as they are used).
+  // The app shell must all cache or the install fails; pictures are best effort (the fetch handler
+  // caches them as they are used).
   event.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })));
-    const index = await (await c.match(VOICE + "index.json")).json();
-    await Promise.allSettled(Object.values(index.clips).map((clip) => c.add(new Request(VOICE + clip.file, { cache: "reload" }))));
-    // Exercise pictures are listed in data/exercises.json; best effort, like the clips.
+    // Exercise pictures are listed in data/exercises.json.
     const { exercises } = await (await c.match("data/exercises.json")).json();
     await Promise.allSettled(exercises.flatMap((e) => e.images ?? []).map((f) => c.add(IMAGES + f)));
   })());
@@ -104,7 +95,7 @@ self.addEventListener("fetch", (event) => {
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res.ok && [VOICE, IMAGES].some((dir) => new URL(req.url).pathname.includes("/" + dir))) cache.put(req, res.clone());
+      if (res.ok && new URL(req.url).pathname.includes("/" + IMAGES)) cache.put(req, res.clone());
       return res;
     } catch (err) {
       if (req.mode === "navigate") { const home = await cache.match("index.html"); if (home) return home; }

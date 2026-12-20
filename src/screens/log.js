@@ -1,0 +1,325 @@
+// Workout log: the whole session on one scrolling page. The lifter ticks sets in any order, can change reps and
+// weight per set, and reads the pictures and form guide for each lift. No audio and nothing moves on by a clock;
+// the countdown buttons are silent and only for the lifter's eyes. The pure logic lives in ../engine/log.js.
+import { h, clear, fmtWeight, fmtTime, icon, picture, segmented, bar, toast } from "../ui.js";
+import { stepUp, stepDown, snapDown, platesFor } from "../engine/loads.js";
+import { repsText, plural } from "./programs.js";
+import {
+  EFFORT_CHOICES, logPlan, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
+  entryDone, progress, setsFromLog,
+} from "../engine/log.js";
+import { keepAwake } from "../wake.js";
+
+// "3-1-1" (seconds down - pause - up) in words, or null when the value is not that shape.
+function tempoWords(tempo) {
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(String(tempo ?? ""));
+  if (!m) return null;
+  const sec = (n) => `${+n} ${+n === 1 ? "second" : "seconds"}`;
+  return `Slow: ${sec(m[1])} down, ${+m[2] ? `${sec(m[2])} pause` : "no pause"}, ${sec(m[3])} up`;
+}
+
+const platesText = (p) => (!p ? "" : p.length ? `plates each end: ${p.map(fmtWeight).join(" + ")}` : "handle only");
+const isTimed = (e) => e.seconds != null && !e.reps;
+
+// "3 sets of 8 to 12 reps, each side", "45 s, each side", "6 reps"
+function targetText(section, entry) {
+  const unit = isTimed(entry) ? `${entry.seconds} s` : `${repsText(entry.reps ?? [0, 0])} ${entry.reps && entry.reps[1] === 1 ? "rep" : "reps"}`;
+  const n = entry.slots.length;
+  const text = n > 1 && section.type !== "emom" ? `${plural(n, "set")} of ${unit}` : unit;
+  return entry.perSide ? `${text}, each side` : text;
+}
+
+export async function render(root, ctx) {
+  const { state, data } = ctx;
+  let draft = state.loadDraft();
+  if (!draft) { ctx.go("#/today"); return; }
+  // Always the workout that was started, even if the plan has moved on since.
+  const workout = data.programsById[draft.programId]?.workouts.find((w) => w.id === draft.workoutId);
+  if (!workout) {
+    root.append(h("h1", null, "Workout not found"),
+      h("div", { class: "card stack" },
+        h("p", null, "The workout in progress is no longer in this app's programs."),
+        h("button", { class: "btn", type: "button", onclick: () => { state.clearDraft(); ctx.go("#/today"); } }, "Discard it")));
+    return;
+  }
+  const { equipment } = await state.getSettings(ctx.store);
+  const sessions = await ctx.store.all("sessions"); // for "Last time"
+  const sections = logPlan(workout, data.exercisesById);
+  draft = adoptDraft(draft, sections);
+  state.saveDraft(draft);
+
+  let alive = true;
+  let finishing = false;
+  let saveFailed = false;
+  let focusId = null; // data-fid of the control to refocus after a redraw
+  let editing = null; // slot key whose reps/weight editor is open (one at a time)
+  const timers = new Map(); // timer key -> { endsAt, total }; survives redraws
+  const ekey = (s, i) => `${s.blockIndex}-${i}`;
+  const sectionDone = (s) => (s.type === "rounds" ? (draft.rounds[s.blockIndex] ?? 0) > 0 : s.entries.every((e) => entryDone(e, draft)));
+  const setOpen = (s, v) => s.entries.forEach((_, i) => open.set(ekey(s, i), v));
+  const open = new Map();
+  const firstUnfinished = sections.find((s) => !sectionDone(s));
+  if (firstUnfinished) setOpen(firstUnfinished, true);
+
+  const save = () => state.saveDraft(draft);
+  const say = (text) => { live.textContent = text; };
+  const live = h("p", { class: "log-sr", role: "status", "aria-live": "polite" });
+  const page = h("div", { class: "log" });
+  const dialogHost = h("div");
+  root.append(page, live, dialogHost);
+
+  // ---- silent countdowns, kept in `timers` and repainted from Date.now() so a sleeping phone stays right ----
+  const timerText = (key, total) => {
+    const t = timers.get(key);
+    if (!t) return fmtTime(total);
+    const left = (t.endsAt - Date.now()) / 1000;
+    return left <= 0 ? "Time" : fmtTime(Math.ceil(left));
+  };
+  function timerButton(key, total, label, fid) {
+    const btn = h("button", { type: "button", class: "btn log-timer num", "data-timer": key, "data-total": total, "data-fid": fid,
+      "aria-pressed": String(timers.has(key)), "aria-label": label, onclick: () => {
+        if (timers.has(key)) timers.delete(key); else timers.set(key, { endsAt: Date.now() + total * 1000, total });
+        btn.setAttribute("aria-pressed", String(timers.has(key)));
+        btn.lastChild.textContent = timerText(key, total);
+      } }, icon("clock"), h("span", null, timerText(key, total)));
+    return btn;
+  }
+  const paintTimers = () => {
+    for (const b of root.querySelectorAll("[data-timer]")) {
+      const text = timerText(b.dataset.timer, +b.dataset.total);
+      if (b.lastChild.textContent !== text) b.lastChild.textContent = text;
+    }
+  };
+  const interval = setInterval(paintTimers, 250);
+
+  // ---- changes: always draft = fn(draft), save, redraw ----
+  function change(next, fid) {
+    const before = sections.map(sectionDone);
+    draft = next;
+    save();
+    const after = sections.map(sectionDone);
+    // A section just finished: fold its cards away and open the next unfinished one. Never otherwise.
+    sections.forEach((s, i) => {
+      if (before[i] || !after[i]) return;
+      setOpen(s, false);
+      const nextSec = sections.find((o, j) => j > i && !after[j]);
+      if (nextSec) setOpen(nextSec, true);
+    });
+    focusId = fid ?? null;
+    draw();
+  }
+  const last = (e) => state.lastReps(sessions, e.exerciseId);
+  const stepWeight = (e, w, dir) => {
+    const from = w ?? snapDown(0, equipment);
+    return dir > 0 ? stepUp(from, equipment) : stepDown(from, equipment);
+  };
+
+  // A − value + control. labels: [less, more].
+  const stepper = (group, text, labels, onLess, onMore, fid, lessOff = false) =>
+    h("div", { class: "log-stepper", role: "group", "aria-label": group },
+      h("button", { type: "button", class: "btn log-step", "aria-label": labels[0], "data-fid": `${fid}-less`, disabled: lessOff, onclick: onLess }, "−"),
+      h("span", { class: "log-step-value num" }, text),
+      h("button", { type: "button", class: "btn log-step", "aria-label": labels[1], "data-fid": `${fid}-more`, onclick: onMore }, "+"));
+
+  function editor(entry, slot, n, v, fid) {
+    const w = v.weight;
+    return h("div", { class: "log-editor" },
+      v.reps != null && stepper(`Reps for set ${n}`, plural(v.reps, "rep"), ["One less rep", "One more rep"],
+        () => change(editSlot(draft, entry, slot, { reps: Math.max(1, v.reps - 1) }), `${fid}-less`),
+        () => change(editSlot(draft, entry, slot, { reps: v.reps + 1 }), `${fid}-more`), `${fid}-reps`, v.reps <= 1),
+      entry.weighted && stepper(`Weight for set ${n}`, w == null ? "No weight" : `${fmtWeight(w)} lb`, ["Lighter", "Heavier"],
+        () => change(editSlot(draft, entry, slot, { weight: stepWeight(entry, w, -1) }), `${fid}-wt-less`),
+        () => change(editSlot(draft, entry, slot, { weight: stepWeight(entry, w, 1) }), `${fid}-wt-more`), `${fid}-wt`));
+  }
+
+  function setRow(section, entry, ei, slot, si) {
+    const n = si + 1;
+    const key = `${ekey(section, ei)}/${slot}`;
+    const v = slotValues(entry, slot, draft, last(entry));
+    const text = v.reps == null
+      ? `${entry.seconds} s${entry.perSide ? " each side" : ""}`
+      : `${plural(v.reps, "rep")}${v.weight != null ? ` · ${fmtWeight(v.weight)} lb` : ""}`;
+    const content = [v.done && icon("check", "icon log-vals-tick"), v.done && h("span", { class: "log-sr" }, "Done, "), text];
+    const editable = v.reps != null;
+    return h("li", { class: `log-row${v.done ? " log-row-done" : ""}` },
+      h("div", { class: "log-row-line" },
+        h("span", { class: "log-set-name" }, `Set ${n}`),
+        editable
+          ? h("button", { type: "button", class: "log-vals num", "aria-expanded": String(editing === key), "data-fid": `${key}-vals`,
+            "aria-label": `Edit set ${n}`, onclick: () => { editing = editing === key ? null : key; focusId = `${key}-vals`; draw(); } }, content)
+          : h("span", { class: "log-vals num" }, content),
+        h("button", { type: "button", class: "log-tick", "aria-pressed": String(v.done), "aria-label": `Set ${n} done`, "data-fid": `${key}-tick`,
+          onclick: () => {
+            const next = toggleSlot(draft, entry, slot, last(entry));
+            say(`Set ${n} of ${entry.slots.length} ${slotValues(entry, slot, next, last(entry)).done ? "done" : "not done"}, ${data.exercisesById[entry.exerciseId]?.name ?? ""}`);
+            change(next, `${key}-tick`);
+          } }, icon("check"))),
+      isTimed(entry) && timerButton(`t:${key}`, entry.seconds, `Timer for set ${n}`, `${key}-timer`),
+      editable && editing === key && editor(entry, slot, n, v, key));
+  }
+
+  // The pictures, the weight line and the written cues for one open card.
+  function guide(entry, ex) {
+    const files = ex?.images ?? [];
+    const captions = files.length > 1 ? ["Start", "End"] : ["Position"];
+    const pics = files.length
+      ? h("div", { class: `log-pics log-pics-${files.length > 1 ? 2 : 1}` }, files.slice(0, 2).map((f, i) => h("figure", { class: "log-pic" },
+        h("div", { class: "log-pic-box" }, h("img", { src: `images/exercises/${f}`, width: "512", height: "512", alt: `${ex.name}, ${captions[i].toLowerCase()} position`, loading: "lazy", decoding: "async" })),
+        h("figcaption", null, captions[i]))))
+      : null;
+    const w = currentWeight(draft, entry.exerciseId);
+    const hist = last(entry);
+    const weight = entry.weighted && h("div", { class: "log-weight" },
+      h("p", { class: "log-weight-line num" }, w == null ? "Choose a weight on a set below" : `${fmtWeight(w)} lb${ex?.loadType === "single" ? ", one dumbbell" : " each hand"}`),
+      w != null && h("p", { class: "muted small" }, platesText(platesFor(w, equipment))),
+      hist.length ? h("p", { class: "muted small" }, `Last time: ${hist.join(", ")} reps`) : null);
+    const cues = h("div", { class: "log-guide" },
+      ex?.tip && h("p", null, ex.tip),
+      ex?.cues?.length ? h("ul", { class: "log-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
+      tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)),
+      h("a", { class: "log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more"));
+    return { pics, weight, cues };
+  }
+
+  function card(section, entry, ei) {
+    const ex = data.exercisesById[entry.exerciseId];
+    const k = ekey(section, ei);
+    const isOpen = open.get(k) === true;
+    const parts = isOpen ? guide(entry, ex) : null; // pictures and weight above the set rows, cues below them
+    const done = entry.slots.length > 0 && entryDone(entry, draft);
+    const n = entry.slots.filter((s) => slotValues(entry, s, draft, last(entry)).done).length;
+    const status = !entry.slots.length ? null
+      : done ? h("span", { class: "log-status log-status-done" }, icon("check"), "Done")
+        : h("span", { class: "log-status num" }, `${n} of ${entry.slots.length}`);
+    return h("section", { class: "card log-card", "aria-label": ex?.name ?? entry.exerciseId },
+      h("button", { type: "button", class: "log-head", "aria-expanded": String(isOpen), "data-fid": `${k}-head`,
+        onclick: () => { open.set(k, !isOpen); focusId = `${k}-head`; draw(); } },
+        picture(ex, { size: "sm" }),
+        h("span", { class: "log-head-text" },
+          h("span", { class: "log-name" }, ex?.name ?? entry.exerciseId),
+          h("span", { class: "log-target muted" }, targetText(section, entry))),
+        status),
+      isOpen && h("div", { class: "log-body" },
+        parts.pics, parts.weight,
+        entry.slots.length ? h("ul", { class: "log-rows" }, entry.slots.map((slot, si) => setRow(section, entry, ei, slot, si))) : null,
+        entry.asks && done && h("div", { class: "log-effort" },
+          h("p", { class: "log-effort-label" }, `How was ${ex?.name ?? "it"}?`),
+          segmented(`How was ${ex?.name ?? "it"}?`, EFFORT_CHOICES, draft.effort?.[entry.exerciseId] ?? null, (v) => {
+            draft = { ...draft, effort: { ...draft.effort, [entry.exerciseId]: v } };
+            save();
+          }),
+          h("p", { class: "muted small" }, "Optional. Easy means more weight next time.")),
+        parts.cues));
+  }
+
+  function sectionView(section) {
+    const bi = section.blockIndex;
+    const notes = [];
+    if (section.type === "pair" && section.entries.length >= 2) notes.push("Do these in any order: alternate them or finish one first.");
+    if ((section.type === "pair" || section.type === "straight") && section.restSec > 0) notes.push(`Rest about ${section.restSec} s between sets.`);
+    if (section.type === "emom") notes.push("One set at the top of each minute, cycling through these lifts.");
+    if (section.type === "rounds") notes.push(`As many rounds as you can in ${section.minutes} minutes. Tap + after each round.`);
+    const rounds = draft.rounds[bi] ?? 0;
+    return h("section", { class: "log-section" },
+      h("h2", null, section.title),
+      notes.length ? h("p", { class: "muted small log-note" }, notes.join(" ")) : null,
+      section.minutes != null && timerButton(`s:${bi}`, section.minutes * 60, `Countdown, ${section.minutes} minutes`, `s${bi}-timer`),
+      h("div", { class: "log-cards" }, section.entries.map((e, i) => card(section, e, i))),
+      section.type === "rounds" && h("div", { class: "card log-card log-rounds" },
+        h("h3", null, "Rounds done"),
+        stepper("Rounds done", String(rounds), ["One less round", "One more round"],
+          () => change(setRounds(draft, bi, Math.max(0, rounds - 1)), `r${bi}-less`),
+          () => change(setRounds(draft, bi, rounds + 1), `r${bi}-more`), `r${bi}`, rounds <= 0)));
+  }
+
+  // ---- the page ----
+  function draw() {
+    if (!alive) return;
+    const y = window.scrollY;
+    const { done, total } = progress(sections, draft);
+    clear(page);
+    page.append(
+      h("a", { class: "back", href: "#/today" }, icon("back"), "Today"),
+      h("h1", null, workout.name),
+      h("div", { class: "log-strip" },
+        h("p", { class: "log-strip-text num" }, total ? `${done} of ${total} sets` : "Count your rounds below"),
+        bar(done, total, "Workout progress")),
+      ...sections.map(sectionView),
+      h("div", { class: "log-end" },
+        saveFailed && h("p", { class: "muted" }, "Could not save the workout. Nothing is lost: it is still kept on this device."),
+        h("button", { type: "button", class: "btn btn-primary btn-block", id: "log-finish", disabled: finishing, onclick: onFinish },
+          saveFailed ? "Try again" : "Finish workout"),
+        h("button", { type: "button", class: "btn btn-quiet btn-block", id: "log-discard", onclick: onDiscard }, "Discard workout")));
+    window.scrollTo(0, y);
+    if (focusId) page.querySelector(`[data-fid="${focusId}"]`)?.focus({ preventScroll: true });
+    focusId = null;
+  }
+
+  // A small confirm dialog: focus on the first button, Escape or the quiet button closes, Tab stays inside.
+  function dialog({ title, lines, actions }, opener) {
+    if (dialogHost.firstChild) return;
+    const close = () => { dialogHost.replaceChildren(); opener?.focus(); };
+    const buttons = actions.map((a) => h("button", { type: "button", class: `btn btn-block ${a.cls ?? ""}`.trim(), onclick: () => { close(); a.run?.(); } }, a.label));
+    const box = h("div", { class: "log-dialog-backdrop" },
+      h("div", { class: "log-dialog card stack", role: "dialog", "aria-modal": "true", "aria-labelledby": "log-dialog-title",
+        onkeydown: (e) => {
+          if (e.key === "Escape") { e.stopPropagation(); close(); }
+          if (e.key === "Tab") { // keep focus inside
+            const first = buttons[0], lastB = buttons[buttons.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastB.focus(); }
+            else if (!e.shiftKey && document.activeElement === lastB) { e.preventDefault(); first.focus(); }
+          }
+        } },
+        h("h2", { id: "log-dialog-title" }, title), lines.map((l) => h("p", { class: "muted" }, l)), buttons));
+    dialogHost.append(box);
+    buttons[0].focus();
+  }
+
+  function onFinish(e) {
+    if (finishing) return;
+    const { done, total } = progress(sections, draft);
+    const rounded = Object.values(draft.rounds).some((n) => n > 0);
+    if (done === 0 && !rounded) {
+      dialog({ title: "Finish workout?", lines: ["Nothing is logged yet, so there is nothing to save."], actions: [{ label: "Keep going", cls: "btn-quiet" }] }, e.currentTarget);
+    } else if (done >= total) {
+      save_();
+    } else {
+      dialog({ title: "Finish workout?", lines: [`${done} of ${total} sets logged.`], actions: [
+        { label: "Save what I did", cls: "btn-primary", run: save_ }, { label: "Keep going", cls: "btn-quiet" }] }, e.currentTarget);
+    }
+  }
+
+  async function save_() {
+    if (finishing) return;
+    finishing = true;
+    saveFailed = false;
+    draw();
+    try {
+      const sets = setsFromLog(sections, draft);
+      const { session } = await state.finishSession(ctx.store, data, { ...draft, sets }, ctx.now());
+      if (alive) ctx.go(`#/summary/${encodeURIComponent(session.id)}`);
+    } catch (err) {
+      console.error(err);
+      finishing = false;
+      saveFailed = true;
+      toast("Could not save the workout.");
+      draw();
+    }
+  }
+
+  function onDiscard(e) {
+    dialog({ title: "Discard this workout?", lines: ["Nothing from it is saved."], actions: [
+      { label: "Discard", run: () => { alive = false; state.clearDraft(); ctx.go("#/today"); } },
+      { label: "Keep going", cls: "btn-quiet" }] }, e.currentTarget);
+  }
+
+  Promise.resolve().then(() => keepAwake(true)).catch(() => {});
+  draw();
+
+  return () => {
+    alive = false;
+    clearInterval(interval);
+    timers.clear();
+    Promise.resolve().then(() => keepAwake(false)).catch(() => {});
+  };
+}

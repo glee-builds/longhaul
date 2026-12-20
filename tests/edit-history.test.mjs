@@ -12,7 +12,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const exercises = read('exercises.json').exercises;
 const program = read('programs/full-body-foundation.json');
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
-const data = { exercises, exercisesById: byId(exercises), programs: [program], programsById: byId([program]), lines: [] };
+const data = { exercises, exercisesById: byId(exercises), programs: [program], programsById: byId([program]) };
 const EQ = state.DEFAULT_SETTINGS.equipment;
 const day = (n) => new Date(Date.UTC(2026, 0, 1 + n, 10)).toISOString();
 const storage = () => ({ getItem: () => null, setItem() {}, removeItem() {} });

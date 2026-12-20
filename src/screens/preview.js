@@ -27,7 +27,7 @@ export async function render(root, ctx) {
     root.append(h("h1", null, "Workout in progress"),
       h("div", { class: "card stack" },
         h("p", null, "You already have a workout going. Finish it before starting another."),
-        h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
+        h("a", { class: "btn btn-primary btn-block", href: "#/log" }, icon("play"), "Resume workout")));
     return;
   }
   const plan = await state.planWorkout(store, data, ctx.now());
@@ -79,7 +79,7 @@ export async function render(root, ctx) {
       plan.workout.blocks.map((b) => h("section", { class: "block" },
         h("h2", null, HEADINGS[b.type] ?? "Lifts"),
         b.type === "pair" && b.items.length > 1 && h("p", { class: "muted small preview-order" },
-          plan.liftOrder === "one" ? "One lift at a time: all sets of each, in this order." : "Alternate these lifts, one set of each per round."),
+          "Do these in any order: alternate them or finish one first."),
         h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),
       h("div", { class: "preview-go" },
         needsChoice() && h("p", { class: "muted small" }, "Choose a starting weight for each lift marked above to begin."),
@@ -88,14 +88,13 @@ export async function render(root, ctx) {
   }
 
   function start() {
-    ctx.audio.unlock(); // must run inside the tap
     const weights = {};
     for (const [id, w] of Object.entries(plan.weights)) {
       const weight = weightOf(id);
       weights[id] = weight === w.weight ? w : { ...w, weight, plates: weight == null ? null : platesFor(weight, equipment) };
     }
     state.startDraft({ ...plan, weights }, ctx.now());
-    ctx.go("#/play");
+    ctx.go("#/log");
   }
 
   draw();
