@@ -43,17 +43,11 @@
           "items": [
             {
               "exerciseId": "wrist-curl",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "reverse-wrist-curl",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -64,10 +58,7 @@
           "items": [
             {
               "exerciseId": "calf-raise",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "farmers-carry",
@@ -136,17 +127,11 @@
           "items": [
             {
               "exerciseId": "reverse-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "wrist-curl",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -229,17 +214,11 @@
           "items": [
             {
               "exerciseId": "reverse-wrist-curl",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-curl",
-              "reps": [
-                10,
-                15
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -250,10 +229,7 @@
           "items": [
             {
               "exerciseId": "calf-raise",
-              "reps": [
-                12,
-                15
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "farmers-carry",

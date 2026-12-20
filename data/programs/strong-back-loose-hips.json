@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -165,17 +153,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -186,17 +168,11 @@
           "items": [
             {
               "exerciseId": "step-up",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -280,17 +256,11 @@
           "items": [
             {
               "exerciseId": "b-stance-rdl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "rear-foot-split-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -301,17 +271,11 @@
           "items": [
             {
               "exerciseId": "incline-db-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },

@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "rear-foot-split-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "single-arm-db-bench-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "step-up",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "single-arm-shoulder-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -151,17 +139,11 @@
           "items": [
             {
               "exerciseId": "single-leg-rdl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -172,10 +154,7 @@
           "items": [
             {
               "exerciseId": "b-stance-rdl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "suitcase-carry",
@@ -255,17 +234,11 @@
           "items": [
             {
               "exerciseId": "reverse-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "alternating-incline-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -276,17 +249,11 @@
           "items": [
             {
               "exerciseId": "lateral-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "half-kneeling-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -359,17 +326,11 @@
           "items": [
             {
               "exerciseId": "b-stance-rdl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "half-kneeling-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -387,10 +348,7 @@
             },
             {
               "exerciseId": "single-arm-curl",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },

@@ -47,17 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -68,17 +62,11 @@
           "items": [
             {
               "exerciseId": "reverse-lunge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "weighted-glute-bridge",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -178,17 +166,11 @@
           "items": [
             {
               "exerciseId": "db-bench-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -199,17 +181,11 @@
           "items": [
             {
               "exerciseId": "arnold-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "one-arm-row",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -309,17 +285,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             }
           ]
         },
@@ -330,17 +300,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [
-                8,
-                12
-              ]
+              "reps": [10, 12]
             },
             {
               "exerciseId": "renegade-row",
-              "reps": [
-                6,
-                10
-              ]
+              "reps": [10, 12]
             }
           ]
         },
