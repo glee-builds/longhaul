@@ -1282,7 +1282,10 @@
         "Mistake: heels lifting or knees caving in"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "bodyweight-squat-start.webp",
+        "bodyweight-squat-peak.webp"
+      ]
     },
     {
       "id": "push-up",
@@ -1301,7 +1304,10 @@
         "Mistake: hips sagging or elbows flaring wide"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "push-up-start.webp",
+        "push-up-peak.webp"
+      ]
     },
     {
       "id": "incline-push-up",
@@ -1322,7 +1328,10 @@
         "Mistake: hips sagging or piking up"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "incline-push-up-start.webp",
+        "incline-push-up-peak.webp"
+      ]
     },
     {
       "id": "bench-dip",
@@ -1343,7 +1352,10 @@
         "Mistake: sinking low or letting shoulders roll forward"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "bench-dip-start.webp",
+        "bench-dip-peak.webp"
+      ]
     },
     {
       "id": "bodyweight-reverse-lunge",
@@ -1362,7 +1374,10 @@
         "Mistake: front knee drifting far past your toes"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "bodyweight-reverse-lunge-start.webp",
+        "bodyweight-reverse-lunge-peak.webp"
+      ]
     },
     {
       "id": "good-morning",
@@ -1381,7 +1396,10 @@
         "Mistake: rounding your back or squatting down"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "good-morning-start.webp",
+        "good-morning-peak.webp"
+      ]
     },
     {
       "id": "prone-y-raise",
@@ -1419,7 +1437,10 @@
         "Mistake: hips bouncing up high"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "mountain-climber-start.webp",
+        "mountain-climber-peak.webp"
+      ]
     },
     {
       "id": "burpee",
@@ -1438,7 +1459,9 @@
         "Mistake: letting your hips sag in the plank"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "burpee-main.webp"
+      ]
     },
     {
       "id": "jumping-jack",
@@ -1457,7 +1480,10 @@
         "Mistake: landing stiff-legged"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "jumping-jack-start.webp",
+        "jumping-jack-peak.webp"
+      ]
     },
     {
       "id": "high-knees",
@@ -1476,7 +1502,9 @@
         "Mistake: leaning back or landing heavily"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "high-knees-main.webp"
+      ]
     },
     {
       "id": "squat-jump",
@@ -1495,7 +1523,10 @@
         "Mistake: landing with straight, stiff legs"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "squat-jump-start.webp",
+        "squat-jump-peak.webp"
+      ]
     },
     {
       "id": "skater-hop",
@@ -1533,7 +1564,9 @@
         "Breathe slowly and stay relaxed"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "downward-dog-main.webp"
+      ]
     },
     {
       "id": "cobra-stretch",
@@ -1552,7 +1585,9 @@
         "Stop if you feel pinching in your lower back"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "cobra-stretch-main.webp"
+      ]
     },
     {
       "id": "figure-four-stretch",
@@ -1590,7 +1625,9 @@
         "Mistake: forcing it or bouncing"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "seated-forward-fold-main.webp"
+      ]
     },
     {
       "id": "butterfly-stretch",
@@ -1609,7 +1646,9 @@
         "Breathe slowly and stay relaxed"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "butterfly-stretch-main.webp"
+      ]
     },
     {
       "id": "cross-body-shoulder-stretch",
@@ -1628,7 +1667,9 @@
         "Do both sides"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "cross-body-shoulder-stretch-main.webp"
+      ]
     },
     {
       "id": "overhead-triceps-stretch",
@@ -1647,7 +1688,9 @@
         "Do both sides"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "overhead-triceps-stretch-main.webp"
+      ]
     },
     {
       "id": "standing-quad-stretch",
@@ -1666,7 +1709,9 @@
         "Mistake: arching your lower back"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "standing-quad-stretch-main.webp"
+      ]
     },
     {
       "id": "calf-stretch",
@@ -1685,7 +1730,9 @@
         "Do both sides"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "calf-stretch-main.webp"
+      ]
     },
     {
       "id": "supine-twist",
@@ -1704,7 +1751,9 @@
         "Do both sides and breathe slowly"
       ],
       "startHint": null,
-      "images": []
+      "images": [
+        "supine-twist-main.webp"
+      ]
     }
   ]
 }
