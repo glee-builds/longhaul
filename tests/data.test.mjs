@@ -19,9 +19,9 @@ test("real data validates clean", () => {
   assert.deepEqual(validateAll(real.exercises, real.programs), []);
 });
 
-test("real data has 78 exercises and 20 programs, and every live exercise is used", () => {
-  assert.equal(real.exercises.length, 78);
-  assert.equal(real.programs.length, 20);
+test("real data has 100 exercises and 24 programs, and every live exercise is used", () => {
+  assert.equal(real.exercises.length, 100);
+  assert.equal(real.programs.length, 24);
   const ids = real.programs.map((p) => p.id);
   for (const id of ["busy-weeks-minimum", "carry-grip-core", "density-circuits", "full-body-foundation", "power-athleticism", "push-pull-strength", "single-leg-strength-balance", "slow-controlled", "strength-mobility-flow", "strong-back-loose-hips"]) assert.ok(ids.includes(id), `${id} missing`);
   const used = new Set(real.programs.flatMap((p) => p.workouts.flatMap((w) => w.blocks.flatMap((b) => b.items.map((i) => i.exerciseId)))));

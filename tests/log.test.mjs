@@ -6,6 +6,7 @@ import * as state from '../src/state.js';
 import {
   EFFORT_CHOICES, suggestion, shortHint, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, adoptDraft,
+  buildSections, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS,
 } from '../src/engine/log.js';
 
 const exercises = {
@@ -352,4 +353,142 @@ test('shortHint: offers the next unlogged set after a short one', () => {
   const all = Object.fromEntries(sq.slots.map((s) => [s, { reps: 5, weight: 20 }]));
   assert.equal(shortHint(sq, { ...base, log: all }), null, 'no later unlogged set');
   assert.equal(shortHint(entry(0, 'cat'), base), null);
+});
+
+// ---- same as last time, add or drop a set, swap ----
+
+const LAST = [{ reps: 12, weight: 25 }, { reps: 10, weight: 25 }];
+
+test('fillFromLast: open sets take last time per set number, the last set is reused, ticked sets stay', () => {
+  const e = entry(1, 'squat'); // 3 sets
+  let d = toggleSlot(fresh(), e, e.slots[0], LAST); // set 1 ticked at its own values
+  const logged = d.log[e.slots[0]];
+  d = fillFromLast(d, e, LAST);
+  assert.deepEqual(d.log[e.slots[0]], logged);
+  assert.equal(d.log[e.slots[1]], undefined); // nothing ticked
+  assert.deepEqual(slotValues(e, e.slots[1], d, LAST), { reps: 10, weight: 25, done: false });
+  assert.deepEqual(slotValues(e, e.slots[2], d, LAST), { reps: 10, weight: 25, done: false });
+  assert.equal(currentWeight(d, 'squat'), 25);
+});
+
+test('fillFromLast: bodyweight fills reps only; timed and no history change nothing', () => {
+  const d0 = fresh();
+  const pu = entry(3, 'pushup');
+  const d = fillFromLast(d0, pu, [{ reps: 9, weight: null }]);
+  assert.equal(slotValues(pu, pu.slots[0], d, []).reps, 9);
+  assert.equal(slotValues(pu, pu.slots[0], d, []).weight, null);
+  assert.equal(fillFromLast(d0, entry(0, 'cat'), LAST), d0);
+  assert.equal(fillFromLast(d0, entry(1, 'squat'), []), d0);
+});
+
+test('canFillFromLast: hidden with no history, with every set ticked, and when the open sets already match', () => {
+  const e = entry(1, 'squat');
+  const d = fresh();
+  assert.equal(canFillFromLast(d, e, []), false);
+  assert.equal(canFillFromLast(d, e, LAST), true);
+  assert.equal(canFillFromLast(fillFromLast(d, e, LAST), e, LAST), false);
+  let all = d;
+  for (const slot of e.slots) all = toggleSlot(all, e, slot, LAST);
+  assert.equal(canFillFromLast(all, e, LAST), false);
+});
+
+test('changeSetCount: add up to planned + 3, drop down to 1, new slots continue the id scheme', () => {
+  let d = fresh();
+  let secs = buildSections(workout, exercises, d);
+  let e = secs[2].entries[0]; // press, 2 planned
+  assert.deepEqual([e.adjustable, e.plannedCount], [true, 2]);
+  for (let i = 0; i < 5; i++) { d = changeSetCount(d, e, 1); secs = buildSections(workout, exercises, d); e = secs[2].entries[0]; }
+  assert.deepEqual(e.slots, ['b2:press:1', 'b2:press:2', 'b2:press:3', 'b2:press:4', 'b2:press:5']);
+  assert.equal(changeSetCount(d, e, 1), d);
+  for (let i = 0; i < 6; i++) { d = changeSetCount(d, e, -1); secs = buildSections(workout, exercises, d); e = secs[2].entries[0]; }
+  assert.deepEqual(e.slots, ['b2:press:1']);
+  assert.equal(changeSetCount(d, e, -1), d);
+});
+
+test('changeSetCount: warm-up, emom and rounds entries cannot change', () => {
+  const secs = buildSections(workout, exercises, fresh());
+  for (const e of [secs[0].entries[0], secs[3].entries[0], secs[4].entries[0], secs[5].entries[0]]) {
+    assert.equal(e.adjustable, false);
+    const d = fresh();
+    assert.equal(changeSetCount(d, e, 1), d);
+  }
+});
+
+test('added and dropped sets agree in progress, entryDone, setsFromLog and survive adoptDraft', () => {
+  let d = fresh();
+  let e = buildSections(workout, exercises, d)[2].entries[0];
+  d = changeSetCount(d, e, 1); // 3 sets
+  let secs = buildSections(workout, exercises, d);
+  e = secs[2].entries[0];
+  const base = progress(secs, d).total;
+  assert.equal(base, progress(sections, d).total + 1);
+  for (const slot of e.slots) d = toggleSlot(d, e, slot);
+  assert.equal(entryDone(e, d), true);
+  assert.equal(setsFromLog(secs, d).filter((x) => x.exerciseId === 'press' && !x.warm).length, 3 + 0);
+  // dropping the ticked last set removes its logged values too
+  d = changeSetCount(d, e, -1);
+  secs = buildSections(workout, exercises, d);
+  e = secs[2].entries[0];
+  assert.equal(d.log['b2:press:3'], undefined);
+  assert.equal(entryDone(e, d), true);
+  assert.equal(setsFromLog(secs, d).filter((x) => x.exerciseId === 'press' && !x.warm).length, 2);
+  // survives a reload
+  const again = adoptDraft(JSON.parse(JSON.stringify(d)), secs);
+  assert.deepEqual(buildSections(workout, exercises, again)[2].entries[0].slots, e.slots);
+  assert.equal(setCountOf(entry(2, 'press'), { setCount: { '2:press': 99 } }), 2 + MAX_EXTRA_SETS);
+});
+
+const catalog = [
+  { id: 'sq', name: 'Squat', pattern: 'squat', compound: true, loadType: 'pair' },
+  { id: 'sq2', name: 'Goblet squat', pattern: 'squat', compound: true, loadType: 'single' },
+  { id: 'sq3', name: 'Split squat', pattern: 'squat', compound: true, loadType: 'pair' },
+  { id: 'sq4', name: 'Step-up', pattern: 'squat', compound: false, loadType: 'pair' },
+  { id: 'sq5', name: 'Old squat', pattern: 'squat', compound: true, loadType: 'pair', retired: true },
+  { id: 'sq6', name: 'Air squat', pattern: 'squat', compound: true, loadType: 'bodyweight' },
+  { id: 'sq7', name: 'Used squat', pattern: 'squat', compound: true, loadType: 'pair' },
+  { id: 'pl', name: 'Press', pattern: 'push', compound: true, loadType: 'pair' },
+  { id: 'mob', name: 'Hip opener', pattern: 'mobility', compound: false, loadType: 'timed' },
+  { id: 'plank', name: 'Plank', pattern: 'core', compound: false, loadType: 'timed' },
+];
+const cw = { id: 'cw', blocks: [
+  { type: 'straight', rounds: 3, restSec: 60, items: [{ exerciseId: 'sq', reps: R }] },
+  { type: 'straight', rounds: 3, restSec: 60, items: [{ exerciseId: 'sq7', reps: R }] },
+  { type: 'straight', rounds: 2, restSec: 0, items: [{ exerciseId: 'plank', seconds: 30 }] },
+] };
+const cById = Object.fromEntries(catalog.map((x) => [x.id, x]));
+
+test('swapCandidates: same pattern, kind and compound, not retired or used, same loadType first, at most 6', () => {
+  const secs = buildSections(cw, cById, {});
+  const names = swapCandidates(secs[0].entries[0], secs, catalog).map((c) => c.exercise.id);
+  assert.deepEqual(names, ['sq3', 'sq2']); // same loadType first; the non-compound step-up is never offered
+  assert.equal(swapCandidates(secs[0].entries[0], secs, catalog, 1).length, 1);
+});
+
+test('swapCandidates: none for timed stretches, warm-ups or a lift with nothing to swap to', () => {
+  const secs = buildSections(cw, cById, {});
+  assert.deepEqual(swapCandidates(secs[2].entries[0], secs, catalog), []);
+  const lone = [catalog[0]];
+  assert.deepEqual(swapCandidates(secs[0].entries[0], secs, lone), []);
+});
+
+test('swapExercise: slot ids and name use the new lift, ticked sets are cleared, the original is offered back', () => {
+  let d = { id: 'd', weights: { sq: { weight: 20 } }, effort: {}, sets: [] };
+  d = adoptDraft(d, buildSections(cw, cById, d));
+  let secs = buildSections(cw, cById, d);
+  let e = secs[0].entries[0];
+  d = toggleSlot(d, e, e.slots[0]);
+  assert.equal(progress(secs, d).done, 1);
+  d = swapExercise(d, e, 'sq3', { weight: 15 });
+  secs = buildSections(cw, cById, d);
+  e = secs[0].entries[0];
+  assert.deepEqual([e.exerciseId, e.originalId, e.slots[0]], ['sq3', 'sq', 'b0:sq3:1']);
+  assert.equal(progress(secs, d).done, 0);
+  assert.equal(d.weights.sq3.weight, 15);
+  const back = swapCandidates(e, secs, catalog);
+  assert.deepEqual([back[0].exercise.id, back[0].original], ['sq', true]);
+  d = swapExercise(d, e, 'sq');
+  assert.deepEqual(d.swaps, {});
+  assert.equal(buildSections(cw, cById, d)[0].entries[0].exerciseId, 'sq');
+  // a swap to an unknown exercise is ignored
+  assert.equal(buildSections(cw, cById, { swaps: { '0:sq': 'gone' } })[0].entries[0].exerciseId, 'sq');
 });

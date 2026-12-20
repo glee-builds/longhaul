@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { weekRings, monthGrid, exerciseHistory, allTime, records, workoutDays, dayKey } from "../src/engine/stats.js";
+import { weekRings, monthGrid, exerciseHistory, liftLog, allTime, records, workoutDays, dayKey } from "../src/engine/stats.js";
 
 const at = (y, m, d, hh = 12, mm = 0) => new Date(y, m - 1, d, hh, mm).toISOString();
 const set = (exerciseId, reps, weight, extra = {}) => ({ exerciseId, reps, weight, ...extra });
@@ -68,4 +68,33 @@ test("records: heaviest first, weighted only, deleted ignored", () => {
     { date: at(2026, 12, 2), sets: [set("d", 8, 60)], deleted: true },
   ];
   assert.deepEqual(records(sessions, ex).map((r) => [r.exerciseId, r.weight]), [["d", 50], ["b", 35], ["a", 20]]);
+});
+
+test("liftLog: newest first, best set per session, warm-ups and deleted out", () => {
+  const sessions = [
+    { id: "a", date: at(2026, 12, 1), sets: [set("sq", 10, 20), set("sq", 12, 20), set("sq", 8, 25)] },
+    { id: "b", date: at(2026, 12, 5), sets: [set("sq", 10, 25), set("sq", 12, 25), set("sq", 5, 99, { warm: true }), set("x", 1, 1)] },
+    { id: "c", date: at(2026, 12, 3), sets: [set("sq", 10, 99)], deleted: true },
+  ];
+  const l = liftLog(sessions, "sq");
+  assert.deepEqual(l.sessions.map((r) => r.sessionId), ["b", "a"]);
+  assert.equal(l.sessions[0].sets.length, 2);
+  assert.equal(l.sessions[0].best, 1); // tie on weight: more reps
+  assert.equal(l.sessions[1].best, 2); // heaviest
+  assert.deepEqual(l.record, { weight: 25, reps: 12, date: at(2026, 12, 5), sessionId: "b", index: 1 });
+  assert.equal(l.recordSession, 0);
+});
+
+test("liftLog: bodyweight best is most reps; timed holds still list", () => {
+  const l = liftLog([{ id: "a", date: at(2026, 12, 1), sets: [set("pu", 8, null), set("pu", 15, null), set("pu", 12, null)] }], "pu");
+  assert.equal(l.sessions[0].best, 1);
+  assert.deepEqual([l.record.weight, l.record.reps], [null, 15]);
+  const t = liftLog([{ id: "a", date: at(2026, 12, 1), sets: [set("pl", null, null), set("pl", null, null)] }], "pl");
+  assert.equal(t.sessions[0].sets.length, 2);
+  assert.equal(t.sessions[0].best, 0);
+});
+
+test("liftLog: empty history", () => {
+  assert.deepEqual(liftLog([], "sq"), { sessions: [], record: null, recordSession: -1 });
+  assert.equal(liftLog([{ id: "a", date: at(2026, 12, 1), sets: [set("sq", 5, 5, { warm: true })] }], "sq").record, null);
 });

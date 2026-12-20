@@ -1,0 +1,310 @@
+{
+  "id": "arms-biceps-and-triceps",
+  "name": "Arms: Biceps and Triceps",
+  "summary": "A short add-on that pairs with a main program: curls and triceps work in pairs, about 15 to 20 minutes.",
+  "pattern": "accessory",
+  "level": 1,
+  "sessions": 12,
+  "workouts": [
+    {
+      "id": "arms-a",
+      "name": "Arms A",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "db-curl",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "skull-crusher",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "tricep-extension",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "overhead-triceps-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arms-b",
+      "name": "Arms B",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "close-grip-db-press",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "incline-curl",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "tricep-kickback",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "reverse-curl",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "overhead-triceps-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arms-c",
+      "name": "Arms C",
+      "focus": "full",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "thread-the-needle",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "open-book",
+              "reps": [
+                6,
+                6
+              ]
+            },
+            {
+              "exerciseId": "bird-dog",
+              "reps": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "diamond-push-up",
+              "reps": [
+                8,
+                15
+              ]
+            },
+            {
+              "exerciseId": "zottman-curl",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 60,
+          "items": [
+            {
+              "exerciseId": "skull-crusher",
+              "reps": [
+                10,
+                15
+              ]
+            },
+            {
+              "exerciseId": "concentration-curl",
+              "reps": [
+                10,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cross-body-shoulder-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "overhead-triceps-stretch",
+              "seconds": 30
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

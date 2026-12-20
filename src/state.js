@@ -73,6 +73,63 @@ export async function pause(store, programId, now) {
 
 // ---- planning ----
 
+// A remembered swap is used only while its new exercise still exists and is not retired.
+const swapTarget = (data, id) => (data.exercisesById[id] && !data.exercisesById[id].retired ? id : null);
+
+// The workout with the enrollment's remembered swaps applied ({ "<workoutId>:<originalId>": newId }).
+// Also returns the swaps in the draft's form ({ "<blockIndex>:<originalId>": newId }), so the log can show the original.
+function withRememberedSwaps(data, program, workout, remembered = {}) {
+  const swaps = {};
+  const blocks = workout.blocks.map((block, bi) => ({
+    ...block,
+    items: block.items.map((item) => {
+      const to = swapTarget(data, remembered?.[`${workout.id}:${item.exerciseId}`]);
+      if (!to || to === item.exerciseId) return item;
+      swaps[`${bi}:${item.exerciseId}`] = to;
+      return { ...item, exerciseId: to };
+    }),
+  }));
+  return { workout: Object.keys(swaps).length ? { ...workout, blocks } : workout, swaps };
+}
+
+// The weight plan for one exercise ({ weight, source, eased, plates }): from its history, else from similar lifts,
+// eased after time away, scaled by the item's loadFactor. states: every exerciseStates record.
+// With programId, the program's own weight and lastDone win when the record has them (byProgram); else the top-level ones.
+function weightFor(exercise, loadFactor, { data, states, equipment, now, programId = null }) {
+  if (!weighted(exercise)) return { weight: null, source: 'none', eased: false, plates: null };
+  const top = states.find((s) => s.id === exercise.id);
+  const mine = programId != null ? top?.byProgram?.[programId] : null;
+  const exerciseState = mine && mine.weight != null ? { ...top, weight: mine.weight, lastDone: mine.lastDone ?? top.lastDone } : top;
+  const similarStates = states.filter((s) => {
+    const other = data.exercisesById[s.id];
+    return s.id !== exercise.id && other?.pattern === exercise.pattern && other.loadType === exercise.loadType;
+  });
+  const start = startingWeight({ exercise, exerciseState, similarStates, equipment });
+  let { weight, eased } = returnWeight({ weight: start.weight, lastDone: exerciseState?.lastDone, now, equipment });
+  if (weight != null && loadFactor != null) weight = snapDown(weight * loadFactor, equipment);
+  // A weight from before an equipment change may no longer be makeable.
+  if (weight != null && !platesFor(weight, equipment)) weight = snapDown(weight, equipment);
+  return { weight, source: start.source, eased, plates: weight == null ? null : platesFor(weight, equipment) };
+}
+
+// The weight plan for one exercise swapped in mid-workout (the same rules planWorkout uses).
+// programId (optional): the program the workout belongs to, so its own weight for the lift is used.
+export async function planExerciseWeight(store, data, exerciseId, loadFactor, now, programId = null) {
+  const { equipment } = await getSettings(store);
+  return weightFor(data.exercisesById[exerciseId], loadFactor ?? null, { data, states: await store.all('exerciseStates'), equipment, now, programId });
+}
+
+// Remembers (newId) or forgets (newId null, or the original) a swap for a program's workout, on its enrollment.
+// Other enrollment fields are kept as they are. Nothing happens when the program has no enrollment.
+export async function rememberSwap(store, programId, workoutId, originalId, newId, now) {
+  const have = await store.get('enrollments', programId);
+  if (!have) return null;
+  const swaps = { ...have.swaps };
+  const key = `${workoutId}:${originalId}`;
+  if (newId == null || newId === originalId) delete swaps[key]; else swaps[key] = newId;
+  return store.put('enrollments', { ...have, swaps }, now);
+}
+
 // Plans the next workout of programId (it must be active), or of the most recently used active program.
 export async function planWorkout(store, data, now, programId = null) {
   const active = programId == null
@@ -80,35 +137,20 @@ export async function planWorkout(store, data, now, programId = null) {
     : (await getActives(store, data)).find((a) => a.program.id === programId) ?? null;
   if (!active) return null;
   const { program, enrollment } = active;
-  const { workout, index, sessionNumber, isLast } = nextWorkout(program, enrollment);
+  const { workout: base, index, sessionNumber, isLast } = nextWorkout(program, enrollment);
   const settings = await getSettings(store);
   const { equipment } = settings;
   const states = await store.all('exerciseStates');
-  const stateOf = Object.fromEntries(states.map((s) => [s.id, s]));
+  const { workout, swaps: applied } = withRememberedSwaps(data, program, base, enrollment.swaps);
   const weights = {};
   for (const item of workout.blocks.flatMap((b) => b.items)) {
     if (weights[item.exerciseId]) continue;
-    const exercise = data.exercisesById[item.exerciseId];
-    if (!weighted(exercise)) {
-      weights[item.exerciseId] = { weight: null, source: 'none', eased: false, plates: null };
-      continue;
-    }
-    const exerciseState = stateOf[exercise.id];
-    const similarStates = states.filter((s) => {
-      const other = data.exercisesById[s.id];
-      return s.id !== exercise.id && other?.pattern === exercise.pattern && other.loadType === exercise.loadType;
-    });
-    const start = startingWeight({ exercise, exerciseState, similarStates, equipment });
-    let { weight, eased } = returnWeight({ weight: start.weight, lastDone: exerciseState?.lastDone, now, equipment });
-    if (weight != null && item.loadFactor != null) weight = snapDown(weight * item.loadFactor, equipment);
-    // A weight from before an equipment change may no longer be makeable.
-    if (weight != null && !platesFor(weight, equipment)) weight = snapDown(weight, equipment);
-    weights[item.exerciseId] = { weight, source: start.source, eased, plates: weight == null ? null : platesFor(weight, equipment) };
+    weights[item.exerciseId] = weightFor(data.exercisesById[item.exerciseId], item.loadFactor, { data, states, equipment, now, programId: program.id });
   }
 
   const { liftOrder } = settings;
   const steps = expandWorkout(workout, data.exercisesById, { restScale: settings.restScale, liftOrder, loadOf: (id) => weights[id]?.weight ?? null });
-  return { program, workout, index, sessionNumber, isLast, steps, minutes: Math.round(estimateSeconds(steps) / 60), weights, liftOrder };
+  return { program, workout, index, sessionNumber, isLast, steps, minutes: Math.round(estimateSeconds(steps) / 60), weights, liftOrder, swaps: applied };
 }
 
 // The step options a draft plays with. A draft from before lift order existed keeps its old steps (no effort steps), so its stepIndex still fits.
@@ -116,11 +158,19 @@ export const draftSteps = (draft, restScale, weightOf) => ({
   restScale, liftOrder: draft.liftOrder ?? 'alternate', effort: !!draft.liftOrder, loadOf: weightOf,
 });
 
+// With programId, only that program's sessions count; when it has none with the lift, all sessions do.
+const forProgram = (sessions, programId, has) => {
+  if (programId == null) return sessions;
+  const own = sessions.filter((s) => s.programId === programId && !s.deleted && has(s));
+  return own.length ? own : sessions;
+};
+
 // The sets ({ reps, weight }) the lifter logged for exerciseId the last time it was done (warm-ups left out), or [].
-export function lastSets(sessions, exerciseId) {
+// programId (optional): prefer the last time in that program, else the last time anywhere.
+export function lastSets(sessions, exerciseId, programId = null) {
   const mine = (s) => (s.sets ?? []).filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null);
   let best = null;
-  for (const s of sessions) {
+  for (const s of forProgram(sessions, programId, (x) => mine(x).length)) {
     if (s.deleted || !mine(s).length) continue;
     if (!best || new Date(s.date) > new Date(best.date)) best = s;
   }
@@ -130,11 +180,12 @@ export function lastSets(sessions, exerciseId) {
 export const lastReps = (sessions, exerciseId) => lastSets(sessions, exerciseId).map((s) => s.reps);
 
 // The weight change worked out for exerciseId in the latest session that has one ({ exerciseId, from, to, change,
-// reason, date }), or null.
-export function lastChange(sessions, exerciseId) {
+// reason, date }), or null. programId (optional): prefer that program's sessions, else any.
+export function lastChange(sessions, exerciseId, programId = null) {
+  const has = (s) => (s.changes ?? []).some((c) => c.exerciseId === exerciseId);
   let best = null;
-  for (const s of sessions) {
-    if (s.deleted || !(s.changes ?? []).some((c) => c.exerciseId === exerciseId)) continue;
+  for (const s of forProgram(sessions, programId, has)) {
+    if (s.deleted || !has(s)) continue;
     if (!best || new Date(s.date) > new Date(best.date)) best = s;
   }
   const c = best?.changes.find((x) => x.exerciseId === exerciseId);
@@ -170,6 +221,7 @@ export function startDraft(plan, now, storage = defaultStorage()) {
     weights: plan.weights,
     liftOrder: plan.liftOrder ?? 'alternate', // kept for the whole workout, even if the setting changes
     effort: {},
+    swaps: plan.swaps ?? {}, // lifts remembered from earlier sessions, by "<blockIndex>:<originalExerciseId>"
   }, storage);
 }
 
@@ -185,6 +237,11 @@ function mostUsed(weights) {
   let best = null;
   for (const [w, n] of count) if (best == null || n > count.get(best) || (n === count.get(best) && w > best)) best = w;
   return best;
+}
+
+// The workout's items with a session's swaps applied ({ "<blockIndex>:<originalId>": newId }).
+function itemsOf(workout, swaps = {}) {
+  return workout.blocks.flatMap((b, bi) => b.items.map((it) => (swaps?.[`${bi}:${it.exerciseId}`] ? { ...it, exerciseId: swaps[`${bi}:${it.exerciseId}`] } : it)));
 }
 
 // Safe to call twice for the same draft: the session id is draft.id, and every write is
@@ -203,7 +260,7 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
   const bests = [];
 
   const items = new Map();
-  for (const item of workout.blocks.flatMap((b) => b.items)) if (!items.has(item.exerciseId)) items.set(item.exerciseId, item);
+  for (const item of itemsOf(workout, draft.swaps)) if (!items.has(item.exerciseId)) items.set(item.exerciseId, item);
 
   for (const [exerciseId, item] of items) {
     // A lighter-on-purpose day (loadFactor) must not pull the working weight down.
@@ -215,7 +272,10 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
     changes.push({ exerciseId, from: used, to: next.weight, change: next.change, reason: next.reason });
     const state = await store.get('exerciseStates', exerciseId);
     if (state?.lastSessionId !== draft.id) {
-      await store.put('exerciseStates', { id: exerciseId, weight: next.weight, lastDone: now, lastSessionId: draft.id }, now);
+      await store.put('exerciseStates', {
+        ...state, id: exerciseId, weight: next.weight, lastDone: now, lastSessionId: draft.id,
+        byProgram: { ...state?.byProgram, [draft.programId]: { weight: next.weight, lastDone: now, lastSessionId: draft.id } },
+      }, now);
     }
     const before = personalBest(earlier, exerciseId);
     const mine = personalBest([{ date: now, sets }], exerciseId);
@@ -233,7 +293,8 @@ export async function finishSession(store, data, draft, now, storage = defaultSt
   // Written last: its presence means everything above is done.
   const session = await store.put('sessions', {
     id: draft.id, date: now, startedAt: draft.startedAt, programId: draft.programId, workoutId: draft.workoutId,
-    sets: draft.sets, changes, bests, effort: { ...draft.effort }, ...(programComplete ? { programComplete: true } : {}),
+    sets: draft.sets, changes, bests, effort: { ...draft.effort },
+    ...(Object.keys(draft.swaps ?? {}).length ? { swaps: draft.swaps } : {}), ...(programComplete ? { programComplete: true } : {}),
   }, now);
   clearDraft(storage);
   return { session, changes, bests };
@@ -257,7 +318,7 @@ const byDate = (a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0) |
 // Keep the skip rules and engine calls identical to finishSession; tests hold the two together.
 function outcomeOf(data, session, exerciseId, equipment) {
   const workout = data.programsById[session.programId]?.workouts.find((w) => w.id === session.workoutId);
-  const item = workout?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === exerciseId);
+  const item = workout && itemsOf(workout, session.swaps).find((it) => it.exerciseId === exerciseId);
   if (!item || !weighted(data.exercisesById[exerciseId]) || !item.reps || item.loadFactor != null) return null;
   const sets = (session.sets ?? []).filter((s) => s.exerciseId === exerciseId);
   const used = mostUsed(sets.map((s) => s.weight).filter((w) => w != null));
@@ -278,11 +339,18 @@ export async function rebuildExercises(store, data, exerciseIds, now) {
 
   for (const id of ids) {
     let last = null;
-    for (const s of sessions) { const o = outcomeOf(data, s, id, equipment); if (o) last = { s, o }; }
+    const perProgram = {};
+    for (const s of sessions) {
+      const o = outcomeOf(data, s, id, equipment);
+      if (!o) continue;
+      last = { s, o };
+      perProgram[s.programId] = { weight: o.next.weight, lastDone: s.date, lastSessionId: s.id };
+    }
     const have = await store.get('exerciseStates', id);
     if (last) {
-      const want = { id, weight: last.o.next.weight, lastDone: last.s.date, lastSessionId: last.s.id };
-      if (have?.weight !== want.weight || have?.lastDone !== want.lastDone || have?.lastSessionId !== want.lastSessionId) {
+      const want = { ...have, id, weight: last.o.next.weight, lastDone: last.s.date, lastSessionId: last.s.id, byProgram: perProgram };
+      if (have?.weight !== want.weight || have?.lastDone !== want.lastDone || have?.lastSessionId !== want.lastSessionId
+        || JSON.stringify(have?.byProgram ?? null) !== JSON.stringify(perProgram)) {
         await store.put('exerciseStates', want, now);
       }
     } else if (have?.lastSessionId) {
@@ -295,7 +363,7 @@ export async function rebuildExercises(store, data, exerciseIds, now) {
     const workout = data.programsById[s.programId]?.workouts.find((w) => w.id === s.workoutId);
     if (!workout || !(s.sets ?? []).some((x) => ids.has(x.exerciseId))) continue;
     const changes = [], bests = [];
-    for (const exerciseId of new Set(workout.blocks.flatMap((b) => b.items).map((it) => it.exerciseId))) {
+    for (const exerciseId of new Set(itemsOf(workout, s.swaps).map((it) => it.exerciseId))) {
       const o = outcomeOf(data, s, exerciseId, equipment);
       if (!o) continue;
       changes.push(o.change);
@@ -348,7 +416,7 @@ export async function importStartingWeights(store, data, file, now) {
     if (!weighted(data.exercisesById[exerciseId])) { unknown.push(exerciseId); continue; }
     if ((await store.get('exerciseStates', exerciseId))?.lastDone) { kept.push(exerciseId); continue; }
     const weight = snapDown(lb, equipment);
-    await store.put('exerciseStates', { id: exerciseId, weight, lastDone: null }, now);
+    await store.put('exerciseStates', { ...(await store.get('exerciseStates', exerciseId)), id: exerciseId, weight, lastDone: null }, now);
     set.push({ exerciseId, weight });
   }
   return { set, unknown, kept };

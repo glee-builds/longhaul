@@ -8,6 +8,7 @@ const PATTERNS = {
   "heavy-light": "Heavy day, then a lighter day",
   "mobility": "Stretching and mobility every session",
   "mixed": "A mix of strength, conditioning and mobility",
+  "accessory": "A short add-on for one body area",
 };
 const LEVELS = ["Easier", "Moderate", "Demanding"];
 

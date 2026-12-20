@@ -60,7 +60,7 @@ export async function render(root, ctx) {
     const text = weightText(ex, w);
     const weighted = isWeighted(ex);
     const sug = weighted && w != null && w === plan.weights[id]?.weight
-      ? suggestion({ weighted: true, reps: item.reps ?? null, loadFactor: item.loadFactor ?? null }, plan.weights[id], state.lastChange(sessions, id), state.lastSets(sessions, id))
+      ? suggestion({ weighted: true, reps: item.reps ?? null, loadFactor: item.loadFactor ?? null }, plan.weights[id], state.lastChange(sessions, id, plan.program.id), state.lastSets(sessions, id, plan.program.id))
       : null;
     return h("li", { class: "ex" },
       h("div", { class: "item" },

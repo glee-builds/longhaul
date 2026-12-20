@@ -1,6 +1,5 @@
 // One exercise: how to do it, the working weight, weight over time, and the last sessions.
-import { exerciseHistory } from "../engine/stats.js";
-import { describeSets } from "./summary.js";
+import { exerciseHistory, liftLog } from "../engine/stats.js";
 import { h, svg, fmtWeight, icon, banner } from "../ui.js";
 
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -16,6 +15,44 @@ function chart(points) {
     xy.map(([x, y]) => svg("circle", { cx: x, cy: y, r: 4, class: "chart-dot" })));
 }
 
+const SHOWN = 10;
+
+// One set as a chip: "12 × 20 lb", "12 reps" (no weight), "Hold" (timed). Never colour alone: tags say Best / Record.
+function setText(x) {
+  if (x.reps == null) return "Hold";
+  return x.weight != null ? `${x.reps} × ${fmtWeight(x.weight)} lb` : `${x.reps} reps`;
+}
+function bestText(r) {
+  const base = r.reps == null ? "Best: a hold" : r.weight != null ? `Best: ${r.reps} reps at ${fmtWeight(r.weight)} lb` : `Best: ${r.reps} reps`;
+  return `${base}, ${fmtDate(r.date)}`;
+}
+function logRow(r, i, log) {
+  const chips = r.sets.map((x, k) => {
+    const isRecord = i === log.recordSession && k === log.record.index;
+    const isBest = k === r.best;
+    return h("li", { class: `set-chip${isBest ? " is-best" : ""}${isRecord ? " is-record" : ""}` },
+      h("span", { class: "set-val" }, setText(x)),
+      isRecord ? h("span", { class: "set-tag" }, "Record") : isBest && r.sets.length > 1 ? h("span", { class: "set-tag" }, "Best") : null);
+  });
+  const inner = [h("strong", { class: "log-date" }, fmtDate(r.date)), h("ul", { class: "set-chips", "aria-label": `${r.sets.length} ${r.sets.length === 1 ? "set" : "sets"}` }, chips)];
+  return r.sessionId
+    ? h("li", { class: "log-row" }, h("a", { class: "log-link", href: `#/session/${r.sessionId}` }, inner))
+    : h("li", { class: "log-row" }, h("div", { class: "log-link" }, inner));
+}
+function historySection(sessions, exerciseId) {
+  const log = liftLog(sessions, exerciseId);
+  if (!log.sessions.length) return h("p", { class: "muted" }, "No sets logged yet. They show up here after your first workout with this move.");
+  const list = h("ul", { class: "card log-list" });
+  const paint = (all) => {
+    list.replaceChildren(...(all ? log.sessions : log.sessions.slice(0, SHOWN)).map((r) => logRow(r, log.sessions.indexOf(r), log)));
+  };
+  paint(false);
+  const more = log.sessions.length > SHOWN
+    ? h("button", { class: "btn log-more", type: "button", onclick: (e) => { paint(true); e.currentTarget.remove(); } }, `Show all ${log.sessions.length} sessions`)
+    : null;
+  return h("div", { class: "stack" }, h("p", { class: "log-best" }, bestText(log.record)), list, more);
+}
+
 export async function render(root, ctx) {
   const ex = ctx.data.exercisesById[ctx.params.id];
   if (!ex) {
@@ -25,7 +62,8 @@ export async function render(root, ctx) {
     return;
   }
   const state = await ctx.store.get("exerciseStates", ex.id);
-  const history = exerciseHistory(await ctx.store.all("sessions"), ex.id);
+  const allSessions = await ctx.store.all("sessions");
+  const history = exerciseHistory(allSessions, ex.id);
   const points = history.filter((s) => s.weight != null);
   const unit = ex.loadType === "pair" ? " each hand" : "";
 
@@ -55,10 +93,6 @@ export async function render(root, ctx) {
       ? h("div", { class: "card stack" }, chart(points),
         h("p", { class: "muted" }, `From ${fmtWeight(points[0].weight)} lb on ${fmtDate(points[0].date)} to ${fmtWeight(points.at(-1).weight)} lb on ${fmtDate(points.at(-1).date)}, across ${points.length} sessions.`))
       : h("p", { class: "muted" }, "Do this exercise with weight in two or more workouts to see a chart."),
-    h("h2", null, "Recent sessions"),
-    history.length
-      ? h("ul", { class: "card recent" }, history.slice(-5).reverse().map((s) => h("li", null,
-        h("strong", null, fmtDate(s.date)),
-        h("span", { class: "muted" }, `${s.sets.length} ${s.sets.length === 1 ? "set" : "sets"}: ${describeSets(s.sets)}`))))
-      : h("p", { class: "muted" }, "Not done yet.")));
+    h("h2", null, "History"),
+    historySection(allSessions, ex.id)));
 }

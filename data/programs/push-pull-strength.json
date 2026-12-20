@@ -171,7 +171,7 @@
           "restSec": 90,
           "items": [
             {
-              "exerciseId": "db-hip-thrust",
+              "exerciseId": "db-romanian-deadlift",
               "reps": [
                 6,
                 10
@@ -379,7 +379,7 @@
           "restSec": 90,
           "items": [
             {
-              "exerciseId": "single-leg-hip-thrust",
+              "exerciseId": "single-leg-rdl",
               "reps": [
                 6,
                 10

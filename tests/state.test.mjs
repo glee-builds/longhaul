@@ -535,3 +535,197 @@ test('finishing the last session records the completion; restart keeps it', asyn
   const next = await session(store, day(3));
   assert.equal(next.result.session.programComplete, undefined);
 });
+
+// ---- swaps ----
+
+const swapPlan = async (store, remembered, day0 = day(1)) => {
+  await state.join(store, data, FBF, T0);
+  await store.put('enrollments', { ...(await store.get('enrollments', FBF)), swaps: remembered, keep: 'me' }, T0);
+  return state.planWorkout(store, data, day0, FBF);
+};
+const firstLift = (plan) => plan.workout.blocks.flatMap((b, bi) => b.items.map((it) => ({ ...it, bi }))).find((it) => data.exercisesById[it.exerciseId]?.loadType === 'pair' || data.exercisesById[it.exerciseId]?.loadType === 'single');
+
+test('planWorkout applies a remembered swap, with its weight, and reports it in draft form', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const base = await state.planWorkout(store, data, day(1), FBF);
+  const orig = firstLift(base);
+  const target = data.exercises.find((x) => x.loadType === data.exercisesById[orig.exerciseId].loadType && !x.retired && x.id !== orig.exerciseId
+    && !base.workout.blocks.flatMap((b) => b.items).some((it) => it.exerciseId === x.id));
+  const plan = await swapPlan(fresh(), { [`${base.workout.id}:${orig.exerciseId}`]: target.id });
+  assert.equal(plan.workout.blocks[orig.bi].items.some((it) => it.exerciseId === target.id), true);
+  assert.equal(plan.workout.blocks[orig.bi].items.some((it) => it.exerciseId === orig.exerciseId), false);
+  assert.ok(plan.weights[target.id]);
+  assert.equal(plan.weights[orig.exerciseId], undefined);
+  assert.equal(plan.swaps[`${orig.bi}:${orig.exerciseId}`], target.id);
+  const draft = state.startDraft(plan, T0, fakeStorage());
+  assert.deepEqual(draft.swaps, plan.swaps);
+});
+
+test('planWorkout ignores a remembered swap to a missing or retired exercise', async () => {
+  const base = await state.planWorkout((await (async () => { const s = fresh(); await state.join(s, data, FBF, T0); return s; })()), data, day(1), FBF);
+  const orig = firstLift(base);
+  const key = `${base.workout.id}:${orig.exerciseId}`;
+  const retiredData = makeData(realExercises.map((x) => (x.id === realExercises.find((y) => y.id !== orig.exerciseId && y.loadType === 'pair').id ? { ...x, retired: true } : x)));
+  const retiredId = retiredData.exercises.find((x) => x.retired).id;
+  for (const target of ['no-such-exercise', retiredId]) {
+    const store = fresh();
+    await state.join(store, retiredData, FBF, T0);
+    await store.put('enrollments', { ...(await store.get('enrollments', FBF)), swaps: { [key]: target } }, T0);
+    const plan = await state.planWorkout(store, retiredData, day(1), FBF);
+    assert.deepEqual(plan.swaps, {});
+    assert.equal(plan.workout.blocks[orig.bi].items.some((it) => it.exerciseId === orig.exerciseId), true);
+  }
+});
+
+test('rememberSwap keeps other enrollment fields, forgets a swap back to the original, and survives a finished session', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const base = await state.planWorkout(store, data, day(1), FBF);
+  const orig = firstLift(base);
+  const target = data.exercises.find((x) => x.loadType === data.exercisesById[orig.exerciseId].loadType && !x.retired && x.id !== orig.exerciseId);
+  await state.rememberSwap(store, FBF, base.workout.id, orig.exerciseId, target.id, day(1));
+  let e = await store.get('enrollments', FBF);
+  assert.equal(e.swaps[`${base.workout.id}:${orig.exerciseId}`], target.id);
+  assert.equal(e.programId, FBF);
+  await session(store, day(2));
+  e = await store.get('enrollments', FBF);
+  assert.equal(Object.values(e.swaps)[0], target.id);
+  await state.rememberSwap(store, FBF, base.workout.id, orig.exerciseId, orig.exerciseId, day(3));
+  assert.deepEqual((await store.get('enrollments', FBF)).swaps, {});
+  assert.equal(await state.rememberSwap(store, 'nope', 'w', 'a', 'b', day(3)), null);
+});
+
+test('planExerciseWeight uses the same rules as planWorkout', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const plan = await state.planWorkout(store, data, day(1), FBF);
+  const orig = firstLift(plan);
+  assert.deepEqual(await state.planExerciseWeight(store, data, orig.exerciseId, orig.loadFactor, day(1)), plan.weights[orig.exerciseId]);
+});
+
+test('finishing a swapped workout moves the swapped lift\'s weight on, not the original', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  const base = await state.planWorkout(store, data, day(1), FBF);
+  const orig = firstLift(base);
+  const target = data.exercises.find((x) => x.loadType === data.exercisesById[orig.exerciseId].loadType && !x.retired && x.id !== orig.exerciseId
+    && !base.workout.blocks.flatMap((b) => b.items).some((it) => it.exerciseId === x.id));
+  await state.rememberSwap(store, FBF, base.workout.id, orig.exerciseId, target.id, day(1));
+  const { result } = await session(store, day(2));
+  assert.ok((await store.get('exerciseStates', target.id)));
+  assert.ok(!(await store.get('exerciseStates', orig.exerciseId)));
+  assert.equal(result.session.swaps[`${orig.bi}:${orig.exerciseId}`], target.id);
+});
+
+// ---- one lift in two programs ----
+
+function twoPrograms() {
+  const wk = (reps) => ({ id: 'w', name: 'W', focus: 'w', blocks: [
+    { type: 'warmup', rounds: 1, restSec: 0, items: [{ exerciseId: 'cat-cow', seconds: 30 }] },
+    { type: 'straight', rounds: 2, restSec: 60, items: [{ exerciseId: 'goblet-squat', reps }] },
+    { type: 'cooldown', rounds: 1, restSec: 0, items: [{ exerciseId: 'childs-pose', seconds: 30 }] }] });
+  const prog = (id, reps) => ({ id, name: id, summary: 's', pattern: 'full-body', level: 1, sessions: 10, workouts: [wk(reps)] });
+  return makeData(realExercises, [prog('heavy', [4, 6]), prog('light', [10, 12])]);
+}
+const runIn = async (store, d, programId, now, reps) => {
+  const storage = fakeStorage();
+  const plan = await state.planWorkout(store, d, now, programId);
+  const draft = runSteps(plan, state.startDraft(plan, now, storage), storage, { reps: () => reps });
+  await state.finishSession(store, d, draft, now, storage);
+  return plan;
+};
+
+test('byProgram: finishing a session in one program moves only that program\'s suggestion', async () => {
+  const d = twoPrograms();
+  const store = fresh();
+  await state.join(store, d, 'heavy', T0);
+  await state.join(store, d, 'light', T0);
+  await store.put('exerciseStates', { id: 'goblet-squat', weight: 20, lastDone: T0, extra: 'kept' }, T0);
+  const first = await runIn(store, d, 'heavy', day(1), 6); // top of 4-6: goes up
+  const up = stepUp(first.weights['goblet-squat'].weight, EQUIPMENT);
+  const rec = await store.get('exerciseStates', 'goblet-squat');
+  assert.equal(rec.weight, up);
+  assert.equal(rec.extra, 'kept');
+  assert.equal(rec.byProgram.heavy.weight, up);
+  assert.equal(rec.byProgram.light, undefined);
+  assert.equal((await state.planWorkout(store, d, day(2), 'heavy')).weights['goblet-squat'].weight, up);
+  // the light program's first session falls back to the top-level weight
+  assert.equal((await state.planWorkout(store, d, day(2), 'light')).weights['goblet-squat'].weight, up);
+  // a light session at its own weight (reps below its range: held or down) leaves heavy's suggestion alone
+  await runIn(store, d, 'light', day(3), 10);
+  const after = await store.get('exerciseStates', 'goblet-squat');
+  const heavyNow = (await state.planWorkout(store, d, day(4), 'heavy')).weights['goblet-squat'].weight;
+  assert.equal(heavyNow, up);
+  assert.equal(after.byProgram.heavy.weight, up);
+  assert.ok(after.byProgram.light);
+  assert.equal(after.weight, after.byProgram.light.weight, 'top-level is the most recent session anywhere');
+});
+
+test('byProgram: the program\'s own weight wins over a newer one from another program', async () => {
+  const d = twoPrograms();
+  const store = fresh();
+  await state.join(store, d, 'heavy', T0);
+  await state.join(store, d, 'light', T0);
+  await store.put('exerciseStates', { id: 'goblet-squat', weight: 30, lastDone: day(2), byProgram: { heavy: { weight: 20, lastDone: day(1), lastSessionId: 'x' } } }, T0);
+  assert.equal((await state.planWorkout(store, d, day(2), 'heavy')).weights['goblet-squat'].weight, 20);
+  assert.equal((await state.planWorkout(store, d, day(2), 'light')).weights['goblet-squat'].weight, 30);
+  assert.equal((await state.planExerciseWeight(store, d, 'goblet-squat', null, day(2), 'heavy')).weight, 20);
+  assert.equal((await state.planExerciseWeight(store, d, 'goblet-squat', null, day(2))).weight, 30);
+});
+
+test('byProgram: an old record without it still plans correctly', async () => {
+  const d = twoPrograms();
+  const store = fresh();
+  await state.join(store, d, 'heavy', T0);
+  await store.put('exerciseStates', { id: 'goblet-squat', weight: 25, lastDone: day(0) }, T0);
+  assert.equal((await state.planWorkout(store, d, day(1), 'heavy')).weights['goblet-squat'].weight, 25);
+});
+
+test('lastSets and lastChange with a programId prefer that program and fall back to any', () => {
+  const ch = (to) => [{ exerciseId: 'a', from: 1, to, change: 'up', reason: 'r' }];
+  const set = (reps, weight) => [{ exerciseId: 'a', reps, weight }];
+  const sessions = [
+    { programId: 'p', date: day(1), sets: set(5, 30), changes: ch(31) },
+    { programId: 'q', date: day(3), sets: set(12, 15), changes: ch(16) },
+  ];
+  assert.deepEqual(state.lastSets(sessions, 'a', 'p'), [{ reps: 5, weight: 30 }]);
+  assert.deepEqual(state.lastSets(sessions, 'a', 'q'), [{ reps: 12, weight: 15 }]);
+  assert.deepEqual(state.lastSets(sessions, 'a', 'z'), [{ reps: 12, weight: 15 }], 'no sessions in that program: newest anywhere');
+  assert.deepEqual(state.lastSets(sessions, 'a'), [{ reps: 12, weight: 15 }]);
+  assert.equal(state.lastChange(sessions, 'a', 'p').to, 31);
+  assert.equal(state.lastChange(sessions, 'a', 'z').to, 16);
+  assert.equal(state.lastChange(sessions, 'a').to, 16);
+});
+
+test('byProgram: deleting a session rebuilds each program\'s weight from its own sessions', async () => {
+  const d = twoPrograms();
+  const store = fresh();
+  await state.join(store, d, 'heavy', T0);
+  await state.join(store, d, 'light', T0);
+  await store.put('exerciseStates', { id: 'goblet-squat', weight: 20, lastDone: null }, T0);
+  await runIn(store, d, 'heavy', day(1), 6);
+  const mid = (await store.get('exerciseStates', 'goblet-squat')).byProgram.heavy.weight;
+  await runIn(store, d, 'heavy', day(2), 6);
+  await runIn(store, d, 'light', day(3), 12);
+  const sessions = (await store.all('sessions')).sort((a, b) => a.date.localeCompare(b.date));
+  await state.deleteSession(store, d, sessions[1].id, day(4)); // the second heavy session
+  const rec = await store.get('exerciseStates', 'goblet-squat');
+  assert.equal(rec.byProgram.heavy.weight, mid);
+  assert.equal(rec.byProgram.heavy.lastSessionId, sessions[0].id);
+  assert.equal(rec.byProgram.light.lastSessionId, sessions[2].id);
+  assert.equal(rec.lastSessionId, sessions[2].id);
+  await state.deleteSession(store, d, sessions[2].id, day(5)); // the only light session
+  const rec2 = await store.get('exerciseStates', 'goblet-squat');
+  assert.equal(rec2.byProgram.light, undefined);
+  assert.equal(rec2.lastSessionId, sessions[0].id);
+});
+
+test('byProgram: importing a starting weight sets only the top-level weight', async () => {
+  const d = twoPrograms();
+  const store = fresh();
+  await state.importStartingWeights(store, d, { app: 'longhaul-start', version: 1, weights: { 'goblet-squat': 25 } }, T0);
+  const rec = await store.get('exerciseStates', 'goblet-squat');
+  assert.equal(rec.weight, 25);
+  assert.equal(rec.byProgram, undefined);
+});

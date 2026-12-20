@@ -1,7 +1,7 @@
 {
   "id": "bench-builder",
   "name": "Bench Builder",
-  "summary": "Push and pull days where every move uses the bench: presses, step-ups, rows, hip thrusts, incline push-ups and dips.",
+  "summary": "Push and pull days built around the bench: presses, step-ups, rows, hinges, incline push-ups and dips.",
   "pattern": "push-pull",
   "level": 2,
   "sessions": 16,
@@ -178,7 +178,7 @@
               ]
             },
             {
-              "exerciseId": "db-hip-thrust",
+              "exerciseId": "db-romanian-deadlift",
               "reps": [
                 8,
                 12
@@ -199,7 +199,7 @@
               ]
             },
             {
-              "exerciseId": "single-leg-hip-thrust",
+              "exerciseId": "single-leg-rdl",
               "reps": [
                 8,
                 12
@@ -407,7 +407,7 @@
               ]
             },
             {
-              "exerciseId": "single-leg-hip-thrust",
+              "exerciseId": "b-stance-rdl",
               "reps": [
                 8,
                 12
@@ -428,7 +428,7 @@
               ]
             },
             {
-              "exerciseId": "db-hip-thrust",
+              "exerciseId": "db-deadlift",
               "reps": [
                 8,
                 12
