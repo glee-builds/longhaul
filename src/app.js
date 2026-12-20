@@ -3,22 +3,21 @@ import { createStore, indexedDbBackend } from "./store.js";
 import { createSync } from "./sync.js";
 import { loadData } from "./data.js";
 import * as state from "./state.js";
-import { createAudio } from "./audio.js";
 import { h, clear, toast, icon } from "./ui.js";
 import { applyUpdate } from "./update.js";
 import * as today from "./screens/today.js";
 import * as programs from "./screens/programs.js";
 import * as program from "./screens/program.js";
 import * as preview from "./screens/preview.js";
-import * as play from "./screens/play.js";
+import * as log from "./screens/log.js";
 import * as summary from "./screens/summary.js";
 import * as progress from "./screens/progress.js";
 import * as settings from "./screens/settings.js";
 import * as exercise from "./screens/exercise.js";
 import * as session from "./screens/session.js";
 
-const ROUTES = { today, programs, program, preview, play, summary, progress, settings, exercise, session };
-const NAV_FOR = { program: "programs", preview: "today", summary: "today", exercise: "progress", session: "progress" }; // which tab stays lit
+const ROUTES = { today, programs, program, preview, log, summary, progress, settings, exercise, session };
+const NAV_FOR = { program: "programs", preview: "today", log: "today", summary: "today", exercise: "progress", session: "progress" }; // which tab stays lit
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
 nav.querySelectorAll("a").forEach((a) => a.prepend(icon(a.dataset.nav)));
@@ -47,7 +46,7 @@ async function boot() {
   const sync = createSync({ store, fetch: (...a) => fetch(...a), storage: (() => { try { return localStorage; } catch { return null; } })(), now: () => new Date().toISOString() });
   let syncTimer = null, syncPending = false, lastSyncTry = 0;
   const runSync = async () => {
-    if (parse().name === "play") { syncPending = true; return; }
+    if (parse().name === "log") { syncPending = true; return; }
     lastSyncTry = Date.now();
     const r = await sync.syncNow();
     if (r.changed && ["today", "programs", "progress"].includes(parse().name)) route(); // show what arrived
@@ -63,14 +62,14 @@ async function boot() {
 
   const ctx = {
     store, data, state, sync,
-    audio: createAudio({ getSettings: () => state.getSettings(store), lines: data.lines }),
     go: (hash) => { location.hash = hash; },
     now: () => new Date().toISOString(),
     params: {},
   };
 
   function parse() {
-    const [name = "today", ...rest] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const [first = "today", ...rest] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const name = first === "play" ? "log" : first; // an old Home Screen bookmark still lands on the workout
     return ROUTES[name] ? { name, params: { id: rest[0] ? decodeURIComponent(rest[0]) : undefined } } : { name: "today", params: {} };
   }
 
@@ -83,8 +82,6 @@ async function boot() {
     cleanup = null;
     const { name, params } = parse();
     const tab = NAV_FOR[name] ?? name;
-    nav.hidden = name === "play";
-    document.body.classList.toggle("no-nav", name === "play");
     syncNavHeight();
     nav.querySelectorAll("a").forEach((a) => {
       if (a.dataset.nav === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -99,7 +96,7 @@ async function boot() {
       showError(err);
     }
     if (name === "today" && waitingWorker) offerUpdate();
-    if (name !== "play" && syncPending) { syncPending = false; syncSoon(); }
+    if (name !== "log" && syncPending) { syncPending = false; syncSoon(); }
   }
 
   window.addEventListener("hashchange", route);

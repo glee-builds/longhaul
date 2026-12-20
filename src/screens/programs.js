@@ -6,6 +6,8 @@ const PATTERNS = {
   "push-pull": "Alternates push days and pull days",
   "rotating-emphasis": "Whole body, with a rotating focus",
   "heavy-light": "Heavy day, then a lighter day",
+  "mobility": "Stretching and mobility every session",
+  "mixed": "A mix of strength, conditioning and mobility",
 };
 const LEVELS = ["Easier", "Moderate", "Demanding"];
 
@@ -55,8 +57,8 @@ export async function render(root, ctx) {
     h("h2", { id }, title),
     h("div", { class: "program-grid" }, list.map(({ program, status }) => programCard(program, status, data))));
   root.append(h("h1", null, "Programs"), h("div", null,
-    group("pg-current", "Current", g.current),
-    group("pg-progress", "In progress", g.inProgress),
+    group("pg-current", "Your programs", g.current),
+    group("pg-progress", "Paused", g.inProgress),
     group("pg-done", "Completed", g.completed),
     group("pg-all", started ? "More programs" : "All programs", g.other)));
 }

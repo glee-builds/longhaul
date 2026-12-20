@@ -1,4 +1,4 @@
-// Checks data/exercises.json, data/programs/*.json and data/lines.json.
+// Checks data/exercises.json, and data/programs/*.json.
 // Usage: node tools/validate-data.mjs   (prints problems, exits 1 if any)
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8,17 +8,10 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PATTERNS = ["squat", "hinge", "push", "pull", "carry", "core", "mobility", "power"];
 const LOAD_TYPES = ["pair", "single", "bodyweight", "timed"];
 const EQUIPMENT = ["dumbbell", "bench"];
-const PROGRAM_PATTERNS = ["full-body", "push-pull", "rotating-emphasis", "heavy-light"];
-const FOCUSES = ["full", "push", "pull", "legs", "heavy", "light"];
+const PROGRAM_PATTERNS = ["full-body", "push-pull", "rotating-emphasis", "heavy-light", "mobility", "mixed"];
+const FOCUSES = ["full", "push", "pull", "legs", "heavy", "light", "mobility", "conditioning"];
 const BLOCK_TYPES = ["warmup", "pair", "straight", "emom", "rounds", "cooldown"];
 const LIFT_BLOCKS = ["pair", "straight", "emom", "rounds"];
-// intro and tip are filled from the exercise itself, the rest from the live workout.
-const PLACEHOLDERS = ["name", "weight", "reps", "set", "sets", "seconds", "intro", "tip"];
-const REQUIRED_LINES = [
-  "exercise-intro-full", "exercise-intro-single", "exercise-intro-per-side",
-  "exercise-intro-bodyweight", "exercise-intro-timed", "set-short", "rest-next",
-  "halfway", "workout-start", "workout-done", "eased-back", "weight-up", "weight-down",
-];
 
 const isStr = (v) => typeof v === "string" && v.trim() !== "";
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -97,6 +90,13 @@ function checkProgram(prog, byId, p) {
       }
     }
 
+    if (prog.pattern === "mobility") {
+      for (const b of blocks) for (const item of Array.isArray(b.items) ? b.items : []) {
+        const ex = byId.get(item.exerciseId);
+        if (ex && !["mobility", "core"].includes(ex.pattern)) p.push(`${w}: mobility program has non-mobility exercise '${ex.id}'`);
+      }
+    }
+
     const has = (pat) => compounds.some((c) => c.pattern === pat);
     if (prog.pattern === "full-body") {
       for (const pat of ["squat", "hinge", "push", "pull"]) if (!has(pat)) p.push(`${w}: full-body workout needs a ${pat} compound`);
@@ -110,17 +110,7 @@ function checkProgram(prog, byId, p) {
   });
 }
 
-function checkLines(lines, p) {
-  const map = lines?.lines;
-  if (!map || typeof map !== "object") return p.push("lines.json: missing 'lines' object");
-  for (const id of REQUIRED_LINES) if (!(id in map)) p.push(`lines.json: missing line '${id}'`);
-  for (const [id, t] of Object.entries(map)) {
-    if (!isStr(t)) { p.push(`line '${id}': must be a non-empty string`); continue; }
-    for (const m of t.matchAll(/\{([^}]*)\}/g)) if (!PLACEHOLDERS.includes(m[1])) p.push(`line '${id}': unknown placeholder {${m[1]}}`);
-  }
-}
-
-export function validateAll(exercises, programs, lines) {
+export function validateAll(exercises, programs) {
   const p = [];
   checkExercises(exercises, p);
   const byId = new Map((Array.isArray(exercises) ? exercises : []).map((e) => [e.id, e]));
@@ -130,7 +120,6 @@ export function validateAll(exercises, programs, lines) {
     progIds.add(prog.id);
     checkProgram(prog, byId, p);
   }
-  checkLines(lines, p);
   return p;
 }
 
@@ -138,13 +127,13 @@ export function loadData(root) {
   const read = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
   const dir = join(root, "programs");
   const programs = readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "index.json").sort().map((f) => read(`programs/${f}`));
-  return { exercises: read("exercises.json").exercises, programs, lines: read("lines.json") };
+  return { exercises: read("exercises.json").exercises, programs };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
-  const { exercises, programs, lines } = loadData(root);
-  const problems = validateAll(exercises, programs, lines);
+  const { exercises, programs } = loadData(root);
+  const problems = validateAll(exercises, programs);
   if (problems.length) {
     console.error(problems.join("\n"));
     process.exit(1);

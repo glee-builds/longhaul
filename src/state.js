@@ -33,17 +33,23 @@ export async function saveSettings(store, patch, now) {
 
 // ---- enrollments ----
 
-export async function getActive(store, data) {
-  const enrollment = (await store.all('enrollments')).find((e) => e.active);
-  const program = enrollment && data.programsById[enrollment.programId];
-  return program ? { program, enrollment } : null;
+// Every program the lifter is doing, most recently used first, as [{ program, enrollment }].
+// "Used" is the enrollment's updatedAt (stamped on join, restart and every finished session).
+export async function getActives(store, data) {
+  const when = (e) => Date.parse(e.updatedAt) || Date.parse(e.startedAt) || 0;
+  return (await store.all('enrollments'))
+    .filter((e) => e.active && data.programsById[e.programId])
+    .sort((a, b) => when(b) - when(a) || (a.id < b.id ? -1 : 1))
+    .map((enrollment) => ({ program: data.programsById[enrollment.programId], enrollment }));
 }
 
-// Makes programId the one active enrollment; others keep their progress with active:false.
+// The most recently used active program, or null.
+export async function getActive(store, data) {
+  return (await getActives(store, data))[0] ?? null;
+}
+
+// Makes programId active. Other enrollments are left as they are: many programs can run together.
 async function activate(store, programId, now, reset) {
-  for (const e of await store.all('enrollments')) {
-    if (e.active && e.id !== programId) await store.put('enrollments', { ...e, active: false }, now);
-  }
   const have = await store.get('enrollments', programId);
   const base = have ?? { id: programId, programId, startedAt: now, nextWorkoutIndex: 0, sessionsDone: 0 };
   return store.put('enrollments', { ...base, active: true, ...(reset ? { nextWorkoutIndex: 0, sessionsDone: 0 } : {}) }, now);
@@ -54,15 +60,24 @@ export async function join(store, data, programId, now) {
   return activate(store, programId, now, false);
 }
 
-// Restart also makes the program active, so there is still exactly one.
+// Restart also makes the program active.
 export function restart(store, programId, now) {
   return activate(store, programId, now, true);
 }
 
+// Takes the program off Today but keeps its place. Nothing happens when there is no enrollment.
+export async function pause(store, programId, now) {
+  const have = await store.get('enrollments', programId);
+  return have ? store.put('enrollments', { ...have, active: false }, now) : null;
+}
+
 // ---- planning ----
 
-export async function planWorkout(store, data, now) {
-  const active = await getActive(store, data);
+// Plans the next workout of programId (it must be active), or of the most recently used active program.
+export async function planWorkout(store, data, now, programId = null) {
+  const active = programId == null
+    ? await getActive(store, data)
+    : (await getActives(store, data)).find((a) => a.program.id === programId) ?? null;
   if (!active) return null;
   const { program, enrollment } = active;
   const { workout, index, sessionNumber, isLast } = nextWorkout(program, enrollment);
@@ -101,14 +116,29 @@ export const draftSteps = (draft, restScale, weightOf) => ({
   restScale, liftOrder: draft.liftOrder ?? 'alternate', effort: !!draft.liftOrder, loadOf: weightOf,
 });
 
-// Reps the lifter logged for each set of exerciseId the last time it was done (warm-up sets left out), or [].
-export function lastReps(sessions, exerciseId) {
+// The sets ({ reps, weight }) the lifter logged for exerciseId the last time it was done (warm-ups left out), or [].
+export function lastSets(sessions, exerciseId) {
+  const mine = (s) => (s.sets ?? []).filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null);
   let best = null;
   for (const s of sessions) {
-    if (s.deleted || !(s.sets ?? []).some((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null)) continue;
+    if (s.deleted || !mine(s).length) continue;
     if (!best || new Date(s.date) > new Date(best.date)) best = s;
   }
-  return best ? best.sets.filter((x) => x.exerciseId === exerciseId && !x.warm && x.reps != null).map((x) => x.reps) : [];
+  return best ? mine(best).map((x) => ({ reps: x.reps, weight: x.weight ?? null })) : [];
+}
+
+export const lastReps = (sessions, exerciseId) => lastSets(sessions, exerciseId).map((s) => s.reps);
+
+// The weight change worked out for exerciseId in the latest session that has one ({ exerciseId, from, to, change,
+// reason, date }), or null.
+export function lastChange(sessions, exerciseId) {
+  let best = null;
+  for (const s of sessions) {
+    if (s.deleted || !(s.changes ?? []).some((c) => c.exerciseId === exerciseId)) continue;
+    if (!best || new Date(s.date) > new Date(best.date)) best = s;
+  }
+  const c = best?.changes.find((x) => x.exerciseId === exerciseId);
+  return c ? { ...c, date: best.date } : null;
 }
 
 // ---- draft (the workout in progress, kept in localStorage) ----

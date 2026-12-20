@@ -57,7 +57,7 @@ test("round trip: export, import into a fresh store, same data", async () => {
   await a.put("sessions", { id: "s1", sets: [{ reps: 10 }] }, T1);
   await a.put("exerciseStates", { id: "goblet-squat", weight: 20, lastDone: null }, T1);
   await a.put("enrollments", { id: "prog", nextWorkoutIndex: 1, active: true }, T2);
-  await a.put("settings", { id: "settings", voice: "full" }, T2);
+  await a.put("settings", { id: "settings", note: "full" }, T2);
   await a.remove("sessions", "gone", T2);
   const b = fresh();
   const result = await b.importMerge(await a.exportAll(T3));
@@ -80,7 +80,7 @@ test("merging two diverged stores gives the same result both ways", async () => 
   await b.put("sessions", { id: "only-b" }, T2);
   await b.put("sessions", { id: "edited-on-b", note: "b" }, T2);
   await b.put("sessions", { id: "shared", note: "b" }, T3); // b's edit is newer
-  await b.put("settings", { id: "settings", voice: "off" }, T2);
+  await b.put("settings", { id: "settings", note: "off" }, T2);
 
   const dumpA = await a.exportAll(T3);
   const dumpB = await b.exportAll(T3);
@@ -92,7 +92,7 @@ test("merging two diverged stores gives the same result both ways", async () => 
   assert.deepEqual(sa.sessions.map((r) => r.id), ["edited-on-a", "edited-on-b", "only-a", "only-b", "shared"]);
   assert.equal(sa.sessions.find((r) => r.id === "shared").note, "b");
   assert.equal(sa.sessions.find((r) => r.id === "edited-on-a").note, "a");
-  assert.equal(sa.settings[0].voice, "off");
+  assert.equal(sa.settings[0].note, "off");
 });
 
 test("a delete wins over an older edit and loses to a newer one", async () => {

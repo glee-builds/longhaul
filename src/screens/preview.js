@@ -1,5 +1,6 @@
 import { h, clear, fmtWeight, picture, icon } from "../ui.js";
 import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
+import { suggestion, liftsTitle } from "../engine/log.js";
 import { repsText, timedText, plural } from "./programs.js";
 
 const HEADINGS = { warmup: "Warm-up", cooldown: "Cool-down" };
@@ -27,11 +28,13 @@ export async function render(root, ctx) {
     root.append(h("h1", null, "Workout in progress"),
       h("div", { class: "card stack" },
         h("p", null, "You already have a workout going. Finish it before starting another."),
-        h("a", { class: "btn btn-primary btn-block", href: "#/play" }, icon("play"), "Resume workout")));
+        h("a", { class: "btn btn-primary btn-block", href: "#/log" }, icon("play"), "Resume workout")));
     return;
   }
-  const plan = await state.planWorkout(store, data, ctx.now());
-  if (!plan) { ctx.go("#/programs"); return; }
+  const sessions = await store.all("sessions");
+  const programId = ctx.params?.id ?? null;
+  const plan = await state.planWorkout(store, data, ctx.now(), programId);
+  if (!plan) { ctx.go(programId && data.programsById[programId] ? `#/program/${encodeURIComponent(programId)}` : "#/programs"); return; }
   const { equipment } = await state.getSettings(store);
   const loads = makeableLoads(equipment);
   const chosen = {}; // exerciseId -> weight chosen or changed here
@@ -56,13 +59,17 @@ export async function render(root, ctx) {
     const w = weightOf(id);
     const text = weightText(ex, w);
     const weighted = isWeighted(ex);
+    const sug = weighted && w != null && w === plan.weights[id]?.weight
+      ? suggestion({ weighted: true, reps: item.reps ?? null, loadFactor: item.loadFactor ?? null }, plan.weights[id], state.lastChange(sessions, id), state.lastSets(sessions, id))
+      : null;
     return h("li", { class: "ex" },
       h("div", { class: "item" },
         picture(ex, { size: "sm" }),
         h("div", { class: "item-body" },
           ex ? h("a", { class: "item-title ex-link", href: `#/exercise/${encodeURIComponent(id)}` }, ex.name) : h("span", { class: "item-title" }, id),
           h("span", { class: "item-sub" }, setsText(block, item, ex)),
-          text && h("span", { class: weighted ? `ex-weight${w == null ? " need" : ""}` : "item-sub" }, w == null && weighted ? "Needs a starting weight" : text)),
+          text && h("span", { class: weighted ? `ex-weight${w == null ? " need" : ""}` : "item-sub" }, w == null && weighted ? "Needs a starting weight" : text),
+          sug && h("span", { class: "item-sub" }, sug.reason)),
         weighted && w != null && h("button", { type: "button", class: "btn btn-quiet ex-change", "aria-expanded": String(open.has(id)), onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } }, "Change")),
       weighted && (w == null || open.has(id)) && stepper(id, ex));
   };
@@ -77,9 +84,9 @@ export async function render(root, ctx) {
       h("p", { class: "muted preview-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
       eased && h("div", { class: "card stack-s eased" }, h("p", { class: "kicker" }, "Lighter today"), h("p", null, "It has been a while, so weights start a little lighter.")),
       plan.workout.blocks.map((b) => h("section", { class: "block" },
-        h("h2", null, HEADINGS[b.type] ?? "Lifts"),
+        h("h2", null, HEADINGS[b.type] ?? liftsTitle(b.items, data.exercisesById)),
         b.type === "pair" && b.items.length > 1 && h("p", { class: "muted small preview-order" },
-          plan.liftOrder === "one" ? "One lift at a time: all sets of each, in this order." : "Alternate these lifts, one set of each per round."),
+          "Do these in any order: alternate them or finish one first."),
         h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),
       h("div", { class: "preview-go" },
         needsChoice() && h("p", { class: "muted small" }, "Choose a starting weight for each lift marked above to begin."),
@@ -88,14 +95,13 @@ export async function render(root, ctx) {
   }
 
   function start() {
-    ctx.audio.unlock(); // must run inside the tap
     const weights = {};
     for (const [id, w] of Object.entries(plan.weights)) {
       const weight = weightOf(id);
       weights[id] = weight === w.weight ? w : { ...w, weight, plates: weight == null ? null : platesFor(weight, equipment) };
     }
     state.startDraft({ ...plan, weights }, ctx.now());
-    ctx.go("#/play");
+    ctx.go("#/log");
   }
 
   draw();

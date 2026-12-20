@@ -1,0 +1,221 @@
+{
+  "id": "hips-and-hamstrings",
+  "name": "Hips & Hamstrings",
+  "summary": "Lower-body flexibility: hip flexors, hamstrings, glutes, inner thighs, quads and calves.",
+  "pattern": "mobility",
+  "level": 1,
+  "sessions": 14,
+  "workouts": [
+    {
+      "id": "a",
+      "name": "Hips",
+      "focus": "mobility",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "figure-four-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "butterfly-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "deep-squat-hold",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "supine-twist",
+              "seconds": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Hamstrings",
+      "focus": "mobility",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [
+                5,
+                5
+              ]
+            },
+            {
+              "exerciseId": "glute-bridge",
+              "reps": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "type": "straight",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "seated-forward-fold",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "calf-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "standing-quad-stretch",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "downward-dog",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 45
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Whole Lower Body",
+      "focus": "mobility",
+      "blocks": [
+        {
+          "type": "warmup",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "cat-cow",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "90-90-hip-switch",
+              "seconds": 60
+            },
+            {
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [
+                5,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "lying-hamstring-stretch",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 2,
+          "restSec": 10,
+          "items": [
+            {
+              "exerciseId": "figure-four-stretch",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "butterfly-stretch",
+              "seconds": 45
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "rounds": 1,
+          "restSec": 0,
+          "items": [
+            {
+              "exerciseId": "deep-squat-hold",
+              "seconds": 45
+            },
+            {
+              "exerciseId": "childs-pose",
+              "seconds": 45
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

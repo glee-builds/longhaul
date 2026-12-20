@@ -14,14 +14,14 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Hosting:** GitHub Pages from `main`.
 - **Data:** on the device only (IndexedDB in later phases). Starting weights arrive by importing a file on the phone, never through the repo.
 - **Privacy:** no analytics, no ads, no tracking, no external network requests (no CDNs, web fonts, third-party scripts).
-- **Testing:** Node's built-in test runner: `node --test "tests/*.test.mjs"`. (Plain `node --test` treats `src/audio-test.js` as a test file because of its name.)
+- **Testing:** Node's built-in test runner: `node --test "tests/*.test.mjs"`.
 
 ## Design rules
 
 - Adult app: the kids' app rules in `../CLAUDE.md` do not apply (timers and the system keyboard are fine), except the privacy rule above.
 - Phone first, portrait, tap targets at least 48px, real `<button>`s, visible focus.
 - Colors (studio look): page `#101418`, panel `#1c232b`, text white, muted `#93a0ad`, one coral accent `#ff8a5c`, pictures on light blue `#d8effd`. Use the CSS variables in `styles.css`, never raw colours.
-- Audio must start from a user tap (iOS requirement).
+- No sound: the app never plays audio. Nothing moves on by a clock; the lifter paces the workout.
 
 ## Repo layout
 
@@ -29,19 +29,15 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 index.html, styles.css     the app page (one <main id="app">, bottom nav) and shared design tokens
 styles/<screen>.css        one stylesheet per screen
 sw.js, version.json        offline cache and update flow (keep the two versions equal)
-audio-test.html/.css       the Phase 0 audio test page, at /audio-test.html
 manifest.webmanifest       Home Screen install info
 icons/                     app icon (svg and png)
-sounds/chime.wav           short chime clip, made by tools/make-chime.mjs
-sounds/voice/              recorded voice clips + index.json, made by tools/voice-script.mjs and tools/make-voice.py
-data/                      exercises, programs (index.json lists them), spoken lines
+data/                      exercises, programs (index.json lists them)
 src/app.js                 boot and hash router
-src/screens/<name>.js      one file per screen: render(root, ctx) -> optional cleanup
+src/screens/<name>.js      one file per screen (today, preview, log, summary ...): render(root, ctx) -> optional cleanup
 src/ui.js, data.js, update.js   DOM helpers, data loader, update helpers
-src/state.js, audio.js     workout state glue and all sound
-src/engine/, store.js      pure workout logic and device storage
-src/audio-test.js          audio test page logic
-tools/                     make-chime.mjs, validate-data.mjs
+src/state.js, wake.js      workout state glue and keeping the screen awake
+src/engine/, store.js      pure workout logic (including engine/log.js, the workout log) and device storage
+tools/                     validate-data.mjs
 tests/                     node --test tests
 docs/decisions.md          decision log
 ```

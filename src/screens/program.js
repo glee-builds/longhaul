@@ -56,8 +56,6 @@ export async function render(root, ctx) {
   }
   const enrollment = await store.get("enrollments", program.id);
   const status = programStatus(program, enrollment);
-  const current = await state.getActive(store, data);
-  const other = current && current.program.id !== program.id ? current.program : null;
   const counts = workoutCounts(program, await store.all("sessions"));
   const nextIdx = enrollment && status.state !== "completed" ? enrollment.nextWorkoutIndex % program.workouts.length : -1;
   const session = status.done + 1;
@@ -65,9 +63,9 @@ export async function render(root, ctx) {
   const run = async (fn, msg) => {
     try { await fn(); if (msg) toast(msg); ctx.go("#/today"); } catch (e) { console.error(e); toast("Something went wrong. Nothing was changed."); }
   };
-  const kept = other ? ` Your place in ${other.name} is kept.` : "";
-  const join = () => run(() => state.join(store, data, program.id, ctx.now()), `Now on ${program.name}, session ${session}.${kept}`);
-  const again = () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.${kept}`);
+  const join = () => run(() => state.join(store, data, program.id, ctx.now()), `${program.name} added to Today, session ${session}.`);
+  const again = () => run(() => state.restart(store, program.id, ctx.now()), `${program.name} starts again at session 1.`);
+  const pause = () => run(() => state.pause(store, program.id, ctx.now()), `${program.name} paused. Your place is kept.`);
   const restart = async () => {
     const yes = await confirmDialog({
       title: "Restart from session 1?",
@@ -80,7 +78,7 @@ export async function render(root, ctx) {
   // One primary action; restarting a program with progress is a separate, quieter step with a confirm.
   let primary;
   if (status.state === "completed") primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: again }, "Do it again");
-  else if (status.active) primary = h("a", { class: "btn btn-primary btn-block", href: "#/preview" }, icon("play"), `Go to session ${session}`);
+  else if (status.active) primary = h("a", { class: "btn btn-primary btn-block", href: `#/preview/${encodeURIComponent(program.id)}` }, icon("play"), `Go to session ${session}`);
   else if (status.done > 0) primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: join }, `Resume at session ${session} of ${program.sessions}`);
   else primary = h("button", { type: "button", class: "btn btn-primary btn-block", onclick: join }, "Start this program");
   const canRestart = status.done > 0 && status.state !== "completed";
@@ -100,8 +98,8 @@ export async function render(root, ctx) {
         status.state !== "not-started" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`),
         // A completed program's status line already has the date.
         status.lastCompletedAt && status.state !== "completed" && h("p", { class: "muted small" }, `Last completed ${new Date(status.lastCompletedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`),
-        other && !status.active && h("p", { class: "muted small" }, `You are on ${other.name} now. Switching keeps your place there.`),
         primary,
+        status.active && status.state !== "completed" && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: pause }, "Pause program"),
         canRestart && h("button", { type: "button", class: "btn btn-quiet btn-block", onclick: restart }, "Restart from session 1"))),
     h("h2", null, "Workouts"),
     h("p", { class: "muted" }, `${plural(program.workouts.length, "workout")} in rotation. ${patternWords(program.pattern)}.`),

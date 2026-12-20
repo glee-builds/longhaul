@@ -12,7 +12,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const exercises = read('exercises.json').exercises;
 const program = read('programs/full-body-foundation.json');
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
-const data = { exercises, exercisesById: byId(exercises), programs: [program], programsById: byId([program]), lines: [] };
+const data = { exercises, exercisesById: byId(exercises), programs: [program], programsById: byId([program]) };
 const EQ = state.DEFAULT_SETTINGS.equipment;
 const day = (n) => new Date(Date.UTC(2026, 0, 1 + n, 10)).toISOString();
 const storage = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
@@ -54,7 +54,7 @@ test('editing the latest session changes the weight suggested next time', async 
   const store = await fresh();
   await log(store, 's1', 0, 1, [12, 12, 12], W1);
   const id = lifts(program.workouts[0])[0];
-  assert.equal((await store.get('exerciseStates', id)).weight, W1, 'no answer: the weight stays');
+  assert.equal((await store.get('exerciseStates', id)).weight, W2, 'every set at the top, no answer: up a step');
   const s1 = await store.get('sessions', 's1');
   await state.editSession(store, data, 's1', s1.sets.map((s) => (s.exerciseId === id ? { ...s, reps: 5 } : s)), day(2));
   assert.equal((await store.get('exerciseStates', id)).weight, stepDown(W1, EQ), 'two or more sets short: down a step');

@@ -1,8 +1,7 @@
-import { h, clear, toast, fmtWeight, segmented } from "../ui.js";
+import { h, clear, toast, fmtWeight } from "../ui.js";
 import { makeableLoads } from "../engine/loads.js";
 import { getVersion, checkForUpdate, applyUpdate } from "../update.js";
 import { newCode, formatCode } from "../sync.js";
-import { AUDIO_CHOICES, audioOn } from "../audio.js";
 
 const PLATE_SIZES = ["1.25", "2.5", "5", "10"];
 const MAX_PAIRS = 6;
@@ -96,7 +95,6 @@ async function readJson(file) {
 // ---- the screen ----
 
 export async function render(root, ctx, notes = {}) {
-  const { audio } = ctx;
   let s = await ctx.state.getSettings(ctx.store);
   const saved = () => toast("Saved", { ms: 1500 });
   let queue = Promise.resolve(); // saves run one after another so quick taps can't overwrite each other
@@ -107,60 +105,7 @@ export async function render(root, ctx, notes = {}) {
   };
   const note = (text) => h("p", { class: "settings-note", role: "status" }, text);
 
-  // 1. Sound and voice
-  const say = Object.fromEntries(AUDIO_CHOICES.map(([k]) => [k, audioOn(s, k)]));
-  const choices = AUDIO_CHOICES.map(([k, label]) => h("label", { class: "row check" },
-    h("input", { type: "checkbox", ...(say[k] ? { checked: "" } : {}), onchange: (e) => { say[k] = e.target.checked; save({ voice: "full", say: { ...say } }); } }),
-    h("span", null, label)));
-  const voiceSelect = h("select", { id: "voice-name", onchange: (e) => save({ voiceName: e.target.value || null }) }, h("option", { value: "" }, "Automatic"));
-  audio.voices().then((list) => {
-    const names = list.map((v) => v.name);
-    if (s.voiceName && !names.includes(s.voiceName)) names.push(s.voiceName);
-    voiceSelect.append(...names.map((n) => h("option", { value: n }, n)));
-    voiceSelect.value = s.voiceName ?? "";
-  }).catch(() => {});
-  const testBtn = h("button", {
-    type: "button", class: "btn btn-block",
-    onclick: async () => {
-      testBtn.disabled = true;
-      try {
-        await audio.unlock();
-        await audio.tone("countdown");
-        await audio.say("workout-start");
-      } catch (e) { toast("Could not play a sound on this device."); }
-      testBtn.disabled = false;
-    },
-  }, "Test sound and voice");
-  const sound = h("section", { class: "card stack", "aria-labelledby": "h-sound" },
-    h("h2", { id: "h-sound" }, "Sound"),
-    h("fieldset", { class: "stack-s checks" }, h("legend", { class: "settings-label" }, "During a workout, play"), choices),
-    h("p", { class: "muted settings-help" }, "No sound at all? Check the ring/silent switch and the volume, then tap Test sound and voice."),
-    h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Countdown beeps"),
-      segmented("Countdown beeps", [["on", "On"], ["off", "Off"]], s.sounds ? "on" : "off", (v) => save({ sounds: v === "on" }))),
-    h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Voice volume"),
-      segmented("Voice volume", [[1, "Normal"], [2, "Loud"], [3, "Louder"]], s.voiceVolume ?? 2, (voiceVolume) => save({ voiceVolume }))),
-    testBtn,
-    h("details", { class: "more" }, h("summary", null, "More sound options"),
-      h("div", { class: "stack" },
-        h("div", { class: "field" }, h("label", { for: "voice-name" }, "Voice"), voiceSelect),
-        h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Audio mode"),
-          segmented("Audio mode", [["default", "Standard"], ["ambient", "Mix in"], ["transient", "Pause briefly"], ["playback", "Take over"]], s.audioMode, (audioMode) => save({ audioMode })),
-          h("p", { class: "muted settings-help" }, h("strong", null, "Standard: "), "your phone decides; a podcast may stop."),
-          h("p", { class: "muted settings-help" }, h("strong", null, "Mix in: "), "cues play over your podcast, which keeps going."),
-          h("p", { class: "muted settings-help" }, h("strong", null, "Pause briefly: "), "your podcast stops for each cue, then picks up again."),
-          h("p", { class: "muted settings-help" }, h("strong", null, "Take over: "), "cues come first and your podcast stops."),
-          h("p", { class: "muted settings-help" }, "If sound cuts out, try another option on the ", h("a", { href: "audio-test.html" }, "audio test page"), ".")))));
-
-  // 2. Rest length
-  const restOptions = [[0.75, "Shorter"], [1, "Normal"], [1.25, "Longer"]];
-  const rest = h("section", { class: "card stack", "aria-labelledby": "h-rest" },
-    h("h2", { id: "h-rest" }, "Rest between sets"),
-    segmented("Rest length", restOptions, s.restScale, (restScale) => save({ restScale })),
-    h("div", { class: "stack-s" }, h("p", { class: "settings-label" }, "Lift order"),
-      segmented("Lift order", [["alternate", "Alternate two lifts"], ["one", "One lift at a time"]], s.liftOrder, (liftOrder) => save({ liftOrder })),
-      h("p", { class: "muted settings-help" }, "One lift at a time means fewer plate changes. A workout already going keeps its order.")));
-
-  // 3. Equipment
+  // 1. Equipment
   const eq = { handle: s.equipment.handleLb, pairs: { ...s.equipment.platePairs }, max: s.equipment.maxLb };
   const err = h("p", { class: "settings-error", role: "status" });
   const makeable = h("p", { class: "settings-makeable", role: "status" });
@@ -328,10 +273,8 @@ export async function render(root, ctx, notes = {}) {
     h("h2", { id: "h-app" }, "About"),
     h("p", null, "Version: ", version),
     updateBtn, updateNote,
-    h("p", { class: "muted" }, h("a", { href: "audio-test.html" }, "Audio test page")),
     h("p", { class: "muted" }, "Credit for the exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
 
-  // Most used first: sound and rest, then equipment; the once-in-a-while sections are folded; About last.
-  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, sound, rest, equipment, syncSection, backup, starting, app));
-  return () => audio.stop();
+  // Most used first: equipment; the once-in-a-while sections are folded; About last.
+  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, equipment, syncSection, backup, starting, app));
 }

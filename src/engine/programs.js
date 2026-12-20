@@ -4,7 +4,7 @@ const LIFT = (b) => b.type !== "warmup" && b.type !== "cooldown";
 
 // Where a program stands for the lifter.
 // state: "not-started" | "current" | "in-progress" | "completed"
-// A current program whose last session is done reads as "completed" with active: true.
+// "current" means active (the lifter is doing it; any number can be). A program whose last session is done reads as "completed" with active: true.
 export function programStatus(program, enrollment) {
   const total = program.sessions;
   const done = Math.min(enrollment?.sessionsDone ?? 0, total);
@@ -18,7 +18,8 @@ export function programStatus(program, enrollment) {
   return { ...base, state: "not-started" };
 }
 
-// Programs grouped for the list. Each program is in exactly one group, in data order.
+// Programs grouped for the list. Each program is in exactly one group, in data order. `current` holds every active program;
+// `inProgress` holds the paused ones with progress.
 export function groupPrograms(programs, enrollments) {
   const byId = new Map(enrollments.map((e) => [e.programId, e]));
   const out = { current: [], inProgress: [], completed: [], other: [] };
