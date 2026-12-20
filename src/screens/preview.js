@@ -32,8 +32,9 @@ export async function render(root, ctx) {
     return;
   }
   const sessions = await store.all("sessions");
-  const plan = await state.planWorkout(store, data, ctx.now());
-  if (!plan) { ctx.go("#/programs"); return; }
+  const programId = ctx.params?.id ?? null;
+  const plan = await state.planWorkout(store, data, ctx.now(), programId);
+  if (!plan) { ctx.go(programId && data.programsById[programId] ? `#/program/${encodeURIComponent(programId)}` : "#/programs"); return; }
   const { equipment } = await state.getSettings(store);
   const loads = makeableLoads(equipment);
   const chosen = {}; // exerciseId -> weight chosen or changed here

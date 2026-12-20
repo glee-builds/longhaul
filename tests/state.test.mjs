@@ -39,7 +39,7 @@ function runSteps(plan, draft, storage, { reps = (s) => s.reps?.[1] ?? null, wei
 // opts.effort: the "How was it?" answer given for every lift (none by default).
 async function session(store, now, opts = {}) {
   const storage = fakeStorage();
-  const plan = await state.planWorkout(store, data, now);
+  const plan = await state.planWorkout(store, data, now, opts.programId ?? null);
   let draft = runSteps(plan, state.startDraft(plan, now, storage), storage, opts);
   if (opts.effort) draft = state.saveDraft({ ...draft, effort: Object.fromEntries(Object.keys(plan.weights).map((id) => [id, opts.effort])) }, storage);
   return { plan, draft, storage, result: await state.finishSession(store, data, draft, now, storage) };
@@ -63,7 +63,7 @@ test('settings: defaults, then a saved patch merges over them', async () => {
 
 // ---- enrollments ----
 
-test('join, switch, re-join resumes, restart resets; one active at a time', async () => {
+test('join keeps others active, re-join resumes, restart resets, unknown program rejected', async () => {
   const store = fresh();
   assert.equal(await state.getActive(store, data), null);
   await state.join(store, data, FBF, T0);
@@ -73,22 +73,50 @@ test('join, switch, re-join resumes, restart resets; one active at a time', asyn
 
   await state.join(store, data, 'push-pull-strength', day(2));
   const active = (await store.all('enrollments')).filter((e) => e.active);
-  assert.deepEqual(active.map((e) => e.id), ['push-pull-strength']);
-  assert.equal((await state.getActive(store, data)).enrollment.sessionsDone, 0);
+  assert.deepEqual(active.map((e) => e.id).sort(), [FBF, 'push-pull-strength']);
+  assert.equal((await store.get('enrollments', FBF)).sessionsDone, 1);
 
   await state.join(store, data, FBF, day(3));
   const back = await state.getActive(store, data);
   assert.equal(back.program.id, FBF);
   assert.equal(back.enrollment.nextWorkoutIndex, 1);
   assert.equal(back.enrollment.sessionsDone, 1);
-  assert.equal((await store.all('enrollments')).filter((e) => e.active).length, 1);
+  assert.equal((await store.all('enrollments')).filter((e) => e.active).length, 2);
 
   await state.restart(store, FBF, day(4));
   const again = await state.getActive(store, data);
   assert.equal(again.enrollment.nextWorkoutIndex, 0);
   assert.equal(again.enrollment.sessionsDone, 0);
+  assert.equal((await store.get('enrollments', 'push-pull-strength')).active, true);
 
   await assert.rejects(() => state.join(store, data, 'nope', T0));
+});
+
+test('getActives: most recently used first; getActive is the first', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, day(0));
+  await state.join(store, data, 'push-pull-strength', day(1));
+  assert.deepEqual((await state.getActives(store, data)).map((a) => a.program.id), ['push-pull-strength', FBF]);
+  await session(store, day(2), { programId: FBF }); // finishing a session makes FBF the most recently used
+  assert.deepEqual((await state.getActives(store, data)).map((a) => a.program.id), [FBF, 'push-pull-strength']);
+  assert.equal((await state.getActive(store, data)).program.id, FBF);
+  await store.put('enrollments', { id: 'gone', programId: 'gone', active: true, startedAt: day(0) }, day(9));
+  assert.equal((await state.getActives(store, data)).length, 2); // a program that no longer exists is left out
+});
+
+test('pause keeps progress and leaves getActives; no-op without an enrollment', async () => {
+  const store = fresh();
+  assert.equal(await state.pause(store, FBF, T0), null);
+  assert.equal((await store.all('enrollments')).length, 0);
+  await state.join(store, data, FBF, T0);
+  await state.join(store, data, 'push-pull-strength', day(1));
+  await session(store, day(2), { programId: FBF });
+  await state.pause(store, FBF, day(3));
+  const e = await store.get('enrollments', FBF);
+  assert.deepEqual([e.active, e.sessionsDone], [false, 1]);
+  assert.deepEqual((await state.getActives(store, data)).map((a) => a.program.id), ['push-pull-strength']);
+  await state.join(store, data, FBF, day(4));
+  assert.equal((await store.get('enrollments', FBF)).sessionsDone, 1);
 });
 
 // ---- planWorkout ----
@@ -466,19 +494,30 @@ test('a light day (loadFactor) uses a lighter weight and leaves the working weig
 
 // ---- program progress across switches and completions ----
 
-test('starting another program never wipes progress; resuming picks up the same session', async () => {
+test('programs run side by side: finishing a session advances only its own program', async () => {
   const store = fresh();
   await state.join(store, data, FBF, T0);
-  await session(store, day(1));
-  await session(store, day(2));
-  await state.join(store, data, 'push-pull-strength', day(3));
-  await session(store, day(4));
+  await state.join(store, data, 'push-pull-strength', day(1));
+  assert.equal((await state.planWorkout(store, data, day(2), FBF)).program.id, FBF);
+  assert.equal((await state.planWorkout(store, data, day(2), 'push-pull-strength')).program.id, 'push-pull-strength');
+  await session(store, day(3), { programId: FBF });
+  await session(store, day(4), { programId: 'push-pull-strength' });
+  await session(store, day(5), { programId: 'push-pull-strength' });
   const fbf = await store.get('enrollments', FBF);
-  assert.deepEqual([fbf.active, fbf.sessionsDone, fbf.nextWorkoutIndex], [false, 2, 2]);
-  await state.join(store, data, FBF, day(5));
-  assert.equal((await state.planWorkout(store, data, day(5))).sessionNumber, 3);
   const pps = await store.get('enrollments', 'push-pull-strength');
-  assert.deepEqual([pps.active, pps.sessionsDone], [false, 1]);
+  assert.deepEqual([fbf.active, fbf.sessionsDone, fbf.nextWorkoutIndex], [true, 1, 1]);
+  assert.deepEqual([pps.active, pps.sessionsDone], [true, 2]);
+  assert.equal((await state.planWorkout(store, data, day(6), FBF)).sessionNumber, 2);
+});
+
+test('planWorkout with a program id: null for a paused or unknown program', async () => {
+  const store = fresh();
+  await state.join(store, data, FBF, T0);
+  await state.join(store, data, 'push-pull-strength', day(1));
+  await state.pause(store, FBF, day(2));
+  assert.equal(await state.planWorkout(store, data, day(3), FBF), null);
+  assert.equal(await state.planWorkout(store, data, day(3), 'nope'), null);
+  assert.equal((await state.planWorkout(store, data, day(3))).program.id, 'push-pull-strength');
 });
 
 test('finishing the last session records the completion; restart keeps it', async () => {

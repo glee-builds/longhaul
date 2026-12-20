@@ -127,7 +127,7 @@ export function bar(value, max, label) {
 }
 
 // Program state as a word plus a shape, never colour alone.
-const BADGES = { current: ["Current", "play"], "in-progress": ["In progress", "clock"], completed: ["Completed", "check"], "not-started": ["Not started", null] };
+const BADGES = { current: ["Active", "play"], "in-progress": ["Paused", "clock"], completed: ["Completed", "check"], "not-started": ["Not started", null] };
 export function badge(state) {
   const [text, ic] = BADGES[state] ?? [state, null];
   return h("span", { class: `badge badge-${state}` }, ic && icon(ic, "icon badge-icon"), text);

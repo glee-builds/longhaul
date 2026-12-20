@@ -31,6 +31,13 @@ test('groupPrograms: current, in progress, completed, the rest; each program onc
   assert.deepEqual([ids(g.current), ids(g.inProgress), ids(g.completed), ids(g.other)], [['b'], ['a'], ['c'], ['d', 'e']]);
 });
 
+test('groupPrograms: several active programs all sit in current, paused ones in progress', () => {
+  const ps = ['a', 'b', 'c', 'd'].map((id) => prog(id));
+  const g = groupPrograms(ps, [enr('a', 1, { active: true }), enr('b', 2, { active: true }), enr('c', 3), enr('d', 0, { active: true })]);
+  const ids = (list) => list.map((x) => x.program.id);
+  assert.deepEqual([ids(g.current), ids(g.inProgress), ids(g.completed), ids(g.other)], [['a', 'b', 'd'], ['c'], [], []]);
+});
+
 test('liftIds and firstLiftId skip warm-up and cool-down, no repeats', () => {
   const p = prog('p');
   assert.deepEqual(liftIds(p.workouts[0]), ['squat', 'press']);

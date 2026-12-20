@@ -95,7 +95,7 @@ export async function render(root, ctx) {
       h("span", { class: "item-title" }, program.name),
       status.state === "completed"
         ? h("span", { class: "item-sub" }, `${status.completions > 1 ? `Completed ${plural(status.completions, "time", "times")}` : "Completed"}${status.lastCompletedAt ? `, last on ${longDate(status.lastCompletedAt)}` : ""}`)
-        : [h("span", { class: "item-sub num" }, `${status.done} of ${status.total} done${status.active ? " · current" : ""}`), bar(status.done, status.total, `${program.name}: ${status.done} of ${status.total} sessions done`)])));
+        : [h("span", { class: "item-sub num" }, `${status.done} of ${status.total} done${status.active ? " · active" : ""}`), bar(status.done, status.total, `${program.name}: ${status.done} of ${status.total} sessions done`)])));
   const programsBox = going.length || finished.length
     ? h("div", { class: "card stack-s" },
       going.length ? [h("h3", { class: "progress-sub" }, "In progress"), h("ul", { class: "rows" }, going.map(programRow))] : null,
