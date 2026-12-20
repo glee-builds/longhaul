@@ -6,10 +6,10 @@
 .ex + .ex { border-top: 1px solid var(--line); }
 .ex-link { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .ex-link:hover { text-decoration: underline; }
-.ex-weight { font-size: 16px; font-weight: 700; color: var(--accent); }
+.ex-weight { font-size: 16px; font-weight: 700; color: var(--accent-ink); }
 .ex-weight.need::before { content: "\26A0\FE0E  "; }
 .ex-change { flex: none; min-height: 48px; padding: 8px 10px; }
-.card .ex-change { color: var(--accent); }
+.card .ex-change { color: var(--accent-ink); }
 .eased { margin-top: var(--s4); }
 .ex .stepper { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s3); }
 .ex .stepper .btn { min-width: 56px; min-height: 56px; font-size: 26px; padding: 0; }
