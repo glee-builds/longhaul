@@ -92,7 +92,7 @@
 /* Confirm dialog */
 .log-dialog-backdrop {
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
-  padding: var(--s4); background: color-mix(in srgb, var(--bg) 80%, transparent);
+  padding: var(--s4); background: var(--scrim);
 }
 .log-dialog { width: 100%; max-width: 520px; }
 .log-dialog h2 { margin: 0; }
