@@ -116,17 +116,17 @@
       "sides": 2,
       "loadType": "timed",
       "equipment": [],
-      "intro": "Lie on your back and draw one straight leg toward you.",
+      "intro": "Lie on your back and rest one straight leg up against a wall or door frame.",
       "tip": "Keep your lower back resting on the floor and relax your neck.",
       "cues": [
         "Lie flat on your back",
-        "Hold behind the thigh or calf",
+        "Heel on the wall, or hold behind the thigh",
         "Keep the raised knee mostly straight",
         "Breathe and relax"
       ],
       "startHint": null,
       "images": [
-        "banded-hamstring-stretch-main.webp"
+        "lying-hamstring-stretch-main.webp"
       ]
     },
     {
@@ -406,6 +406,7 @@
     },
     {
       "id": "chest-supported-row",
+      "retired": true,
       "name": "Chest-supported row",
       "pattern": "pull",
       "compound": true,

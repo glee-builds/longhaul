@@ -171,7 +171,7 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "chest-supported-row",
+              "exerciseId": "bent-over-row",
               "reps": [
                 8,
                 12
@@ -421,7 +421,7 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "chest-supported-row",
+              "exerciseId": "bent-over-row",
               "reps": [
                 8,
                 12

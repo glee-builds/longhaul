@@ -52,7 +52,6 @@ export async function render(root, ctx) {
   let finishing = false;
   let saveFailed = false;
   let focusId = null; // data-fid of the control to refocus after a redraw
-  let editing = null; // slot key whose reps/weight editor is open (one at a time)
   const timers = new Map(); // timer key -> { endsAt, total }; survives redraws
   const ekey = (s, i) => `${s.blockIndex}-${i}`;
   const sectionDone = (s) => (s.type === "rounds" ? (draft.rounds[s.blockIndex] ?? 0) > 0 : s.entries.every((e) => entryDone(e, draft)));
@@ -127,33 +126,28 @@ export async function render(root, ctx) {
       h("span", { class: "log-step-value num" }, text),
       h("button", { type: "button", class: "btn log-step", "aria-label": labels[1], "data-fid": `${fid}-more`, onclick: onMore }, "+"));
 
-  function editor(entry, slot, n, v, fid) {
+  // Weight then reps, always visible on an open set row. Each value is a big number with a small unit under it.
+  const val = (big, small) => [h("span", { class: "log-step-big" }, big), small && h("span", { class: "log-step-unit" }, small)];
+  function controls(entry, slot, n, v, fid) {
     const w = v.weight;
-    return h("div", { class: "log-editor" },
-      v.reps != null && stepper(`Reps for set ${n}`, plural(v.reps, "rep"), ["One less rep", "One more rep"],
-        () => change(editSlot(draft, entry, slot, { reps: Math.max(1, v.reps - 1) }), `${fid}-less`),
-        () => change(editSlot(draft, entry, slot, { reps: v.reps + 1 }), `${fid}-more`), `${fid}-reps`, v.reps <= 1),
-      entry.weighted && stepper(`Weight for set ${n}`, w == null ? "No weight" : `${fmtWeight(w)} lb`, ["Lighter", "Heavier"],
+    return h("div", { class: "log-controls" },
+      entry.weighted && stepper(`Weight for set ${n}`, w == null ? val("No weight") : val(fmtWeight(w), "lb"), ["Lighter", "Heavier"],
         () => change(editSlot(draft, entry, slot, { weight: stepWeight(entry, w, -1) }), `${fid}-wt-less`),
-        () => change(editSlot(draft, entry, slot, { weight: stepWeight(entry, w, 1) }), `${fid}-wt-more`), `${fid}-wt`));
+        () => change(editSlot(draft, entry, slot, { weight: stepWeight(entry, w, 1) }), `${fid}-wt-more`), `${fid}-wt`),
+      stepper(`Reps for set ${n}`, val(String(v.reps), v.reps === 1 ? "rep" : "reps"), ["One less rep", "One more rep"],
+        () => change(editSlot(draft, entry, slot, { reps: Math.max(1, v.reps - 1) }), `${fid}-less`),
+        () => change(editSlot(draft, entry, slot, { reps: v.reps + 1 }), `${fid}-more`), `${fid}-reps`, v.reps <= 1));
   }
 
   function setRow(section, entry, ei, slot, si) {
     const n = si + 1;
     const key = `${ekey(section, ei)}/${slot}`;
     const v = slotValues(entry, slot, draft, last(entry));
-    const text = v.reps == null
-      ? `${entry.seconds} s${entry.perSide ? " each side" : ""}`
-      : `${plural(v.reps, "rep")}${v.weight != null ? ` · ${fmtWeight(v.weight)} lb` : ""}`;
-    const content = [v.done && icon("check", "icon log-vals-tick"), v.done && h("span", { class: "log-sr" }, "Done, "), text];
-    const editable = v.reps != null;
+    const timed = v.reps == null;
     return h("li", { class: `log-row${v.done ? " log-row-done" : ""}` },
       h("div", { class: "log-row-line" },
         h("span", { class: "log-set-name" }, `Set ${n}`),
-        editable
-          ? h("button", { type: "button", class: "log-vals num", "aria-expanded": String(editing === key), "data-fid": `${key}-vals`,
-            "aria-label": `Edit set ${n}`, onclick: () => { editing = editing === key ? null : key; focusId = `${key}-vals`; draw(); } }, content)
-          : h("span", { class: "log-vals num" }, content),
+        timed && h("span", { class: "log-vals num" }, `${entry.seconds} s${entry.perSide ? " each side" : ""}`),
         h("button", { type: "button", class: "log-tick", "aria-pressed": String(v.done), "aria-label": `Set ${n} done`, "data-fid": `${key}-tick`,
           onclick: () => {
             const next = toggleSlot(draft, entry, slot, last(entry));
@@ -161,7 +155,7 @@ export async function render(root, ctx) {
             change(next, `${key}-tick`);
           } }, icon("check"))),
       isTimed(entry) && timerButton(`t:${key}`, entry.seconds, `Timer for set ${n}`, `${key}-timer`),
-      editable && editing === key && editor(entry, slot, n, v, key));
+      !timed && controls(entry, slot, n, v, key));
   }
 
   // The pictures, the weight line and the written cues for one open card.
@@ -181,7 +175,7 @@ export async function render(root, ctx) {
     const firstOpen = entry.slots.find((sl) => !draft.log?.[sl]);
     const weight = entry.weighted && h("div", { class: "log-weight" },
       sug && !moved && h("p", { class: "log-suggest" }, "Suggested"),
-      h("p", { class: "log-weight-line num" }, w == null ? "Choose a weight on a set below" : `${fmtWeight(w)} lb${ex?.loadType === "single" ? ", one dumbbell" : " each hand"}`),
+      h("p", { class: "log-weight-line num" }, w == null ? "Set the weight on any set below" : `${fmtWeight(w)} lb${ex?.loadType === "single" ? ", one dumbbell" : " each hand"}`),
       w != null && h("p", { class: "muted small" }, platesText(platesFor(w, equipment))),
       sug && !moved && h("p", { class: "muted small" }, sug.reason),
       moved && h("p", { class: "muted small" }, `Suggested was ${fmtWeight(planned.weight)} lb.`),
