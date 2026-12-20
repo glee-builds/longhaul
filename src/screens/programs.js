@@ -1,5 +1,5 @@
-import { h, banner, bar, badge } from "../ui.js";
-import { groupPrograms } from "../engine/programs.js";
+import { h, clear, picture, badge } from "../ui.js";
+import { groupPrograms, programKind, KINDS, KIND_LABELS } from "../engine/programs.js";
 
 const PATTERNS = {
   "full-body": "Whole body every session",
@@ -37,29 +37,46 @@ export function statusLine(status) {
   return status.active ? "Starts at session 1" : plural(status.total, "session");
 }
 
-// The program card used on the list. status comes from programStatus().
-export function programCard(program, status, data) {
-  return h("a", { class: "card tap lead program-card", href: `#/program/${encodeURIComponent(program.id)}` },
-    banner([data.exercisesById[data.programPics[program.id]]], { size: "sm", lazy: true }),
-    h("div", { class: "lead-body program-card-body" },
-      h("div", { class: "program-card-top" }, h("h3", { class: "program-name" }, program.name), badge(status.state)),
-      h("p", { class: "program-summary" }, program.summary),
-      h("p", { class: "program-meta" }, levelTag(program.level), h("span", null, plural(program.sessions, "session"))),
-      (status.done > 0 || status.completions > 0) && h("div", { class: "program-progress" },
-        h("span", { class: "num" }, statusLine(status)),
-        status.state !== "completed" && bar(status.done, status.total, `${status.done} of ${status.total} sessions done`))));
+// One compact row on the list: small picture, name, one muted line (kind, sessions, level), and a badge when active or paused.
+export function programRow(program, status, data) {
+  const kind = programKind(program);
+  return h("a", { class: "program-row", href: `#/program/${encodeURIComponent(program.id)}` },
+    picture(data.exercisesById[data.programPics[program.id]], { size: "sm" }),
+    h("div", { class: "program-row-body" },
+      h("span", { class: "program-name" }, program.name),
+      h("span", { class: "program-row-meta" }, `${KIND_LABELS[kind]} · ${plural(program.sessions, "session")} · ${levelLabel(program.level)}`)),
+    (status.state === "current" || status.state === "in-progress") && badge(status.state));
 }
+
+let chosenKind = "all"; // the filter stays while the lifter opens a program and comes back
 
 export async function render(root, ctx) {
   const { data } = ctx;
   const g = groupPrograms(data.programs, await ctx.store.all("enrollments"));
   const started = g.current.length + g.inProgress.length + g.completed.length > 0;
-  const group = (id, title, list) => list.length > 0 && h("section", { class: "program-group", "aria-labelledby": id },
-    h("h2", { id }, title),
-    h("div", { class: "program-grid" }, list.map(({ program, status }) => programCard(program, status, data))));
-  root.append(h("h1", null, "Programs"), h("div", null,
-    group("pg-current", "Your programs", g.current),
-    group("pg-progress", "Paused", g.inProgress),
-    group("pg-done", "Completed", g.completed),
-    group("pg-all", started ? "More programs" : "All programs", g.other)));
+  const groups = [["pg-current", "Your programs", g.current], ["pg-progress", "Paused", g.inProgress], ["pg-done", "Completed", g.completed], ["pg-all", started ? "More programs" : "All programs", g.other]];
+  const list = h("div", null);
+  const chips = h("div", { class: "filter-chips", role: "group", "aria-label": "Filter programs" });
+  const drawList = () => {
+    clear(list);
+    let shown = 0;
+    for (const [id, title, items] of groups) {
+      const keep = items.filter(({ program }) => chosenKind === "all" || programKind(program) === chosenKind);
+      if (!keep.length) continue;
+      shown += keep.length;
+      list.append(h("section", { class: "program-group", "aria-labelledby": id },
+        h("h2", { id }, title),
+        h("div", { class: "card program-rows" }, keep.map(({ program, status }) => programRow(program, status, data)))));
+    }
+    if (!shown) list.append(h("p", { class: "muted program-none" }, "No programs of this kind."));
+  };
+  const drawChips = () => {
+    clear(chips);
+    for (const [key, label] of [["all", "All"], ...KINDS.map((k) => [k, KIND_LABELS[k]])]) {
+      chips.append(h("button", { type: "button", class: "filter-chip", "aria-pressed": String(chosenKind === key),
+        onclick: () => { chosenKind = key; drawChips(); drawList(); } }, label));
+    }
+  };
+  drawChips(); drawList();
+  root.append(h("h1", null, "Programs"), chips, list);
 }

@@ -103,3 +103,25 @@ test('advance records a completion only when the last session is finished', () =
   const extra = advance(p, last, '2026-12-08T10:00:00.000Z'); // kept going past the end
   assert.deepEqual([extra.completions, extra.lastCompletedAt], [2, t]);
 });
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { programKind, KINDS } from '../src/engine/programs.js';
+
+test('programKind: pattern and focus rules', () => {
+  const w = (focus) => ({ focus });
+  assert.equal(programKind({ pattern: 'accessory', workouts: [w('full')] }), 'addon');
+  assert.equal(programKind({ pattern: 'mobility', workouts: [w('mobility')] }), 'mobility');
+  assert.equal(programKind({ pattern: 'mixed', workouts: [w('full')] }), 'mixed');
+  assert.equal(programKind({ pattern: 'mixed', workouts: [w('conditioning'), w('conditioning'), w('full')] }), 'hiit');
+  assert.equal(programKind({ pattern: 'push-pull', workouts: [w('push'), w('pull')] }), 'strength');
+});
+
+test('programKind: every real program gets a kind, every kind is used, HIIT programs are hiit', () => {
+  const dir = new URL('../data/programs/', import.meta.url);
+  const progs = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+  const kinds = Object.fromEntries(progs.map((p) => [p.id, programKind(p)]));
+  for (const k of Object.values(kinds)) assert.ok(KINDS.includes(k));
+  for (const k of KINDS) assert.ok(Object.values(kinds).includes(k), `no program of kind ${k}`);
+  assert.equal(kinds['bodyweight-hiit'], 'hiit');
+  assert.equal(kinds['dumbbell-hiit'], 'hiit');
+});

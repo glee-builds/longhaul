@@ -314,3 +314,50 @@ export function adoptDraft(draft, sections) {
   }
   return { ...draft, log, edits: {}, overrides: draft.overrides ?? {}, rounds: {}, swaps: draft.swaps ?? {}, setCount: draft.setCount ?? {}, sets: [] };
 }
+
+// ---- jumping around the page: which block is open, and the chips that open one ----
+
+// A block is done when all its sets are ticked; a rounds block when at least one round is counted.
+export const sectionDone = (section, draft) =>
+  section.type === 'rounds' ? (draft.rounds?.[section.blockIndex] ?? 0) > 0 : section.entries.every((e) => entryDone(e, draft));
+
+// The block to open first: the first one with something left to do, else null (everything is done).
+export function firstOpenBlock(sections, draft) {
+  return sections.find((s) => !sectionDone(s, draft))?.blockIndex ?? null;
+}
+
+// The block to open once `section` has just been finished: the next unfinished one after it, else null.
+export function nextOpenBlock(sections, draft, section) {
+  return sections.find((s) => s.blockIndex > section.blockIndex && !sectionDone(s, draft))?.blockIndex ?? null;
+}
+
+// The jump chips: one for the whole warm-up, one for the whole cool-down, one per lift or move in the blocks between.
+// { key, blockIndex, entryIndex, label, done }. entryIndex is 0 for a whole-section chip.
+export function chipList(sections, draft, exercisesById = {}) {
+  const chips = [];
+  for (const s of sections) {
+    if (s.type === 'warmup' || s.type === 'cooldown') {
+      chips.push({ key: `${s.blockIndex}`, blockIndex: s.blockIndex, entryIndex: 0, label: s.title, done: sectionDone(s, draft) });
+      continue;
+    }
+    s.entries.forEach((e, i) => chips.push({
+      key: `${s.blockIndex}-${i}`, blockIndex: s.blockIndex, entryIndex: i,
+      label: exercisesById[e.exerciseId]?.name ?? e.exerciseId,
+      done: e.slots.length > 0 ? entryDone(e, draft) : sectionDone(s, draft),
+    }));
+  }
+  return chips;
+}
+
+// The chip to mark as current: the wanted one if it lies in the open block, else that block's first chip, else none.
+export function activeChipKey(chips, openBlock, wanted = null) {
+  if (openBlock == null) return null;
+  const inBlock = chips.filter((c) => c.blockIndex === openBlock);
+  return (inBlock.find((c) => c.key === wanted) ?? inBlock[0])?.key ?? null;
+}
+
+// Every set ticked: time to offer "Finish workout" in the strip.
+export const allTicked = (sections, draft) => {
+  const { done, total } = progress(sections, draft);
+  return total > 0 && done >= total;
+};

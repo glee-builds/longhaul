@@ -79,3 +79,17 @@ export function byMonth(sessions) {
   }
   return groups;
 }
+
+export const KINDS = ["strength", "mobility", "hiit", "mixed", "addon"];
+export const KIND_LABELS = { strength: "Strength", mobility: "Mobility", hiit: "HIIT", mixed: "Mixed", addon: "Add-on" };
+
+// What sort of program this is, for the filter chips: "strength" | "mobility" | "hiit" | "mixed" | "addon".
+// Mostly conditioning workouts mean HIIT (checked first: the HIIT programs are filed under the "mixed" pattern).
+export function programKind(program) {
+  if (program.pattern === "accessory") return "addon";
+  const ws = program.workouts ?? [];
+  if (ws.length && ws.filter((w) => w.focus === "conditioning").length * 2 > ws.length) return "hiit";
+  if (program.pattern === "mobility") return "mobility";
+  if (program.pattern === "mixed") return "mixed";
+  return "strength";
+}

@@ -1,7 +1,7 @@
-import { h, clear, toast, picture, banner, chip, bar, icon } from "../ui.js";
+import { h, clear, toast, picture, banner, bar, icon } from "../ui.js";
 import { weekSummary } from "../engine/schedule.js";
 import { weekRings } from "../engine/stats.js";
-import { groupPrograms, liftIds, programStatus } from "../engine/programs.js";
+import { groupPrograms, programStatus } from "../engine/programs.js";
 import { logPlan, adoptDraft, progress } from "../engine/log.js";
 import { plural } from "./programs.js";
 import { refreshApp } from "../update.js";
@@ -42,23 +42,36 @@ function resumeCard(ctx, draft) {
       h("a", { class: "btn btn-primary btn-block", href: "#/log" }, icon("play"), "Resume workout")));
 }
 
-// One compact card for an active program after the first: small picture, same text, a normal button.
+// A weighted lift with no starting weight yet needs the plan screen, where the lifter chooses one.
+const isWeighted = (ex) => ex?.loadType === "pair" || ex?.loadType === "single";
+export const needsWeightChoice = (plan, exercisesById) => plan.workout.blocks.some((b) => b.items.some((it) => isWeighted(exercisesById[it.exerciseId]) && plan.weights?.[it.exerciseId]?.weight == null));
+
+// One compact card per active program: small picture, one line of facts, Start (straight to the sets) and See the plan.
 function compactCard(ctx, { program, plan, draft }) {
-  const { data } = ctx;
+  const { data, state } = ctx;
   const id = `next-${program.id}`;
+  const planHref = `#/preview/${encodeURIComponent(program.id)}`;
   const inProgress = draft && draft.programId === program.id && draft.workoutId === plan.workout.id;
+  const start = (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try { state.startDraft(plan, ctx.now()); ctx.go("#/log"); } catch (err) { console.error(err); btn.disabled = false; toast("Something went wrong. Nothing was changed."); }
+  };
+  // With a workout already going, or a lift that needs a starting weight, the plan screen handles it (it explains or asks).
+  const direct = !draft && !needsWeightChoice(plan, data.exercisesById);
   return h("section", { class: "card today-compact", "aria-labelledby": id },
     h("div", { class: "today-compact-top" },
       picture(data.exercisesById[data.programPics[program.id]], { size: "sm" }),
       h("div", { class: "today-compact-text stack-s" },
         h("p", { class: "kicker" }, program.name),
-        h("h2", { id, class: "today-compact-title" }, inProgress ? `Session ${plan.sessionNumber} of ${program.sessions}, in progress` : plan.workout.name))),
-    !inProgress && h("div", { class: "chips" },
-      chip(`${plan.sessionNumber} of ${program.sessions}`, "session"),
-      chip(`${plan.minutes} min`, "about")),
-    inProgress
-      ? bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)
-      : h("a", { class: "btn btn-block", href: `#/preview/${encodeURIComponent(program.id)}` }, !draft && icon("play"), "Start workout"));
+        h("h2", { id, class: "today-compact-title" }, plan.workout.name),
+        h("p", { class: "muted num today-compact-meta" }, inProgress ? `Session ${plan.sessionNumber} of ${program.sessions}, in progress` : `Session ${plan.sessionNumber} of ${program.sessions} · about ${plan.minutes} min`))),
+    !inProgress && h("div", { class: "today-compact-actions" },
+      direct
+        ? h("button", { type: "button", class: `btn ${draft ? "" : "btn-primary"} today-start`, onclick: start }, icon("play"), "Start workout")
+        : h("a", { class: "btn today-start", href: planHref }, "Start workout"),
+      h("a", { class: "btn btn-quiet today-plan", href: planHref }, "See the plan")));
 }
 
 export async function render(root, ctx) {
@@ -104,23 +117,7 @@ export async function render(root, ctx) {
     }
     const plan = await state.planWorkout(store, data, ctx.now(), program.id);
     if (!plan) continue;
-    if (!lead) { main.push(compactCard(ctx, { program, plan, draft })); continue; }
-    const sameAsDraft = draft && draft.programId === program.id && draft.workoutId === plan.workout.id;
-    if (sameAsDraft) { // the resume card above already is this session: show only where the program stands
-      main.push(h("section", { class: "card stack", "aria-labelledby": "next-h" },
-        h("h2", { id: "next-h" }, program.name),
-        h("p", { class: "today-session num" }, `Session ${plan.sessionNumber} of ${program.sessions}, in progress`),
-        bar(plan.sessionNumber - 1, program.sessions, `${plan.sessionNumber - 1} of ${program.sessions} sessions done`)));
-    } else main.push(h("section", { class: "card lead today-next", "aria-labelledby": "next-h" },
-      banner(liftIds(plan.workout).map(exOf)),
-      h("div", { class: "lead-body stack" },
-        h("div", { class: "stack-s" },
-          h("p", { class: "kicker" }, program.name),
-          h("h2", { id: "next-h", class: "today-title" }, plan.workout.name)),
-        h("div", { class: "chips" },
-          chip(`${plan.sessionNumber} of ${program.sessions}`, "session"),
-          chip(`${plan.minutes} min`, "about")),
-        h("a", { class: go, href: `#/preview/${encodeURIComponent(program.id)}` }, !draft && icon("play"), "Start workout"))));
+    main.push(compactCard(ctx, { program, plan, draft }));
   }
   if (actives.length) main.push(h("a", { class: "btn btn-quiet btn-block", href: "#/programs" }, "Add another program"));
 
