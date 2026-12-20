@@ -61,6 +61,8 @@ export async function render(root, ctx) {
   let openBlock = firstOpenBlock(sections, draft);
   let activeKey = null; // the chip last jumped to, kept while its block stays open
   const howto = new Set();
+  let editKey = null; // the one set row whose weight and reps steppers are open (or none)
+  const moreOpen = new Set(); // card keys whose "More" actions are showing
   let chipRow = null;
 
   const save = () => state.saveDraft(draft);
@@ -159,23 +161,34 @@ export async function render(root, ctx) {
       } }, icon("check"));
   }
 
+  // "15 lb × 8", "8 reps"
+  const valueText = (entry, v) => {
+    const reps = `${v.reps} ${v.reps === 1 ? "rep" : "reps"}`;
+    if (!entry.weighted) return reps;
+    return `${v.weight == null ? "No weight" : `${fmtWeight(v.weight)} lb`} × ${v.reps}`;
+  };
+
   function setRow(section, entry, ei, slot, si) {
     const n = si + 1;
     const key = `${ekey(section, ei)}/${slot}`;
     const v = slotValues(entry, slot, draft, last(entry));
     const timed = v.reps == null;
+    const editing = !timed && editKey === key;
     return h("li", { class: `log-row${v.done ? " log-row-done" : ""}` },
       h("div", { class: "log-row-line" },
         h("span", { class: "log-set-name" }, `Set ${n}`),
         timed && h("span", { class: "log-vals num" }, `${entry.seconds} s${entry.perSide ? " each side" : ""}`),
+        !timed && h("button", { type: "button", class: "btn btn-quiet log-val num", "aria-expanded": String(editing), "aria-label": `Set ${n}: ${valueText(entry, v)}. Change`,
+          "data-fid": `${key}-val`, onclick: () => { editKey = editing ? null : key; focusId = `${key}-val`; draw(); } }, valueText(entry, v)),
         h("button", { type: "button", class: "log-tick", "aria-pressed": String(v.done), "aria-label": `Set ${n} done`, "data-fid": `${key}-tick`,
           onclick: () => {
             const next = toggleSlot(draft, entry, slot, last(entry));
+            if (editKey === key) editKey = null;
             say(`Set ${n} of ${entry.slots.length} ${slotValues(entry, slot, next, last(entry)).done ? "done" : "not done"}, ${data.exercisesById[entry.exerciseId]?.name ?? ""}`);
             change(next, `${key}-tick`);
           } }, icon("check"))),
       isTimed(entry) && timerButton(`t:${key}`, entry.seconds, `Timer for set ${n}`, `${key}-timer`),
-      !timed && controls(entry, slot, n, v, key));
+      editing && controls(entry, slot, n, v, key));
   }
 
   // The pictures, the weight line and the written cues for one open card.
@@ -203,19 +216,18 @@ export async function render(root, ctx) {
       moved && h("p", { class: "muted small" }, `Suggested was ${fmtWeight(planned.weight)} lb.`),
       moved && firstOpen && h("button", { type: "button", class: "btn btn-quiet log-use", "data-fid": `${entry.exerciseId}-use`,
         onclick: () => change(editSlot(draft, entry, firstOpen, { weight: planned.weight }), `${entry.exerciseId}-use`) }, "Use suggested"),
-      hist.length ? h("p", { class: "muted small" }, lastText(hist)) : null,
-      fill);
+      hist.length ? h("p", { class: "muted small" }, lastText(hist)) : null);
     const cues = h("div", { class: "log-guide" },
       ex?.tip && h("p", null, ex.tip),
       ex?.cues?.length ? h("ul", { class: "log-cues" }, ex.cues.map((c) => h("li", null, c))) : null,
       tempoWords(entry.tempo) && h("p", { class: "log-tempo" }, tempoWords(entry.tempo)));
     const hasCues = !!(ex?.tip || ex?.cues?.length || tempoWords(entry.tempo));
-    return { pics, weight: weight || (fill ? h("div", { class: "log-weight" }, fill) : null), cues, hasCues };
+    return { pics, weight: weight || null, fill, cues, hasCues };
   }
 
   // Add or drop the last set: quiet buttons under the rows, each off at its limit.
   function setCountRow(entry) {
-    if (!entry.adjustable) return null;
+    if (!entry.adjustable) return [];
     const room = entry.slots.length < entry.plannedCount + MAX_EXTRA_SETS;
     const btn = (label, delta, on) => h("button", { type: "button", class: "btn btn-quiet log-setbtn", disabled: !on, "data-fid": `${entry.exerciseId}-${delta > 0 ? "add" : "drop"}`,
       onclick: () => {
@@ -223,7 +235,7 @@ export async function render(root, ctx) {
         say(`${n} ${n === 1 ? "set" : "sets"}, ${data.exercisesById[entry.exerciseId]?.name ?? ""}`);
         change(changeSetCount(draft, entry, delta), `${entry.exerciseId}-${delta > 0 ? "add" : "drop"}`);
       } }, label);
-    return h("div", { class: "log-setbtns" }, btn("Add a set", 1, room), btn("Remove a set", -1, entry.slots.length > 1));
+    return [btn("Add a set", 1, room), btn("Remove a set", -1, entry.slots.length > 1)];
   }
 
   // "Swap exercise", only where there is something to swap to.
@@ -300,6 +312,17 @@ export async function render(root, ctx) {
         : h("span", { class: "log-status num" }, `${n} of ${entry.slots.length}`);
   }
 
+  // One quiet "More" button; the less-used actions of a lift show under it.
+  function moreBlock(k, entry, parts) {
+    const open = moreOpen.has(k);
+    const swap = swapBtn(entry);
+    return h("div", { class: "log-more-wrap" },
+      h("button", { type: "button", class: "btn btn-quiet log-morebtn", "aria-expanded": String(open), "data-fid": `${k}-more`,
+        onclick: () => { if (open) moreOpen.delete(k); else moreOpen.add(k); focusId = `${k}-more`; draw(); } }, "More"),
+      open && h("div", { class: "log-setbtns" }, parts.fill, ...setCountRow(entry), swap,
+        h("a", { class: "btn btn-quiet log-more", href: `#/exercise/${encodeURIComponent(entry.exerciseId)}` }, "History and more")));
+  }
+
   function card(section, entry, ei) {
     const ex = data.exercisesById[entry.exerciseId];
     const k = cardKey(section, ei);
@@ -317,7 +340,6 @@ export async function render(root, ctx) {
       isOpen && h("div", { class: "log-body" },
         parts.pics, parts.weight,
         entry.slots.length ? h("ul", { class: "log-rows" }, entry.slots.map((slot, si) => setRow(section, entry, ei, slot, si))) : null,
-        setCountRow(entry),
         shortHintRow(entry),
         entry.asks && done && h("div", { class: "log-effort" },
           h("p", { class: "log-effort-label" }, `How was ${ex?.name ?? "it"}?`),
@@ -327,7 +349,7 @@ export async function render(root, ctx) {
           }),
           h("p", { class: "muted small" }, "Optional. Easy raises the weight next time, Hard keeps it.")),
         parts.hasCues && h("div", { class: "log-howto-wrap" }, howtoBtn(entry, `${k}-howto`), on && parts.cues),
-        footRow(entry)));
+        moreBlock(k, entry, parts)));
   }
 
   // One compact warm-up or cool-down row: small picture, name, target, timer, tick. "How to" opens the rest.

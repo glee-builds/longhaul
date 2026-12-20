@@ -17,7 +17,7 @@ import * as exercise from "./screens/exercise.js";
 import * as session from "./screens/session.js";
 
 const ROUTES = { today, programs, program, preview, log, summary, progress, settings, exercise, session };
-const NAV_FOR = { program: "programs", preview: "today", log: "today", summary: "today", exercise: "progress", session: "progress" }; // which tab stays lit
+const NAV_FOR = { program: "programs", preview: "today", log: "today", summary: "today", progress: "today", exercise: "today", session: "today" }; // which tab stays lit
 const root = document.getElementById("app");
 const nav = document.getElementById("nav");
 nav.querySelectorAll("a").forEach((a) => a.prepend(icon(a.dataset.nav)));

@@ -1,7 +1,7 @@
 import { countSets } from "../engine/schedule.js";
 import { weekRings, monthGrid, workoutDays, dayKey, allTime, records } from "../engine/stats.js";
 import { groupPrograms, byMonth } from "../engine/programs.js";
-import { h, svg, fmtWeight, picture, bar } from "../ui.js";
+import { h, svg, fmtWeight, picture, bar, icon } from "../ui.js";
 
 const when = (s) => s.date ?? s.startedAt ?? s.updatedAt;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -39,7 +39,8 @@ export async function render(root, ctx) {
   const all = await ctx.store.all("sessions");
   if (!all.length) { // nothing to count yet: say what to do instead of a page of zeros
     const picked = (await ctx.store.all("enrollments")).length > 0;
-    root.append(h("h1", null, "Progress"),
+    root.append(h("a", { class: "back", href: "#/today" }, icon("back"), "Today"),
+      h("h1", null, "Progress"),
       h("section", { class: "card stack empty", "aria-labelledby": "empty-h" },
         h("h2", { id: "empty-h" }, "No workouts yet"),
         h("p", { class: "muted" }, "Finish a workout and your weeks, records and history show up here."),
@@ -103,6 +104,7 @@ export async function render(root, ctx) {
     : h("div", { class: "card stack" }, h("p", { class: "muted" }, "Programs you start show their progress here."), h("a", { class: "btn", href: "#/programs" }, "Browse programs"));
 
   root.append(h("div", null,
+    h("a", { class: "back", href: "#/today" }, icon("back"), "Today"),
     h("h1", null, "Progress"),
     h("div", { class: "cols" },
       h("section", { class: "stack", "aria-labelledby": "wk-h" },
