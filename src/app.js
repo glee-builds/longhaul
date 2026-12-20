@@ -56,7 +56,12 @@ async function boot() {
     const write = store[m];
     store[m] = async (...a) => { const r = await write(...a); syncSoon(); return r; };
   }
+  let swReg, lastUpdateTry = 0;
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && swReg && Date.now() - lastUpdateTry > 60000) {
+      lastUpdateTry = Date.now();
+      swReg.update().catch(() => {}); // a new worker is only offered (toast), never applied: a workout may be open
+    }
     if (document.visibilityState === "visible" && Date.now() - lastSyncTry > 60000) runSync();
   });
 
@@ -106,6 +111,7 @@ async function boot() {
   if ("serviceWorker" in navigator) {
     try {
       const reg = await navigator.serviceWorker.register("sw.js");
+      swReg = reg;
       const hasController = () => !!navigator.serviceWorker.controller; // false on the very first install
       const watch = (w) => w?.addEventListener("statechange", () => {
         if (w.state === "installed" && hasController()) { waitingWorker = true; if (parse().name === "today") offerUpdate(); }

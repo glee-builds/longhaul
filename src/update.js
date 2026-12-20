@@ -26,9 +26,21 @@ export async function checkForUpdate() {
   });
 }
 
+let applying = false;
 export async function applyUpdate() {
+  if (applying) return;
   const reg = await navigator.serviceWorker.getRegistration();
   if (!reg?.waiting) return;
+  applying = true;
   navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
   reg.waiting.postMessage("skipWaiting");
+}
+
+// The Refresh button: pick up a new version if there is one, otherwise just reload the page.
+export async function refreshApp() {
+  if (!("serviceWorker" in navigator) || !(await navigator.serviceWorker.getRegistration())) return location.reload();
+  let result = "none";
+  try { result = await checkForUpdate(); } catch { /* offline: just reload */ }
+  if (result === "ready") await applyUpdate();
+  else location.reload();
 }

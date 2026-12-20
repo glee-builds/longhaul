@@ -16,3 +16,10 @@
 /* Portrait tablet: one wide column reads better; landscape gets the two columns. */
 @media (max-width: 1023px) { .today-cols { display: flex; align-items: stretch; } }
 @media (min-width: 744px) { .today-title { font-size: 32px; } }
+
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.today-head h1 { margin: 0; }
+.today-refresh { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--muted); cursor: pointer; }
+.today-refresh .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.today-refresh:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.today-refresh:disabled { opacity: .6; cursor: default; }
