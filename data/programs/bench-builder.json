@@ -364,11 +364,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "renegade-row",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "b-stance-rdl",
+              "exerciseId": "db-deadlift",
               "reps": [10, 12]
             }
           ]
@@ -379,11 +379,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "bent-over-row",
+              "exerciseId": "renegade-row",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "db-deadlift",
+              "exerciseId": "b-stance-rdl",
               "reps": [10, 12]
             }
           ]

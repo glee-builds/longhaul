@@ -114,3 +114,15 @@ test("unknown program kind and focus are still rejected", () => {
   hasProblem(p, /bad pattern 'yoga'/);
   hasProblem(p, /bad focus 'stretchy'/);
 });
+
+test("a workout that has a big two-sided lift opens with one", () => {
+  // The big lifts: both sides at once, several joints, the heaviest loads. A workout's first move after the warm-up
+  // should be one of these (or a power move) whenever the workout has one.
+  const big = new Set(["goblet-squat", "db-deadlift", "db-romanian-deadlift", "db-bench-press", "incline-db-press", "db-floor-press", "bent-over-row", "seated-shoulder-press", "arnold-press", "push-up", "bodyweight-squat"]);
+  const power = new Set(["db-jump-squat", "push-press", "db-snatch", "db-swing", "thruster", "burpee", "squat-jump"]);
+  for (const p of real.programs) for (const w of p.workouts) {
+    const ids = w.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown").flatMap((b) => b.items.map((i) => i.exerciseId));
+    if (!ids.some((id) => big.has(id))) continue;
+    assert.ok(big.has(ids[0]) || power.has(ids[0]), `${p.id} / ${w.id} opens with ${ids[0]}`);
+  }
+});

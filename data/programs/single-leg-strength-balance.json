@@ -46,11 +46,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "rear-foot-split-squat",
+              "exerciseId": "single-arm-db-bench-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "single-arm-db-bench-press",
+              "exerciseId": "rear-foot-split-squat",
               "reps": [10, 12]
             }
           ]
@@ -138,11 +138,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "single-leg-rdl",
+              "exerciseId": "one-arm-row",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "one-arm-row",
+              "exerciseId": "single-leg-rdl",
               "reps": [10, 12]
             }
           ]
@@ -233,11 +233,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "reverse-lunge",
+              "exerciseId": "alternating-incline-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "alternating-incline-press",
+              "exerciseId": "reverse-lunge",
               "reps": [10, 12]
             }
           ]
@@ -325,11 +325,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "b-stance-rdl",
+              "exerciseId": "half-kneeling-row",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "half-kneeling-row",
+              "exerciseId": "b-stance-rdl",
               "reps": [10, 12]
             }
           ]

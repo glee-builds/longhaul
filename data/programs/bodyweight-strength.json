@@ -293,14 +293,14 @@
           "restSec": 60,
           "items": [
             {
-              "exerciseId": "good-morning",
+              "exerciseId": "push-up",
               "reps": [
                 8,
                 15
               ]
             },
             {
-              "exerciseId": "push-up",
+              "exerciseId": "good-morning",
               "reps": [
                 8,
                 15
