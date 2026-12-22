@@ -42,7 +42,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -134,7 +134,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -229,7 +229,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -321,7 +321,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {

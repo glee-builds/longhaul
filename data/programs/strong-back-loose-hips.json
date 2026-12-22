@@ -42,16 +42,16 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -148,16 +148,16 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -251,16 +251,16 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "incline-db-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },

@@ -7,7 +7,7 @@ import { repsText, plural } from "./programs.js";
 import {
   EFFORT_CHOICES, buildSections, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, suggestion, shortHint,
-  fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise,
+  fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise, rampUpBlock,
 } from "../engine/log.js";
 import { keepAwake } from "../wake.js";
 
@@ -395,6 +395,7 @@ export async function render(root, ctx) {
         isOpen && h("ul", { class: "log-warm-list" }, section.entries.map((e, i) => warmRow(section, e, i))));
     }
     const notes = [];
+    if (bi === rampUpBlock(sections)) notes.push(section.entries.length >= 2 ? "Ramp up first: one easy set of each lift at about half the weight." : "Ramp up first: one easy set at about half the weight.");
     if (section.type === "pair" && section.entries.length >= 2) notes.push("Do these in any order: alternate them or finish one first.");
     if ((section.type === "pair" || section.type === "straight") && section.restSec > 0) notes.push(`Rest about ${section.restSec} s between sets.`);
     if (section.type === "emom") notes.push("One set at the top of each minute, cycling through these lifts.");

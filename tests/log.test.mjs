@@ -6,7 +6,7 @@ import * as state from '../src/state.js';
 import {
   EFFORT_CHOICES, suggestion, shortHint, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, adoptDraft,
-  buildSections, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS,
+  buildSections, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS, rampUpBlock,
 } from '../src/engine/log.js';
 
 const exercises = {
@@ -538,4 +538,12 @@ test('allTicked is true only when every set is ticked', () => {
   assert.equal(allTicked(sections, d), false);
   for (const s of sections) for (const e of s.entries) for (const slot of e.slots) if (!d.log?.[slot]) d = toggleSlot(d, e, slot);
   assert.equal(allTicked(sections, d), true);
+});
+
+test('rampUpBlock: the first loaded lift block of 6 reps or more; power moves and bodyweight blocks are skipped', () => {
+  assert.equal(rampUpBlock(sections), 1); // the pair after the warm-up: its squat asks for a weight
+  const b = (type, id, reps) => ({ type, rounds: 3, restSec: 60, items: [{ exerciseId: id, reps }] });
+  const plan = (...blocks) => logPlan({ id: 'w', blocks }, exercises);
+  assert.equal(rampUpBlock(plan(b('straight', 'squat', [3, 5]), b('straight', 'pushup', [8, 12]), b('straight', 'press', [6, 8]))), 2);
+  assert.equal(rampUpBlock(plan(b('straight', 'pushup', [8, 12]))), null);
 });

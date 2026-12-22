@@ -82,7 +82,7 @@ test('changing the effort answer later (Summary) equals giving it at the time', 
   await state.finishSession(clean, data, { id: 's1', startedAt: day(1), programId: program.id, workoutId: program.workouts[0].id, sets, effort: { [id]: 'easy' } }, day(1), storage());
   assert.deepEqual(await snapshot(live), await snapshot(clean));
   // A later session moved the weight on: changing the old answer leaves the working weight alone.
-  await log(live, 's2', 0, 3, [10, 10, 10], W2);
+  await log(live, 's2', 0, 3, [7, 7, 7], W2);
   await state.setEffort(live, data, 's1', id, 'hard', day(4));
   assert.equal((await live.get('exerciseStates', id)).weight, W2);
 });

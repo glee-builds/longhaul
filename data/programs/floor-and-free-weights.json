@@ -42,16 +42,16 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -148,16 +148,16 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "arnold-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -254,16 +254,16 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "bent-over-row",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "arnold-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },

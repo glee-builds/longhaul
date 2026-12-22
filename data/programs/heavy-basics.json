@@ -47,11 +47,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -139,11 +139,11 @@
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "seated-shoulder-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
@@ -231,11 +231,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "incline-db-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
