@@ -230,11 +230,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "reverse-lunge",
+              "exerciseId": "db-romanian-deadlift",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "incline-db-press",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             }
           ]
@@ -245,11 +245,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "db-romanian-deadlift",
+              "exerciseId": "reverse-lunge",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "bent-over-row",
+              "exerciseId": "incline-db-press",
               "reps": [10, 12]
             }
           ]

@@ -152,7 +152,7 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "reverse-lunge",
+              "exerciseId": "db-deadlift",
               "reps": [10, 12]
             },
             {
@@ -167,7 +167,7 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "db-deadlift",
+              "exerciseId": "reverse-lunge",
               "reps": [10, 12]
             },
             {
@@ -258,11 +258,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "lateral-lunge",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "single-arm-shoulder-press",
+              "exerciseId": "b-stance-rdl",
               "reps": [10, 12]
             }
           ]
@@ -273,11 +273,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "b-stance-rdl",
+              "exerciseId": "lateral-lunge",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "bent-over-row",
+              "exerciseId": "single-arm-shoulder-press",
               "reps": [10, 12]
             }
           ]

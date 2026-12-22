@@ -255,11 +255,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "b-stance-rdl",
+              "exerciseId": "incline-db-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "rear-foot-split-squat",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             }
           ]
@@ -270,11 +270,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "incline-db-press",
+              "exerciseId": "b-stance-rdl",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "bent-over-row",
+              "exerciseId": "rear-foot-split-squat",
               "reps": [10, 12]
             }
           ]
