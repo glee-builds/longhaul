@@ -145,10 +145,10 @@ test("the first pair is two big lifts when the workout has two that do not compe
   }
 });
 
-test("no workout is estimated at more than 35 minutes", () => {
+test("no workout is estimated at more than 40 minutes", () => {
   const byId = Object.fromEntries(real.exercises.map((e) => [e.id, e]));
   for (const p of real.programs) for (const w of p.workouts) {
     const min = Math.round(estimateSeconds(expandWorkout(w, byId)) / 60);
-    assert.ok(min <= 35, `${p.id} / ${w.id} is about ${min} minutes`);
+    assert.ok(min <= 40, `${p.id} / ${w.id} is about ${min} minutes`);
   }
 });

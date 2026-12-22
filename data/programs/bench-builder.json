@@ -42,7 +42,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
@@ -57,7 +57,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 30,
           "items": [
             {
@@ -103,17 +103,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -170,7 +159,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 30,
           "items": [
             {
@@ -195,17 +184,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -247,7 +225,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
@@ -262,7 +240,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 30,
           "items": [
             {
@@ -308,17 +286,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -375,7 +342,7 @@
         },
         {
           "type": "pair",
-          "rounds": 2,
+          "rounds": 3,
           "restSec": 30,
           "items": [
             {
@@ -400,17 +367,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
