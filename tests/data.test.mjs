@@ -38,7 +38,7 @@ test("unknown exerciseId", () => {
 
 test("non-compound before compound", () => {
   hasProblem(broken((d) => {
-    const b = lift(d, "push-pull-strength", 2, 2); // step-up + tricep extension
+    const b = lift(d, "push-pull-strength", 3, 2); // single-leg RDL + curl
     b.items.reverse();
   }), /comes after a non-compound/);
 });

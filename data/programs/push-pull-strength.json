@@ -230,11 +230,11 @@
           "restSec": 90,
           "items": [
             {
-              "exerciseId": "incline-db-press",
+              "exerciseId": "goblet-squat",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "rear-foot-split-squat",
+              "exerciseId": "seated-shoulder-press",
               "reps": [10, 12]
             }
           ]
@@ -245,11 +245,11 @@
           "restSec": 90,
           "items": [
             {
-              "exerciseId": "step-up",
+              "exerciseId": "incline-db-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "tricep-extension",
+              "exerciseId": "rear-foot-split-squat",
               "reps": [10, 12]
             }
           ]
