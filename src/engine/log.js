@@ -64,6 +64,13 @@ export function logPlan(workout, exercisesById, swaps = {}) {
   });
 }
 
+// The block that gets the ramp-up note: the first pair or straight block with a loaded lift done for 6 reps or more.
+// Fast, light power moves (3 to 5 reps) and bodyweight blocks need none. null when the workout has no such block.
+export function rampUpBlock(sections) {
+  const heavy = (e) => e.asks && e.reps[1] >= 6;
+  return sections.find((s) => (s.type === 'pair' || s.type === 'straight') && s.entries.some(heavy))?.blockIndex ?? null;
+}
+
 export const MAX_EXTRA_SETS = 3;
 export const entryKey = (entry) => `${entry.blockIndex}:${entry.originalId}`;
 

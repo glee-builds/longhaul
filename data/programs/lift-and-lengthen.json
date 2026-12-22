@@ -42,23 +42,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 60,
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 60,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -72,7 +72,7 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
+          "rounds": 1,
           "restSec": 10,
           "items": [
             {
@@ -109,17 +109,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -161,23 +150,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 60,
           "items": [
             {
               "exerciseId": "db-bench-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 60,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "arnold-press",
@@ -191,7 +180,7 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
+          "rounds": 1,
           "restSec": 10,
           "items": [
             {
@@ -228,17 +217,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -280,23 +258,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 60,
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 60,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-deadlift",
@@ -310,7 +288,7 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
+          "rounds": 1,
           "restSec": 10,
           "items": [
             {
@@ -347,17 +325,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }

@@ -42,23 +42,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 90,
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 90,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -82,17 +82,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -194,17 +183,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }

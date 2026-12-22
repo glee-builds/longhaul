@@ -42,23 +42,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "db-floor-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -72,8 +72,8 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "farmers-carry",
@@ -96,17 +96,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -148,23 +137,23 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "db-deadlift",
-              "reps": [10, 12]
+              "reps": [6, 8]
             },
             {
               "exerciseId": "arnold-press",
-              "reps": [10, 12]
+              "reps": [6, 8]
             }
           ]
         },
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -178,8 +167,8 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "front-rack-carry",
@@ -202,17 +191,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }
@@ -254,11 +232,26 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 4,
           "restSec": 75,
           "items": [
             {
               "exerciseId": "bent-over-row",
+              "reps": [6, 8]
+            },
+            {
+              "exerciseId": "arnold-press",
+              "reps": [6, 8]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "lateral-lunge",
               "reps": [10, 12]
             },
             {
@@ -268,24 +261,9 @@
           ]
         },
         {
-          "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
-          "items": [
-            {
-              "exerciseId": "lateral-lunge",
-              "reps": [10, 12]
-            },
-            {
-              "exerciseId": "single-arm-shoulder-press",
-              "reps": [10, 12]
-            }
-          ]
-        },
-        {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "suitcase-carry",
@@ -308,17 +286,6 @@
             {
               "exerciseId": "lying-hamstring-stretch",
               "seconds": 45
-            },
-            {
-              "exerciseId": "childs-pose",
-              "seconds": 60
-            },
-            {
-              "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
             }
           ]
         }

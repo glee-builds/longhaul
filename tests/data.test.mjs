@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { validateAll, loadData } from "../tools/validate-data.mjs";
+import { expandWorkout, estimateSeconds } from "../src/engine/sequence.js";
 
 const real = loadData(fileURLToPath(new URL("../data", import.meta.url)));
 
@@ -38,7 +39,7 @@ test("unknown exerciseId", () => {
 
 test("non-compound before compound", () => {
   hasProblem(broken((d) => {
-    const b = lift(d, "push-pull-strength", 2, 2); // step-up + tricep extension
+    const b = lift(d, "push-pull-strength", 3, 2); // single-leg RDL + curl
     b.items.reverse();
   }), /comes after a non-compound/);
 });
@@ -115,12 +116,12 @@ test("unknown program kind and focus are still rejected", () => {
   hasProblem(p, /bad focus 'stretchy'/);
 });
 
-// The big lifts: several joints, the heaviest loads, steady footing. Grouped so two lifts from one group are never
+// The big lifts: several joints, both sides at once, the heaviest loads, steady footing. Grouped so two lifts from one group are never
 // forced into the same pair (two presses back to back would spoil the second).
 const bigGroup = {
   "goblet-squat": "legs", "db-deadlift": "legs", "db-romanian-deadlift": "legs", "bodyweight-squat": "legs",
   "db-bench-press": "press", "incline-db-press": "press", "db-floor-press": "press", "seated-shoulder-press": "press", "arnold-press": "press", "push-up": "press",
-  "bent-over-row": "pull", "one-arm-row": "pull",
+  "bent-over-row": "pull",
 };
 const power = new Set(["db-jump-squat", "push-press", "db-snatch", "db-swing", "thruster", "burpee", "squat-jump"]);
 const working = (w) => w.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown");
@@ -141,5 +142,13 @@ test("the first pair is two big lifts when the workout has two that do not compe
     if (groups.size < 2) continue;
     const first = pairs[0].items.map((i) => i.exerciseId);
     assert.ok(first.every((id) => bigGroup[id]), `${p.id} / ${w.id} first pair is ${first.join(" + ")}`);
+  }
+});
+
+test("no workout is estimated at more than 40 minutes", () => {
+  const byId = Object.fromEntries(real.exercises.map((e) => [e.id, e]));
+  for (const p of real.programs) for (const w of p.workouts) {
+    const min = Math.round(estimateSeconds(expandWorkout(w, byId)) / 60);
+    assert.ok(min <= 40, `${p.id} / ${w.id} is about ${min} minutes`);
   }
 });

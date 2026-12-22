@@ -149,7 +149,7 @@ test('planWorkout: restScale shortens rests', async () => {
   const rests = plan.steps.filter((s) => s.kind === 'rest');
   assert.ok(rests.length > 0);
   // A rest before a plate change is 20 s longer, scaled the same way.
-  for (const r of rests) assert.ok([Math.round(75 * 0.75), Math.round(95 * 0.75)].includes(r.seconds), String(r.seconds));
+  for (const r of rests) assert.ok([75, 95, 30, 50].map((x) => Math.round(x * 0.75)).includes(r.seconds), String(r.seconds));
 });
 
 test('planWorkout: a rest before a plate change is longer and counts in the minutes', async () => {
@@ -367,7 +367,7 @@ test('reps short of the range lower the weight; mid-range holds', async () => {
   const store = fresh();
   await state.join(store, data, FBF, T0);
   const { plan, result } = await session(store, day(1), {
-    reps: (s) => (s.exerciseId === 'goblet-squat' ? 5 : s.exerciseId === 'db-bench-press' ? 10 : s.reps?.[1] ?? null),
+    reps: (s) => (s.exerciseId === 'goblet-squat' ? 5 : s.exerciseId === 'db-bench-press' ? 7 : s.reps?.[1] ?? null),
   });
   const ch = (id) => result.changes.find((c) => c.exerciseId === id);
   assert.equal(ch('goblet-squat').change, 'down');
@@ -379,16 +379,16 @@ test('bests: new personal bests compared with earlier sessions only', async () =
   const store = fresh();
   await state.join(store, data, FBF, T0);
   const first = await session(store, day(1));
-  assert.ok(first.result.bests.some((b) => b.exerciseId === 'goblet-squat' && b.weight === 22.5 && b.reps === 12));
+  assert.ok(first.result.bests.some((b) => b.exerciseId === 'goblet-squat' && b.weight === 22.5 && b.reps === 8));
   assert.ok(!first.result.bests.some((b) => b.exerciseId === 'cat-cow'));
   // Same weights and fewer reps on A again: no new best for goblet squat.
   await state.restart(store, FBF, day(2));
-  const again = await session(store, day(3), { weightOf: () => 22.5, reps: (s) => (s.reps ? 9 : null) });
+  const again = await session(store, day(3), { weightOf: () => 22.5, reps: (s) => (s.reps ? 7 : null) });
   assert.ok(!again.result.bests.some((b) => b.exerciseId === 'goblet-squat'));
   // Heavier: a best.
   await state.restart(store, FBF, day(4));
   const heavier = await session(store, day(5), { weightOf: (id) => (id === 'goblet-squat' ? 25 : null) });
-  assert.deepEqual(heavier.result.bests, [{ exerciseId: 'goblet-squat', weight: 25, reps: 12 }]);
+  assert.deepEqual(heavier.result.bests, [{ exerciseId: 'goblet-squat', weight: 25, reps: 8 }]);
 });
 
 // ---- draft ----
