@@ -145,7 +145,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "one-arm-row",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             }
           ]
@@ -240,7 +240,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "reverse-lunge",
+              "exerciseId": "goblet-squat",
               "reps": [10, 12]
             }
           ]
@@ -338,7 +338,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "renegade-row",
+              "exerciseId": "bent-over-row",
               "reps": [10, 12]
             }
           ]

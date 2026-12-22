@@ -115,12 +115,12 @@ test("unknown program kind and focus are still rejected", () => {
   hasProblem(p, /bad focus 'stretchy'/);
 });
 
-// The big lifts: several joints, the heaviest loads, steady footing. Grouped so two lifts from one group are never
+// The big lifts: several joints, both sides at once, the heaviest loads, steady footing. Grouped so two lifts from one group are never
 // forced into the same pair (two presses back to back would spoil the second).
 const bigGroup = {
   "goblet-squat": "legs", "db-deadlift": "legs", "db-romanian-deadlift": "legs", "bodyweight-squat": "legs",
   "db-bench-press": "press", "incline-db-press": "press", "db-floor-press": "press", "seated-shoulder-press": "press", "arnold-press": "press", "push-up": "press",
-  "bent-over-row": "pull", "one-arm-row": "pull",
+  "bent-over-row": "pull",
 };
 const power = new Set(["db-jump-squat", "push-press", "db-snatch", "db-swing", "thruster", "burpee", "squat-jump"]);
 const working = (w) => w.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown");

@@ -50,7 +50,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "step-up",
+              "exerciseId": "goblet-squat",
               "reps": [10, 12]
             }
           ]
@@ -251,11 +251,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "incline-db-press",
+              "exerciseId": "db-bench-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "rear-foot-split-squat",
+              "exerciseId": "goblet-squat",
               "reps": [10, 12]
             }
           ]
@@ -266,11 +266,11 @@
           "restSec": 75,
           "items": [
             {
-              "exerciseId": "single-arm-db-bench-press",
+              "exerciseId": "incline-db-press",
               "reps": [10, 12]
             },
             {
-              "exerciseId": "step-up",
+              "exerciseId": "rear-foot-split-squat",
               "reps": [10, 12]
             }
           ]
