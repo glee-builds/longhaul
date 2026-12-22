@@ -149,7 +149,7 @@ test('planWorkout: restScale shortens rests', async () => {
   const rests = plan.steps.filter((s) => s.kind === 'rest');
   assert.ok(rests.length > 0);
   // A rest before a plate change is 20 s longer, scaled the same way.
-  for (const r of rests) assert.ok([Math.round(75 * 0.75), Math.round(95 * 0.75)].includes(r.seconds), String(r.seconds));
+  for (const r of rests) assert.ok([75, 95, 30, 50].map((x) => Math.round(x * 0.75)).includes(r.seconds), String(r.seconds));
 });
 
 test('planWorkout: a rest before a plate change is longer and counts in the minutes', async () => {

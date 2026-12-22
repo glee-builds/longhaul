@@ -42,7 +42,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -57,8 +57,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "seated-shoulder-press",
@@ -73,7 +73,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 60,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "incline-push-up",
@@ -170,8 +170,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "one-arm-row",
@@ -247,7 +247,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -262,8 +262,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "incline-db-press",
@@ -278,7 +278,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 60,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "incline-push-up",
@@ -375,8 +375,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "renegade-row",

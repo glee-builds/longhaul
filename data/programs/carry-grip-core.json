@@ -232,7 +232,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -248,7 +248,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 45,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "overhead-carry",
@@ -330,7 +330,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -346,7 +346,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 45,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "suitcase-carry",

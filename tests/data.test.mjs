@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { validateAll, loadData } from "../tools/validate-data.mjs";
+import { expandWorkout, estimateSeconds } from "../src/engine/sequence.js";
 
 const real = loadData(fileURLToPath(new URL("../data", import.meta.url)));
 
@@ -141,5 +142,13 @@ test("the first pair is two big lifts when the workout has two that do not compe
     if (groups.size < 2) continue;
     const first = pairs[0].items.map((i) => i.exerciseId);
     assert.ok(first.every((id) => bigGroup[id]), `${p.id} / ${w.id} first pair is ${first.join(" + ")}`);
+  }
+});
+
+test("no workout is estimated at more than 35 minutes", () => {
+  const byId = Object.fromEntries(real.exercises.map((e) => [e.id, e]));
+  for (const p of real.programs) for (const w of p.workouts) {
+    const min = Math.round(estimateSeconds(expandWorkout(w, byId)) / 60);
+    assert.ok(min <= 35, `${p.id} / ${w.id} is about ${min} minutes`);
   }
 });

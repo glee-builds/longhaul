@@ -267,7 +267,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "b-stance-rdl",

@@ -57,8 +57,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 120,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -149,8 +149,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 120,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -241,8 +241,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 120,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-deadlift",

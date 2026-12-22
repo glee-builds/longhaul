@@ -58,7 +58,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -150,7 +150,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "rear-foot-split-squat",
@@ -242,7 +242,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",

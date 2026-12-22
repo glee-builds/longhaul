@@ -57,7 +57,7 @@
         {
           "type": "pair",
           "rounds": 4,
-          "restSec": 90,
+          "restSec": 75,
           "items": [
             {
               "exerciseId": "goblet-squat",
@@ -71,8 +71,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-bench-press",
@@ -163,7 +163,7 @@
         {
           "type": "pair",
           "rounds": 4,
-          "restSec": 90,
+          "restSec": 75,
           "items": [
             {
               "exerciseId": "db-bench-press",
@@ -177,8 +177,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "seated-shoulder-press",
@@ -269,7 +269,7 @@
         {
           "type": "pair",
           "rounds": 4,
-          "restSec": 90,
+          "restSec": 75,
           "items": [
             {
               "exerciseId": "db-deadlift",
@@ -283,8 +283,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "goblet-squat",

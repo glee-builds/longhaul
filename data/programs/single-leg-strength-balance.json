@@ -42,7 +42,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 2,
           "restSec": 75,
           "items": [
             {
@@ -58,7 +58,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "step-up",
@@ -134,7 +134,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 2,
           "restSec": 75,
           "items": [
             {
@@ -150,7 +150,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "b-stance-rdl",
@@ -229,7 +229,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 2,
           "restSec": 75,
           "items": [
             {
@@ -245,7 +245,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "lateral-lunge",
@@ -321,7 +321,7 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
+          "rounds": 2,
           "restSec": 75,
           "items": [
             {
@@ -337,7 +337,7 @@
         {
           "type": "pair",
           "rounds": 2,
-          "restSec": 75,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "single-leg-glute-bridge",

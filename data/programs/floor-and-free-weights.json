@@ -57,8 +57,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -72,8 +72,8 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "farmers-carry",
@@ -148,7 +148,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -163,8 +163,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -178,8 +178,8 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "front-rack-carry",
@@ -254,7 +254,7 @@
         },
         {
           "type": "pair",
-          "rounds": 4,
+          "rounds": 3,
           "restSec": 75,
           "items": [
             {
@@ -269,8 +269,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 75,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "lateral-lunge",
@@ -284,8 +284,8 @@
         },
         {
           "type": "straight",
-          "rounds": 2,
-          "restSec": 45,
+          "rounds": 1,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "suitcase-carry",

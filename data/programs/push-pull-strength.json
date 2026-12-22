@@ -57,8 +57,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -149,8 +149,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -241,8 +241,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "incline-db-press",
@@ -333,8 +333,8 @@
         },
         {
           "type": "pair",
-          "rounds": 3,
-          "restSec": 90,
+          "rounds": 2,
+          "restSec": 30,
           "items": [
             {
               "exerciseId": "single-leg-rdl",
