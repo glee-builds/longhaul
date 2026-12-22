@@ -115,14 +115,31 @@ test("unknown program kind and focus are still rejected", () => {
   hasProblem(p, /bad focus 'stretchy'/);
 });
 
-test("a workout that has a big two-sided lift opens with one", () => {
-  // The big lifts: both sides at once, several joints, the heaviest loads. A workout's first move after the warm-up
-  // should be one of these (or a power move) whenever the workout has one.
-  const big = new Set(["goblet-squat", "db-deadlift", "db-romanian-deadlift", "db-bench-press", "incline-db-press", "db-floor-press", "bent-over-row", "seated-shoulder-press", "arnold-press", "push-up", "bodyweight-squat"]);
-  const power = new Set(["db-jump-squat", "push-press", "db-snatch", "db-swing", "thruster", "burpee", "squat-jump"]);
+// The big lifts: several joints, the heaviest loads, steady footing. Grouped so two lifts from one group are never
+// forced into the same pair (two presses back to back would spoil the second).
+const bigGroup = {
+  "goblet-squat": "legs", "db-deadlift": "legs", "db-romanian-deadlift": "legs", "bodyweight-squat": "legs",
+  "db-bench-press": "press", "incline-db-press": "press", "db-floor-press": "press", "seated-shoulder-press": "press", "arnold-press": "press", "push-up": "press",
+  "bent-over-row": "pull", "one-arm-row": "pull",
+};
+const power = new Set(["db-jump-squat", "push-press", "db-snatch", "db-swing", "thruster", "burpee", "squat-jump"]);
+const working = (w) => w.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown");
+
+test("a workout that has a big lift opens with one", () => {
   for (const p of real.programs) for (const w of p.workouts) {
-    const ids = w.blocks.filter((b) => b.type !== "warmup" && b.type !== "cooldown").flatMap((b) => b.items.map((i) => i.exerciseId));
-    if (!ids.some((id) => big.has(id))) continue;
-    assert.ok(big.has(ids[0]) || power.has(ids[0]), `${p.id} / ${w.id} opens with ${ids[0]}`);
+    const ids = working(w).flatMap((b) => b.items.map((i) => i.exerciseId));
+    if (!ids.some((id) => bigGroup[id])) continue;
+    assert.ok(bigGroup[ids[0]] || power.has(ids[0]), `${p.id} / ${w.id} opens with ${ids[0]}`);
+  }
+});
+
+test("the first pair is two big lifts when the workout has two that do not compete", () => {
+  for (const p of real.programs) for (const w of p.workouts) {
+    const pairs = working(w).filter((b) => b.type === "pair");
+    if (!pairs.length) continue;
+    const groups = new Set(pairs.flatMap((b) => b.items.map((i) => bigGroup[i.exerciseId])).filter(Boolean));
+    if (groups.size < 2) continue;
+    const first = pairs[0].items.map((i) => i.exerciseId);
+    assert.ok(first.every((id) => bigGroup[id]), `${p.id} / ${w.id} first pair is ${first.join(" + ")}`);
   }
 });

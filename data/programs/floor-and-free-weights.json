@@ -156,7 +156,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "half-kneeling-row",
+              "exerciseId": "arnold-press",
               "reps": [10, 12]
             }
           ]
@@ -171,7 +171,7 @@
               "reps": [10, 12]
             },
             {
-              "exerciseId": "arnold-press",
+              "exerciseId": "half-kneeling-row",
               "reps": [10, 12]
             }
           ]
