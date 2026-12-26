@@ -18,25 +18,19 @@
           "items": [
             {
               "exerciseId": "cat-cow",
-              "seconds": 45
+              "seconds": 30
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 60
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "glute-bridge",
-              "reps": [
-                12,
-                12
-              ]
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             },
             {
-              "exerciseId": "bird-dog",
-              "reps": [
-                8,
-                8
-              ]
+              "exerciseId": "incline-push-up",
+              "reps": [8, 8]
             }
           ]
         },
@@ -120,25 +114,19 @@
           "items": [
             {
               "exerciseId": "cat-cow",
-              "seconds": 45
+              "seconds": 30
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 60
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "glute-bridge",
-              "reps": [
-                12,
-                12
-              ]
+              "exerciseId": "good-morning",
+              "reps": [10, 10]
             },
             {
-              "exerciseId": "bird-dog",
-              "reps": [
-                8,
-                8
-              ]
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             }
           ]
         },
@@ -201,25 +189,19 @@
           "items": [
             {
               "exerciseId": "cat-cow",
-              "seconds": 45
+              "seconds": 30
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 60
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "glute-bridge",
-              "reps": [
-                12,
-                12
-              ]
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             },
             {
-              "exerciseId": "bird-dog",
-              "reps": [
-                8,
-                8
-              ]
+              "exerciseId": "incline-push-up",
+              "reps": [8, 8]
             }
           ]
         },
@@ -303,25 +285,19 @@
           "items": [
             {
               "exerciseId": "cat-cow",
-              "seconds": 45
+              "seconds": 30
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 60
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "glute-bridge",
-              "reps": [
-                12,
-                12
-              ]
+              "exerciseId": "good-morning",
+              "reps": [10, 10]
             },
             {
-              "exerciseId": "bird-dog",
-              "reps": [
-                8,
-                8
-              ]
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             }
           ]
         },

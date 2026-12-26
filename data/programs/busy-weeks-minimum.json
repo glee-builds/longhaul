@@ -17,12 +17,12 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 75
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 90
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             }
           ]
         },
@@ -84,12 +84,12 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 75
+              "exerciseId": "jumping-jack",
+              "reps": [20, 20]
             },
             {
-              "exerciseId": "90-90-hip-switch",
-              "seconds": 90
+              "exerciseId": "bodyweight-squat",
+              "reps": [10, 10]
             }
           ]
         },

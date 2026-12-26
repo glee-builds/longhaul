@@ -135,8 +135,8 @@ test('planWorkout: a fresh lifter gets start hints, plates and minutes', async (
   assert.equal(plan.isLast, false);
   assert.deepEqual(plan.weights['goblet-squat'], { weight: 22.5, source: 'hint', eased: false, plates: [5, 2.5] });
   assert.deepEqual(plan.weights['db-bench-press'], { weight: 15, source: 'hint', eased: false, plates: [2.5, 1.25] });
-  assert.deepEqual(plan.weights['cat-cow'], { weight: null, source: 'none', eased: false, plates: null });
-  assert.deepEqual(plan.weights['bird-dog'], { weight: null, source: 'none', eased: false, plates: null });
+  assert.deepEqual(plan.weights['jumping-jack'], { weight: null, source: 'none', eased: false, plates: null });
+  assert.deepEqual(plan.weights['good-morning'], { weight: null, source: 'none', eased: false, plates: null });
   assert.ok(plan.minutes > 10 && plan.minutes < 90, String(plan.minutes));
   assert.equal(plan.steps.at(-1).kind, 'done');
 });
