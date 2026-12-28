@@ -1,6 +1,6 @@
 import { h, clear, fmtWeight, picture, icon } from "../ui.js";
 import { makeableLoads, stepUp, stepDown, platesFor } from "../engine/loads.js";
-import { suggestion, liftsTitle } from "../engine/log.js";
+import { suggestion, liftsTitle, isSuperset } from "../engine/log.js";
 import { repsText, timedText, plural } from "./programs.js";
 
 const HEADINGS = { warmup: "Warm-up", cooldown: "Cool-down" };
@@ -84,9 +84,9 @@ export async function render(root, ctx) {
       h("p", { class: "muted preview-mins" }, icon("clock"), `About ${plural(plan.minutes, "minute")}`),
       eased && h("div", { class: "card stack-s eased" }, h("p", { class: "kicker" }, "Lighter today"), h("p", null, "It has been a while, so weights start a little lighter.")),
       plan.workout.blocks.map((b) => h("section", { class: "block" },
-        h("h2", null, HEADINGS[b.type] ?? liftsTitle(b.items, data.exercisesById)),
+        h("h2", null, HEADINGS[b.type] ?? (isSuperset(b) ? "Superset" : liftsTitle(b.items, data.exercisesById))),
         b.type === "pair" && b.items.length > 1 && h("p", { class: "muted small preview-order" },
-          "Do these in any order: alternate them or finish one first."),
+          isSuperset(b) ? `One set of each, back to back, then rest about ${b.restSec} s.` : "Do these in any order: alternate them or finish one first."),
         h("ul", { class: "card rows ex-list" }, b.items.map((it) => row(b, it))))),
       h("div", { class: "preview-go" },
         needsChoice() && h("p", { class: "muted small" }, "Choose a starting weight for each lift marked above to begin."),

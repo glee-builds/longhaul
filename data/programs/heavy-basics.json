@@ -65,6 +65,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "db-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "tricep-extension",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -140,6 +155,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -210,6 +240,21 @@
             },
             {
               "exerciseId": "one-arm-row",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "reverse-fly",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "skull-crusher",
               "reps": [10, 12]
             }
           ]

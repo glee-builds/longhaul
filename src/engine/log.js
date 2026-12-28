@@ -71,6 +71,11 @@ export function rampUpBlock(sections) {
   return sections.find((s) => (s.type === 'pair' || s.type === 'straight') && s.entries.some(heavy))?.blockIndex ?? null;
 }
 
+// A superset: a pair of lifts done back to back with a short rest (30 s or less) after the two.
+// Works on a log section (entries) or a raw program block (items).
+export const SUPERSET_REST = 30;
+export const isSuperset = (b) => b.type === 'pair' && (b.entries ?? b.items).length >= 2 && b.restSec > 0 && b.restSec <= SUPERSET_REST;
+
 export const MAX_EXTRA_SETS = 3;
 export const entryKey = (entry) => `${entry.blockIndex}:${entry.originalId}`;
 

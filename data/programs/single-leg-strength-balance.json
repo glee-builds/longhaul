@@ -65,6 +65,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "tricep-extension",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -139,6 +154,21 @@
                 20,
                 30
               ]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
+              "reps": [10, 12]
             }
           ]
         },
@@ -218,6 +248,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "tricep-kickback",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -291,6 +336,21 @@
             },
             {
               "exerciseId": "single-arm-curl",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "zottman-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
               "reps": [10, 12]
             }
           ]

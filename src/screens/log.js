@@ -7,7 +7,7 @@ import { repsText, plural } from "./programs.js";
 import {
   EFFORT_CHOICES, buildSections, adoptDraft, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, suggestion, shortHint,
-  fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise, rampUpBlock,
+  fillFromLast, canFillFromLast, changeSetCount, MAX_EXTRA_SETS, swapCandidates, swapExercise, rampUpBlock, isSuperset,
 } from "../engine/log.js";
 import { keepAwake } from "../wake.js";
 
@@ -396,13 +396,15 @@ export async function render(root, ctx) {
     }
     const notes = [];
     if (bi === rampUpBlock(sections)) notes.push(section.entries.length >= 2 ? "Ramp up first: one easy set of each lift at about half the weight." : "Ramp up first: one easy set at about half the weight.");
-    if (section.type === "pair" && section.entries.length >= 2) notes.push("Do these in any order: alternate them or finish one first.");
-    if ((section.type === "pair" || section.type === "straight") && section.restSec > 0) notes.push(`Rest about ${section.restSec} s between sets.`);
+    const sup = isSuperset(section);
+    if (sup) notes.push(`One set of each, back to back, then rest about ${section.restSec} s.`);
+    else if (section.type === "pair" && section.entries.length >= 2) notes.push("Do these in any order: alternate them or finish one first.");
+    if (!sup && (section.type === "pair" || section.type === "straight") && section.restSec > 0) notes.push(`Rest about ${section.restSec} s between sets.`);
     if (section.type === "emom") notes.push("One set at the top of each minute, cycling through these lifts.");
     if (section.type === "rounds") notes.push(`As many rounds as you can in ${section.minutes} minutes. Tap + after each round.`);
     const rounds = draft.rounds[bi] ?? 0;
     return h("section", { class: "log-section" },
-      h("h2", null, section.title),
+      h("h2", null, sup ? "Superset" : section.title),
       isOpen && notes.length ? h("p", { class: "muted small log-note" }, notes.join(" ")) : null,
       isOpen && section.minutes != null && timerButton(`s:${bi}`, section.minutes * 60, `Countdown, ${section.minutes} minutes`, `s${bi}-timer`),
       h("div", { class: "log-cards" }, section.entries.map((e, i) => card(section, e, i))),

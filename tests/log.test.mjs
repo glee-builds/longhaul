@@ -6,7 +6,7 @@ import * as state from '../src/state.js';
 import {
   EFFORT_CHOICES, suggestion, shortHint, logPlan, startReps, slotValues, currentWeight, toggleSlot, editSlot, setRounds,
   entryDone, progress, setsFromLog, adoptDraft,
-  buildSections, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS, rampUpBlock,
+  buildSections, sectionDone, firstOpenBlock, nextOpenBlock, chipList, activeChipKey, allTicked, changeSetCount, fillFromLast, canFillFromLast, swapCandidates, swapExercise, setCountOf, MAX_EXTRA_SETS, rampUpBlock, isSuperset,
 } from '../src/engine/log.js';
 
 const exercises = {
@@ -546,4 +546,13 @@ test('rampUpBlock: the first loaded lift block of 6 reps or more; power moves an
   const plan = (...blocks) => logPlan({ id: 'w', blocks }, exercises);
   assert.equal(rampUpBlock(plan(b('straight', 'squat', [3, 5]), b('straight', 'pushup', [8, 12]), b('straight', 'press', [6, 8]))), 2);
   assert.equal(rampUpBlock(plan(b('straight', 'pushup', [8, 12]))), null);
+});
+
+test('isSuperset: a pair with a rest of 30 s or less, on a section or a raw block', () => {
+  const it = [{ exerciseId: 'squat', reps: R }, { exerciseId: 'press', reps: R }];
+  assert.equal(isSuperset({ type: 'pair', restSec: 30, items: it }), true);
+  assert.equal(isSuperset({ type: 'pair', restSec: 60, items: it }), false);
+  assert.equal(isSuperset({ type: 'pair', restSec: 0, items: it }), false);
+  assert.equal(isSuperset({ type: 'straight', restSec: 30, items: it.slice(0, 1) }), false);
+  assert.equal(isSuperset(logPlan({ id: 'w', blocks: [{ type: 'pair', rounds: 2, restSec: 30, items: it }] }, exercises)[0]), true);
 });
