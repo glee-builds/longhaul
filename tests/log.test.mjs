@@ -98,8 +98,11 @@ test('logPlan: unknown exercise and block type throw', () => {
 
 test('startReps: history, cap, heavier weight, and none', () => {
   const L = [{ reps: 10, weight: 20 }, { reps: 9, weight: 20 }];
-  assert.equal(startReps(R, 1), 8);
-  assert.equal(startReps(R, 2, []), 8);
+  assert.equal(startReps(R, 1), 10); // no history: 10 when the range holds it
+  assert.equal(startReps(R, 2, []), 10);
+  assert.equal(startReps([3, 5], 1), 3); // 10 is outside the range: the bottom
+  assert.equal(startReps([20, 30], 1), 20);
+  assert.equal(startReps([8, 10], 1), 10);
   assert.equal(startReps(R, 1, L, 20), 10);
   assert.equal(startReps(R, 2, L, 20), 9);
   assert.equal(startReps(R, 3, L, 20), 9); // past the history: the last set
@@ -121,7 +124,7 @@ test('currentWeight: override, then plan, then null', () => {
 test('slotValues: defaults, holds, bodyweight, logged and edited win', () => {
   const sq = entry(1, 'squat');
   const d = fresh();
-  assert.deepEqual(slotValues(sq, sq.slots[0], d), { reps: 8, weight: 20, done: false });
+  assert.deepEqual(slotValues(sq, sq.slots[0], d), { reps: 10, weight: 20, done: false });
   assert.deepEqual(slotValues(sq, sq.slots[1], d, [10, 9, 8].map((r) => ({ reps: r, weight: 20 }))), { reps: 9, weight: 20, done: false });
   assert.deepEqual(slotValues(entry(0, 'cat'), 'b0:cat:1', d), { reps: null, weight: null, done: false });
   assert.deepEqual(slotValues(entry(0, 'bird'), 'b0:bird:1', d), { reps: 8, weight: null, done: false });
@@ -157,7 +160,7 @@ test('editSlot: edits an unlogged row, a logged row, floors reps at 0', () => {
   const b = editSlot(on, sq, s1, { reps: 11 });
   assert.equal(b.log[s1].reps, 11);
   assert.equal(b.log[s1].weight, 20);
-  assert.equal(on.log[s1].reps, 8); // input untouched
+  assert.equal(on.log[s1].reps, 10); // input untouched
 });
 
 test('editSlot: weight carries to later sets but never rewrites a logged set', () => {
@@ -207,7 +210,7 @@ test('setsFromLog: order, shape, warm sets, holds, rounds blocks', () => {
   assert.deepEqual(sets.map((s) => s.exerciseId), ['cat', 'bird', 'squat', 'squat', 'squat', 'plank', 'squat', 'plank', 'cat']);
   assert.deepEqual(sets[0], { exerciseId: 'cat', reps: null, weight: null, plannedReps: null, plannedWeight: null, warm: true });
   assert.deepEqual(sets[1], { exerciseId: 'bird', reps: 8, weight: null, plannedReps: 8, plannedWeight: null, warm: true });
-  assert.deepEqual(sets[2], { exerciseId: 'squat', reps: 8, weight: 20, plannedReps: 12, plannedWeight: 20 });
+  assert.deepEqual(sets[2], { exerciseId: 'squat', reps: 10, weight: 20, plannedReps: 12, plannedWeight: 20 });
   assert.equal(sets[2].warm, undefined);
   assert.deepEqual(sets[4], { exerciseId: 'squat', reps: 8, weight: 20, plannedReps: 8, plannedWeight: 20 }); // a round
   assert.deepEqual(sets[5], { exerciseId: 'plank', reps: null, weight: null, plannedReps: null, plannedWeight: null });
@@ -310,7 +313,7 @@ test('integration: logged sets are what finishSession saves', async () => {
   const storage = { getItem: () => null, setItem() {}, removeItem() {} };
   const { session } = await state.finishSession(store, data, { ...draft, sets }, '2026-01-01T11:00:00.000Z', storage);
   assert.deepEqual(session.sets, sets);
-  assert.deepEqual(session.sets.map((s) => s.reps), [null, 8, 12]);
+  assert.deepEqual(session.sets.map((s) => s.reps), [null, 10, 12]);
   assert.equal((await store.get('sessions', 'sess-1')).sets.length, 3);
 });
 

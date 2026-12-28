@@ -184,13 +184,17 @@ export function swapExercise(draft, entry, newId, planned = null) {
   return { ...draft, swaps, log, edits, weights };
 }
 
+// The reps a set starts at with nothing to go on: 10 when the range allows it, else the bottom of the range.
+export const DEFAULT_REPS = 10;
+export const defaultReps = (reps) => (reps[0] <= DEFAULT_REPS && DEFAULT_REPS <= reps[1] ? DEFAULT_REPS : reps[0]);
+
 // The reps set n (1-based) starts at. last: [{ reps, weight }] per set from last time.
 // Last time's reps for that set (or the last one logged), capped at the top of the range, but only when
-// today's weight is not heavier than that set's weight; otherwise, and with no history, the bottom of the range.
+// today's weight is not heavier than that set's weight; then the bottom of the range. With no history, defaultReps.
 export function startReps(reps, n, last = [], weight = null) {
   if (!reps) return null;
   const prev = last[n - 1] ?? last[last.length - 1];
-  if (prev == null || prev.reps == null) return reps[0];
+  if (prev == null || prev.reps == null) return defaultReps(reps);
   if (prev.weight != null && weight != null && weight > prev.weight) return reps[0];
   return Math.min(prev.reps, reps[1]);
 }
