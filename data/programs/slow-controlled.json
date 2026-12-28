@@ -65,6 +65,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "db-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "tricep-extension",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -156,6 +171,21 @@
               ],
               "loadFactor": 0.8,
               "tempo": "3-1-1"
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [10, 12]
             }
           ]
         },

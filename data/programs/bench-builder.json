@@ -161,6 +161,21 @@
           ]
         },
         {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "rounds": 1,
           "restSec": 0,
@@ -327,6 +342,21 @@
             },
             {
               "exerciseId": "b-stance-rdl",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "zottman-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
               "reps": [10, 12]
             }
           ]
