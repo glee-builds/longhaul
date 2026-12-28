@@ -52,7 +52,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -142,7 +142,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -232,7 +232,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "incline-db-press",
@@ -322,7 +322,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "single-leg-rdl",
@@ -412,7 +412,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "lateral-lunge",
@@ -502,7 +502,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "b-stance-rdl",
@@ -592,7 +592,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "close-grip-db-press",
@@ -682,7 +682,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "db-deadlift",
