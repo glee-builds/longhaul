@@ -47,11 +47,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [6, 8]
+              "reps": [8, 10]
             },
             {
               "exerciseId": "goblet-squat",
-              "reps": [6, 8]
+              "reps": [8, 10]
             }
           ]
         },
@@ -142,11 +142,11 @@
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
-              "reps": [6, 8]
+              "reps": [8, 10]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [6, 8]
+              "reps": [8, 10]
             }
           ]
         },
@@ -234,11 +234,11 @@
           "items": [
             {
               "exerciseId": "incline-db-press",
-              "reps": [6, 8]
+              "reps": [8, 10]
             },
             {
               "exerciseId": "bent-over-row",
-              "reps": [6, 8]
+              "reps": [8, 10]
             }
           ]
         },

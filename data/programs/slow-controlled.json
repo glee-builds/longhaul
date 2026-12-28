@@ -41,11 +41,11 @@
           "items": [
             {
               "exerciseId": "goblet-squat",
-              "reps": [6, 8]
+              "reps": [8, 10]
             },
             {
               "exerciseId": "db-bench-press",
-              "reps": [6, 8]
+              "reps": [8, 10]
             }
           ]
         },
