@@ -52,7 +52,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "reverse-lunge",
@@ -60,6 +60,21 @@
             },
             {
               "exerciseId": "seated-shoulder-press",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "tricep-extension",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "lateral-raise",
               "reps": [10, 12]
             }
           ]
@@ -127,7 +142,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "db-romanian-deadlift",
@@ -135,6 +150,21 @@
             },
             {
               "exerciseId": "one-arm-row",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "db-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "reverse-fly",
               "reps": [10, 12]
             }
           ]
@@ -202,7 +232,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "incline-db-press",
@@ -210,6 +240,21 @@
             },
             {
               "exerciseId": "rear-foot-split-squat",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "skull-crusher",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "calf-raise",
               "reps": [10, 12]
             }
           ]
@@ -277,7 +322,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "single-leg-rdl",
@@ -285,6 +330,21 @@
             },
             {
               "exerciseId": "db-curl",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "reverse-fly",
               "reps": [10, 12]
             }
           ]
@@ -352,7 +412,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "lateral-lunge",
@@ -360,6 +420,21 @@
             },
             {
               "exerciseId": "arnold-press",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "tricep-kickback",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "front-raise",
               "reps": [10, 12]
             }
           ]
@@ -427,7 +502,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "b-stance-rdl",
@@ -435,6 +510,21 @@
             },
             {
               "exerciseId": "reverse-fly",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "incline-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
               "reps": [10, 12]
             }
           ]
@@ -502,7 +592,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "close-grip-db-press",
@@ -510,6 +600,21 @@
             },
             {
               "exerciseId": "step-up",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "lateral-raise",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "bench-dip",
               "reps": [10, 12]
             }
           ]
@@ -577,7 +682,7 @@
         {
           "type": "pair",
           "rounds": 3,
-          "restSec": 30,
+          "restSec": 60,
           "items": [
             {
               "exerciseId": "db-deadlift",
@@ -585,6 +690,21 @@
             },
             {
               "exerciseId": "hammer-curl",
+              "reps": [10, 12]
+            }
+          ]
+        },
+        {
+          "type": "pair",
+          "rounds": 3,
+          "restSec": 30,
+          "items": [
+            {
+              "exerciseId": "zottman-curl",
+              "reps": [10, 12]
+            },
+            {
+              "exerciseId": "db-shrug",
               "reps": [10, 12]
             }
           ]
