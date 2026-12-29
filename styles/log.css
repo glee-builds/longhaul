@@ -171,3 +171,30 @@
 .log-morebtn[aria-expanded="true"]::after { content: "Hide"; }
 .log-more-wrap .log-setbtns { border-top: 0; padding-top: var(--s1); }
 .log-more-wrap .log-setbtns > * { min-height: 48px; }
+
+/* iPad: the pictures sit beside the set rows, so a whole lift fits on one screen. */
+@media (min-width: 744px) {
+  .log-strip { margin-left: calc(-1 * var(--s6)); margin-right: calc(-1 * var(--s6)); padding-left: var(--s6); padding-right: var(--s6); }
+  .log-chips { margin-left: calc(-1 * var(--s6)); margin-right: calc(-1 * var(--s6)); padding-left: var(--s6); padding-right: var(--s6); }
+  .log-head .pic-sm { --pic: 80px; }
+  .log-chip-label { max-width: 24ch; }
+  .log-body:has(> .log-pics) {
+    display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: var(--s5); align-items: start; padding: 0 var(--s5) var(--s5);
+  }
+  .log-body > .log-pics { grid-column: 1; grid-row: 1 / -1; grid-template-columns: 1fr; margin: 0; }
+  .log-body:has(> .log-pics) > :not(.log-pics) { grid-column: 2; }
+  .log-body .log-pics-1 .log-pic-box { aspect-ratio: 1; }
+  .log-warm-more .log-pics { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .log-dialog-backdrop { align-items: center; }
+  .log-end { width: 100%; max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+/* Landscape: a wider page; folded lift pairs and warm-up rows go two-up. */
+@media (min-width: 1024px) {
+  main#app[data-screen="log"] { max-width: 960px; }
+  .log-cards:has(> :nth-child(2)):not(:has(.log-head[aria-expanded="true"])) { display: grid; grid-template-columns: 1fr 1fr; }
+  .log-warm-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .log-warm:has(> .log-warm-more) { grid-column: 1 / -1; }
+  /* Less height to work with: smaller stacked pictures keep both in view. */
+  .log-body:has(> .log-pics) { grid-template-columns: 240px minmax(0, 1fr); }
+}

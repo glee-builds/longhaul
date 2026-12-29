@@ -31,3 +31,10 @@
 .totals .chip { flex-direction: column-reverse; justify-content: flex-end; }
 .totals dd { margin: 0; font-size: 32px; letter-spacing: -.03em; }
 .totals dt { font-size: 14px; }
+
+.muscles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.muscle { display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); align-items: baseline; }
+.muscle .bar { grid-column: 1 / -1; }
+.muscle-name { font-weight: 650; }
+.muscle-n { color: var(--muted); font-size: 15px; }
+.muscle-help { font-size: 14px; margin: 0; }

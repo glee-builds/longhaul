@@ -15,6 +15,27 @@ export function weekRings(sessions, now) {
   return { sessions: w.sessions, sessionGoal: WEEK_GOALS.sessions, sets: w.sets, setGoal: WEEK_GOALS.sets };
 }
 
+// Lifting sets this week (Monday start) for each muscle, in MUSCLES order. A set counts once, for the
+// lift's main muscle (exercise.muscle); warm sets, deleted sessions and lifts with no muscle are left out.
+export const MUSCLES = [['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps'], ['triceps', 'Triceps'],
+  ['forearms', 'Forearms'], ['quads', 'Quads'], ['hamstrings', 'Hamstrings and glutes'], ['calves', 'Calves'], ['core', 'Core']];
+export const MUSCLE_SET_GOAL = 10;
+export function muscleSets(sessions, exercisesById, now) {
+  const today = new Date(now);
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+  const nextMonday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
+  const count = {};
+  for (const s of live(sessions)) {
+    const d = new Date(s.date);
+    if (!(d >= monday && d < nextMonday)) continue;
+    for (const set of s.sets ?? []) {
+      const m = exercisesById[set.exerciseId]?.muscle;
+      if (m && !set.warm) count[m] = (count[m] ?? 0) + 1;
+    }
+  }
+  return MUSCLES.map(([id, name]) => ({ id, name, sets: count[id] ?? 0 }));
+}
+
 // Set of local day keys that have a workout.
 export const workoutDays = (sessions) => new Set(live(sessions).map((s) => dayKey(s.date)));
 

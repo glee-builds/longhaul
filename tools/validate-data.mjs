@@ -17,6 +17,8 @@ const isStr = (v) => typeof v === "string" && v.trim() !== "";
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const isInt = (v) => Number.isInteger(v);
 
+const MUSCLES = ["chest", "back", "shoulders", "biceps", "triceps", "forearms", "quads", "hamstrings", "calves", "core"];
+
 function checkExercises(exercises, p) {
   const seen = new Set();
   if (!Array.isArray(exercises)) return p.push("exercises.json: 'exercises' must be an array");
@@ -27,6 +29,8 @@ function checkExercises(exercises, p) {
     seen.add(e.id);
     for (const f of ["name", "intro", "tip"]) if (!isStr(e[f])) p.push(`${w}: missing ${f}`);
     if (!PATTERNS.includes(e.pattern)) p.push(`${w}: bad pattern '${e.pattern}'`);
+    if (e.muscle !== null && !MUSCLES.includes(e.muscle)) p.push(`${w}: bad muscle '${e.muscle}'`);
+    if (e.muscle === null && ["push", "pull", "squat", "hinge", "core"].includes(e.pattern)) p.push(`${w}: a ${e.pattern} move needs a muscle`);
     if (e.retired !== undefined && typeof e.retired !== "boolean") p.push(`${w}: retired must be true or false`);
     if (typeof e.compound !== "boolean") p.push(`${w}: compound must be true or false`);
     if (![1, 2].includes(e.sides)) p.push(`${w}: sides must be 1 or 2`);

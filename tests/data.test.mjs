@@ -90,7 +90,7 @@ test("small made-up data is checked too", () => {
 });
 
 // A tiny valid mobility program over made-up exercises, for the new program kinds.
-const mk = (id, pattern, compound = false) => ({ id, name: id, pattern, compound, sides: 1, loadType: "timed", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: null, images: [] });
+const mk = (id, pattern, compound = false) => ({ id, name: id, pattern, muscle: pattern === "mobility" ? null : pattern === "core" ? "core" : "quads", compound, sides: 1, loadType: "timed", equipment: [], intro: "i", tip: "t", cues: ["a", "b", "c", "d"], startHint: null, images: [] });
 const tiny = (pattern, focus, ids) => {
   const block = (type, rounds = 1) => ({ type, rounds, restSec: 0, items: ids.map((exerciseId) => ({ exerciseId, seconds: 30 })) });
   return { id: "p", name: "P", summary: "s", pattern, level: 1, sessions: 3, workouts: [{ id: "w", name: "W", focus, blocks: [block("warmup"), block("pair", 2), block("cooldown")] }] };
@@ -151,4 +151,11 @@ test("no workout is estimated at more than 45 minutes", () => {
     const min = Math.round(estimateSeconds(expandWorkout(w, byId)) / 60);
     assert.ok(min <= 45, `${p.id} / ${w.id} is about ${min} minutes`);
   }
+});
+
+test("every lift has a target muscle from the list, and a bad one is reported", () => {
+  const { exercises } = real;
+  for (const e of exercises) if (["push", "pull", "squat", "hinge", "core"].includes(e.pattern)) assert.ok(e.muscle, e.id);
+  hasProblem(validateAll([{ ...mk("x", "squat"), muscle: "legs" }], []), /bad muscle 'legs'/);
+  hasProblem(validateAll([{ ...mk("x", "squat"), muscle: null }], []), /needs a muscle/);
 });

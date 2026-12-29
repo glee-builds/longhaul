@@ -248,5 +248,7 @@ main#app[data-screen="preview"] ~ #toasts { bottom: calc(var(--nav-real) + 96px)
 }
 /* Landscape: the list-like screens spread out; reading screens stay at a comfortable measure. */
 @media (min-width: 1024px) {
+  /* The bar spans the screen, so wide pages never show content scrolling past beside it. */
+  .nav { max-width: none; border-radius: 0; }
   main#app[data-screen="today"], main#app[data-screen="programs"], main#app[data-screen="progress"], main#app[data-screen="settings"] { max-width: 1040px; }
 }

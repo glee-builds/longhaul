@@ -1,5 +1,5 @@
 import { countSets } from "../engine/schedule.js";
-import { weekRings, monthGrid, workoutDays, dayKey, allTime, records } from "../engine/stats.js";
+import { weekRings, monthGrid, workoutDays, dayKey, allTime, records, muscleSets, MUSCLE_SET_GOAL } from "../engine/stats.js";
 import { groupPrograms, byMonth } from "../engine/programs.js";
 import { h, svg, fmtWeight, picture, bar, icon } from "../ui.js";
 
@@ -52,6 +52,7 @@ export async function render(root, ctx) {
   const sessions = newestFirst(all);
   const now = new Date(ctx.now());
   const week = weekRings(all, now);
+  const muscles = muscleSets(all, ctx.data.exercisesById, now);
   const total = allTime(all);
   const days = workoutDays(all);
   const todayKey = dayKey(now);
@@ -111,7 +112,14 @@ export async function render(root, ctx) {
         h("h2", { id: "wk-h" }, "This week"),
         h("div", { class: "rings" },
           h("div", { class: "card" }, ring(week.sessions, week.sessionGoal, "workouts"), h("p", { class: "muted ring-cap" }, "Workouts")),
-          h("div", { class: "card" }, ring(week.sets, week.setGoal, "sets"), h("p", { class: "muted ring-cap" }, "Lifting sets")))),
+          h("div", { class: "card" }, ring(week.sets, week.setGoal, "sets"), h("p", { class: "muted ring-cap" }, "Lifting sets"))),
+        h("div", { class: "card stack-s", role: "group", "aria-labelledby": "mus-h" },
+          h("h3", { id: "mus-h", class: "progress-sub" }, "Sets per muscle this week"),
+          h("ul", { class: "muscles" }, muscles.map((m) => h("li", { class: "muscle" },
+            h("span", { class: "muscle-name" }, m.name),
+            h("span", { class: "muscle-n num" }, `${m.sets} of ${MUSCLE_SET_GOAL}`),
+            bar(m.sets, MUSCLE_SET_GOAL, `${m.name}: ${m.sets} of ${MUSCLE_SET_GOAL} sets this week`)))),
+          h("p", { class: "muted muscle-help" }, `Each set counts once, for the lift's main muscle. Around ${MUSCLE_SET_GOAL} hard sets a week per muscle is a common target.`))),
       h("section", { class: "stack", "aria-labelledby": "all-h" },
         h("h2", { id: "all-h" }, "All time"),
         h("dl", { class: "chips totals" },
