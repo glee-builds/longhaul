@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
   sounds: true,
   restScale: 1,
   liftOrder: 'alternate', // or 'one': all sets of one lift, then the other
+  healthShortcut: false, // show "Save to Apple Health" after a workout
 };
 
 const weighted = (ex) => ex?.loadType === 'pair' || ex?.loadType === 'single';
