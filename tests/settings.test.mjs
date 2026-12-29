@@ -63,3 +63,11 @@ test("syncStatusText", () => {
   assert.match(syncStatusText({ lastSync: "2026-12-06T12:00:00Z", error: null }), /^Last synced: /);
   assert.equal(syncStatusText({ lastSync: "2026-12-06T12:00:00Z", error: "Could not reach the sync server." }), "Last sync failed. Could not reach the sync server.");
 });
+
+test("healthShortcutUrl opens the named shortcut with whole minutes", async () => {
+  const { healthShortcutUrl, HEALTH_SHORTCUT } = await import("../src/screens/summary.js");
+  assert.equal(HEALTH_SHORTCUT, "Long Haul Health");
+  assert.equal(healthShortcutUrl(38), "shortcuts://run-shortcut?name=Long%20Haul%20Health&input=text&text=38");
+  assert.equal(healthShortcutUrl(37.6), "shortcuts://run-shortcut?name=Long%20Haul%20Health&input=text&text=38");
+  assert.equal(healthShortcutUrl(0), "shortcuts://run-shortcut?name=Long%20Haul%20Health&input=text&text=1");
+});

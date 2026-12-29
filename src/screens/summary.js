@@ -21,6 +21,13 @@ export function describeSets(sets, seconds = null) {
   return groups.map((g) => `${g.reps.join(", ")} reps${g.weight != null ? ` at ${fmtWeight(g.weight)} lb` : ""}`).join("; ");
 }
 
+// Apple Health takes workouts from the Shortcuts app, not from a web page. This link opens the lifter's
+// own shortcut (named HEALTH_SHORTCUT, built once from the steps in Settings) and hands it the minutes.
+// It is a link into another app on the device: nothing is sent over the network.
+export const HEALTH_SHORTCUT = "Long Haul Health";
+export const healthShortcutUrl = (minutes) =>
+  `shortcuts://run-shortcut?name=${encodeURIComponent(HEALTH_SHORTCUT)}&input=text&text=${Math.max(1, Math.round(minutes))}`;
+
 const FEW = 3; // fewer lifting sets than this: say so plainly instead of a "Next time" line
 
 // "Go up to 22.5 lb", "Stay at 20 lb", "Go down to 17.5 lb"
@@ -48,6 +55,7 @@ export async function render(root, ctx) {
   const nameOf = (id) => exercisesById[id]?.name ?? id;
   const secondsOf = (id) => workout?.blocks.flatMap((b) => b.items).find((it) => it.exerciseId === id)?.seconds ?? null;
   const minutes = Math.max(1, Math.round((new Date(session.date) - new Date(session.startedAt)) / 60000));
+  const { healthShortcut } = await ctx.state.getSettings(ctx.store);
   const date = new Date(session.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   const byExercise = new Map();
@@ -115,5 +123,7 @@ export async function render(root, ctx) {
       : h("p", { class: "muted" }, "Same weights next time. Keep building reps."),
     byExercise.size ? h("h2", null, "What you did") : null,
     byExercise.size ? h("ul", { class: "card rows" }, [...byExercise].map(([id, sets]) => row(id, describeSets(sets, secondsOf(id))))) : null,
-    h("div", { class: "summary-done" }, h("a", { class: `btn btn-block${complete ? "" : " btn-primary"}`, href: "#/today" }, "Done"))));
+    h("div", { class: "summary-done stack-s" },
+      healthShortcut ? h("a", { class: "btn btn-block", href: healthShortcutUrl(minutes) }, `Save to Apple Health (${minutes} min)`) : null,
+      h("a", { class: `btn btn-block${complete ? "" : " btn-primary"}`, href: "#/today" }, "Done"))));
 }

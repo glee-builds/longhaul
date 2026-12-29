@@ -559,3 +559,14 @@ test('isSuperset: a pair with a rest of 30 s or less, on a section or a raw bloc
   assert.equal(isSuperset({ type: 'straight', restSec: 30, items: it.slice(0, 1) }), false);
   assert.equal(isSuperset(logPlan({ id: 'w', blocks: [{ type: 'pair', rounds: 2, restSec: 30, items: it }] }, exercises)[0]), true);
 });
+
+test('swapCandidates: a lift with a target muscle swaps only within that muscle when it can', () => {
+  const ex = (id, muscle) => ({ id, name: id, pattern: 'push', muscle, compound: false, loadType: 'pair' });
+  const list = [ex('ext', 'triceps'), ex('kick', 'triceps'), ex('raise', 'shoulders'), ex('fly', 'chest')];
+  const byId = Object.fromEntries(list.map((x) => [x.id, x]));
+  const w = (id) => ({ id: 'w', blocks: [{ type: 'straight', rounds: 3, restSec: 60, items: [{ exerciseId: id, reps: [10, 12] }] }] });
+  let secs = buildSections(w('ext'), byId, {});
+  assert.deepEqual(swapCandidates(secs[0].entries[0], secs, list).map((c) => c.exercise.id), ['kick']);
+  secs = buildSections(w('fly'), byId, {}); // nothing else trains chest: fall back to the pattern
+  assert.deepEqual(swapCandidates(secs[0].entries[0], secs, list).map((c) => c.exercise.id), ['ext', 'kick', 'raise']);
+});

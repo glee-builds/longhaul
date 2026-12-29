@@ -2,6 +2,7 @@ import { h, clear, toast, fmtWeight } from "../ui.js";
 import { makeableLoads } from "../engine/loads.js";
 import { getVersion, checkForUpdate, applyUpdate } from "../update.js";
 import { newCode, formatCode } from "../sync.js";
+import { HEALTH_SHORTCUT } from "./summary.js";
 
 const PLATE_SIZES = ["1.25", "2.5", "5", "10"];
 const MAX_PAIRS = 6;
@@ -250,6 +251,28 @@ export async function render(root, ctx, notes = {}) {
     h("p", null, "Load a file of weights to start from. Lifts you have already trained are left alone."),
     swBtn, swInput, swNote);
 
+  // 5b. Apple Health, through a shortcut the lifter builds once
+  const healthAside = h("span", { class: "fold-aside" }, s.healthShortcut ? "On" : "Off");
+  const healthBtn = h("button", { type: "button", class: "btn btn-block", "aria-pressed": String(!!s.healthShortcut) });
+  const drawHealth = () => {
+    healthAside.textContent = s.healthShortcut ? "On" : "Off";
+    healthBtn.textContent = s.healthShortcut ? "Hide the Save to Apple Health button" : "Show the Save to Apple Health button";
+    healthBtn.setAttribute("aria-pressed", String(!!s.healthShortcut));
+  };
+  healthBtn.addEventListener("click", async () => { await save({ healthShortcut: !s.healthShortcut }); drawHealth(); });
+  drawHealth();
+  const health = fold("h-health", "Apple Health", healthAside, false,
+    h("p", null, "A web app can't write to Apple Health, but the Shortcuts app can. Build this shortcut once on each iPhone or iPad. After a workout, one tap logs it as strength training with its length."),
+    h("ol", { class: "settings-steps" },
+      h("li", null, "Open the Shortcuts app and tap + for a new shortcut."),
+      h("li", null, "Add the action Log Workout."),
+      h("li", null, "Set the type to Traditional Strength Training."),
+      h("li", null, "Tap the duration, choose Shortcut Input, and set the unit to minutes."),
+      h("li", null, "Name the shortcut exactly: ", h("strong", null, HEALTH_SHORTCUT), ". Tap Done."),
+      h("li", null, "Come back here and turn the button on.")),
+    h("p", { class: "muted" }, "Health gets the workout type and minutes. Sets, reps and weights stay in this app: Health has no place for them. The first time, the phone asks you to allow the shortcut to write workouts."),
+    healthBtn);
+
   // 6. App
   const version = h("span", null, "...");
   getVersion().then((v) => { version.textContent = v; });
@@ -276,5 +299,5 @@ export async function render(root, ctx, notes = {}) {
     h("p", { class: "muted" }, "Credit for the exercise pictures: ", h("a", { href: "https://repdb.co", rel: "nofollow noopener", target: "_blank" }, "Exercise data by RepDB (repdb.co)")));
 
   // Most used first: equipment; the once-in-a-while sections are folded; About last.
-  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, equipment, syncSection, backup, starting, app));
+  root.append(h("h1", null, "Settings"), h("div", { class: "settings-grid" }, equipment, syncSection, backup, starting, health, app));
 }

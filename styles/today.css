@@ -34,3 +34,18 @@
 .today-start { flex: 1; min-height: 48px; white-space: nowrap; }
 .today-plan { flex: none; min-height: 48px; padding: 8px 10px; white-space: nowrap; }
 .today-start:disabled { opacity: .6; }
+
+/* iPad: larger program cards. With nothing for a second column, keep one centred column instead of half a page. */
+@media (min-width: 744px) {
+  main#app[data-screen="today"]:has(.today-cols > .stack:last-child:empty) { max-width: 760px; }
+  .today-cols:has(> .stack:last-child:empty) { display: flex; align-items: stretch; }
+  .today-cols > .stack:empty { display: none; }
+  .today-cols > .stack:first-child { flex: 1; min-width: 0; }
+  .today-compact { padding: var(--s5); gap: var(--s4); }
+  .today-compact-top { gap: var(--s5); }
+  .today-compact-top .pic { --pic: 152px; border-radius: var(--radius); }
+  .today-compact-title { font-size: 30px; }
+  .today-compact-meta { font-size: 17px; }
+  .today-cols .banner { --banner-h: 260px; }
+  .today-first { text-align: center; }
+}

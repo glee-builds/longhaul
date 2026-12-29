@@ -98,3 +98,17 @@ test("liftLog: empty history", () => {
   assert.deepEqual(liftLog([], "sq"), { sessions: [], record: null, recordSession: -1 });
   assert.equal(liftLog([{ id: "a", date: at(2026, 12, 1), sets: [set("sq", 5, 5, { warm: true })] }], "sq").record, null);
 });
+
+test("muscleSets: this week only, one count per set, warm and deleted ignored", async () => {
+  const { muscleSets, MUSCLES } = await import("../src/engine/stats.js");
+  const byId = { bench: { muscle: "chest" }, curl: { muscle: "biceps" }, jack: { muscle: null } };
+  const set = (exerciseId, warm) => ({ exerciseId, reps: 10, weight: 10, ...(warm ? { warm: true } : {}) });
+  const sessions = [
+    { date: new Date(2026, 11, 8, 9).toISOString(), sets: [set("bench"), set("bench"), set("curl"), set("bench", true), set("jack"), set("gone")] },
+    { date: new Date(2026, 11, 6, 9).toISOString(), sets: [set("bench")] }, // the week before
+    { date: new Date(2026, 11, 9, 9).toISOString(), deleted: true, sets: [set("curl")] },
+  ];
+  const out = muscleSets(sessions, byId, new Date(2026, 11, 9, 12));
+  assert.equal(out.length, MUSCLES.length);
+  assert.deepEqual(out.filter((m) => m.sets).map((m) => [m.id, m.sets]), [["chest", 2], ["biceps", 1]]);
+});

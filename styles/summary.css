@@ -22,3 +22,15 @@
 .summary-help { margin: calc(-1 * var(--s2)) 0 var(--s3); }
 .summary-next { padding-bottom: var(--s3); }
 .summary-next-to { color: var(--text); font-weight: 650; }
+
+/* iPad: the lists go two-up. */
+@media (min-width: 744px) {
+  main#app[data-screen="summary"] ul.card.rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); align-items: start; }
+  main#app[data-screen="summary"] ul.card.rows > li:nth-child(2) { border-top: 0; }
+  main#app[data-screen="summary"] ul.card.rows > li:only-child { grid-column: 1 / -1; }
+  main#app[data-screen="summary"] .summary-next .seg-btn { padding-left: var(--s1); padding-right: var(--s1); font-size: 17px; }
+  main#app[data-screen="summary"] .summary-done { width: 100%; max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 1024px) {
+  main#app[data-screen="summary"] { max-width: 960px; }
+}

@@ -166,7 +166,9 @@ export function swapCandidates(entry, sections, exercises, limit = 6) {
   const rest = exercises
     .filter((ex) => ex.pattern === cur.pattern && !ex.retired && !used.has(ex.id) && ex.pattern !== 'mobility' && kind(ex) === kind(cur) && !!ex.compound === !!cur.compound && ex.id !== entry.originalId)
     .sort((a, b) => rank(a) - rank(b) || (a.name ?? a.id).localeCompare(b.name ?? b.id));
-  for (const ex of rest) out.push({ exercise: ex, original: false });
+  // A lift with a target muscle swaps only for lifts that train the same one, when there are any.
+  const same = cur.muscle ? rest.filter((ex) => ex.muscle === cur.muscle) : [];
+  for (const ex of same.length ? same : rest) out.push({ exercise: ex, original: false });
   return out.slice(0, limit);
 }
 

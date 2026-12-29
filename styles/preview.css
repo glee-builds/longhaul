@@ -26,3 +26,14 @@
   .preview-go { margin-left: calc(-1 * var(--s6)); margin-right: calc(-1 * var(--s6)); padding-left: var(--s6); padding-right: var(--s6); }
 }
 .preview-order { margin: calc(-1 * var(--s1)) 0 var(--s2); }
+
+/* iPad: larger pictures; on landscape the blocks of the plan sit two across. */
+@media (min-width: 744px) {
+  .ex .pic-sm { --pic: 88px; border-radius: var(--radius-m); }
+}
+@media (min-width: 1024px) {
+  main#app[data-screen="preview"] { max-width: 1040px; }
+  main#app[data-screen="preview"] > div:has(> .block) { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); align-items: start; }
+  main#app[data-screen="preview"] > div:has(> .block) > :not(.block) { grid-column: 1 / -1; }
+  main#app[data-screen="preview"] > div:has(> .block) > .back { justify-self: start; }
+}
