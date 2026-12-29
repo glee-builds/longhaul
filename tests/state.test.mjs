@@ -133,8 +133,8 @@ test('planWorkout: a fresh lifter gets start hints, plates and minutes', async (
   assert.equal(plan.index, 0);
   assert.equal(plan.sessionNumber, 1);
   assert.equal(plan.isLast, false);
-  assert.deepEqual(plan.weights['goblet-squat'], { weight: 22.5, source: 'hint', eased: false, plates: [5, 2.5] });
-  assert.deepEqual(plan.weights['db-bench-press'], { weight: 15, source: 'hint', eased: false, plates: [2.5, 1.25] });
+  assert.deepEqual(plan.weights['goblet-squat'], { weight: 27.5, source: 'hint', eased: false, plates: [10] });
+  assert.deepEqual(plan.weights['db-bench-press'], { weight: 20, source: 'hint', eased: false, plates: [5, 1.25] });
   assert.deepEqual(plan.weights['jumping-jack'], { weight: null, source: 'none', eased: false, plates: null });
   assert.deepEqual(plan.weights['good-morning'], { weight: null, source: 'none', eased: false, plates: null });
   assert.ok(plan.minutes > 10 && plan.minutes < 90, String(plan.minutes));
@@ -292,8 +292,8 @@ test('planWorkout: an unhinted weighted exercise asks; loadFactor scales and sna
   await state.join(store, fx, 'fixture', T0);
   let plan = await state.planWorkout(store, fx, T0);
   assert.deepEqual(plan.weights['mystery-carry'], { weight: null, source: 'ask', eased: false, plates: null });
-  // hint 22.5 x 0.8 = 18
-  assert.deepEqual(plan.weights['goblet-squat'], { weight: 17.5, source: 'hint', eased: false, plates: [5] });
+  // hint 27.5 x 0.8 = 22
+  assert.deepEqual(plan.weights['goblet-squat'], { weight: 20, source: 'hint', eased: false, plates: [5, 1.25] });
   await store.put('exerciseStates', { id: 'goblet-squat', weight: 30, lastDone: T0 }, T0);
   plan = await state.planWorkout(store, fx, day(1));
   assert.equal(plan.weights['goblet-squat'].weight, 22.5); // 30 x 0.8 = 24
@@ -367,7 +367,7 @@ test('reps short of the range lower the weight; mid-range holds', async () => {
   const store = fresh();
   await state.join(store, data, FBF, T0);
   const { plan, result } = await session(store, day(1), {
-    reps: (s) => (s.exerciseId === 'goblet-squat' ? 5 : s.exerciseId === 'db-bench-press' ? 9 : s.reps?.[1] ?? null),
+    reps: (s) => (s.exerciseId === 'goblet-squat' ? 5 : s.exerciseId === 'db-bench-press' ? 7 : s.reps?.[1] ?? null),
   });
   const ch = (id) => result.changes.find((c) => c.exerciseId === id);
   assert.equal(ch('goblet-squat').change, 'down');
@@ -379,16 +379,16 @@ test('bests: new personal bests compared with earlier sessions only', async () =
   const store = fresh();
   await state.join(store, data, FBF, T0);
   const first = await session(store, day(1));
-  assert.ok(first.result.bests.some((b) => b.exerciseId === 'goblet-squat' && b.weight === 22.5 && b.reps === 10));
+  assert.ok(first.result.bests.some((b) => b.exerciseId === 'goblet-squat' && b.weight === 27.5 && b.reps === 8));
   assert.ok(!first.result.bests.some((b) => b.exerciseId === 'cat-cow'));
   // Same weights and fewer reps on A again: no new best for goblet squat.
   await state.restart(store, FBF, day(2));
-  const again = await session(store, day(3), { weightOf: () => 22.5, reps: (s) => (s.reps ? 9 : null) });
+  const again = await session(store, day(3), { weightOf: () => 27.5, reps: (s) => (s.reps ? 7 : null) });
   assert.ok(!again.result.bests.some((b) => b.exerciseId === 'goblet-squat'));
   // Heavier: a best.
   await state.restart(store, FBF, day(4));
-  const heavier = await session(store, day(5), { weightOf: (id) => (id === 'goblet-squat' ? 25 : null) });
-  assert.deepEqual(heavier.result.bests, [{ exerciseId: 'goblet-squat', weight: 25, reps: 10 }]);
+  const heavier = await session(store, day(5), { weightOf: (id) => (id === 'goblet-squat' ? 30 : null) });
+  assert.deepEqual(heavier.result.bests, [{ exerciseId: 'goblet-squat', weight: 30, reps: 8 }]);
 });
 
 // ---- draft ----
