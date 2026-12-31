@@ -21,12 +21,12 @@
               "seconds": 30
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [5, 5]
             },
             {
               "exerciseId": "incline-push-up",
@@ -88,11 +88,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "downward-dog",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "overhead-triceps-stretch",
               "seconds": 45
             }
           ]
@@ -110,11 +110,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 30
+              "exerciseId": "bird-dog",
+              "reps": [6, 6]
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
@@ -122,8 +122,8 @@
               "reps": [10, 10]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [5, 5]
             }
           ]
         },
@@ -181,11 +181,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "butterfly-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "supine-twist",
               "seconds": 45
             }
           ]
@@ -277,11 +277,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
               "seconds": 45
             }
           ]
@@ -373,11 +373,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 45
             }
           ]

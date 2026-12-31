@@ -21,15 +21,15 @@
               "seconds": 30
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [5, 5]
             },
             {
-              "exerciseId": "good-morning",
+              "exerciseId": "bodyweight-squat",
               "reps": [10, 10]
             }
           ]
@@ -100,7 +100,7 @@
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 45
             },
             {
@@ -109,10 +109,7 @@
             },
             {
               "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
+              "reps": [6, 6]
             }
           ]
         }
@@ -208,11 +205,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "standing-quad-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "downward-dog",
               "seconds": 45
             },
             {
@@ -221,10 +218,7 @@
             },
             {
               "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
+              "reps": [6, 6]
             }
           ]
         }
@@ -241,19 +235,19 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 30
+              "exerciseId": "thread-the-needle",
+              "reps": [6, 6]
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "bodyweight-reverse-lunge",
+              "reps": [6, 6]
             },
             {
-              "exerciseId": "good-morning",
+              "exerciseId": "glute-bridge",
               "reps": [10, 10]
             }
           ]
@@ -320,11 +314,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "butterfly-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "supine-twist",
               "seconds": 45
             },
             {
@@ -333,10 +327,7 @@
             },
             {
               "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
+              "reps": [6, 6]
             }
           ]
         }

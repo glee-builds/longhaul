@@ -21,7 +21,7 @@
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
+              "exerciseId": "good-morning",
               "reps": [10, 10]
             }
           ]
@@ -62,11 +62,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "calf-stretch",
               "seconds": 75
             },
             {
-              "exerciseId": "childs-pose",
+              "exerciseId": "cobra-stretch",
               "seconds": 120
             }
           ]
@@ -84,12 +84,12 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "worlds-greatest-stretch",
+              "reps": [5, 5]
             }
           ]
         },
@@ -129,11 +129,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 75
             },
             {
-              "exerciseId": "childs-pose",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 120
             }
           ]

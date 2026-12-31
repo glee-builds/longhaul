@@ -17,16 +17,16 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 30
+              "exerciseId": "thread-the-needle",
+              "reps": [6, 6]
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "bodyweight-reverse-lunge",
+              "reps": [6, 6]
             },
             {
               "exerciseId": "incline-push-up",
@@ -91,11 +91,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "overhead-triceps-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "standing-quad-stretch",
               "seconds": 45
             }
           ]
@@ -113,11 +113,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
-              "seconds": 30
+              "exerciseId": "thread-the-needle",
+              "reps": [6, 6]
             },
             {
-              "exerciseId": "jumping-jack",
+              "exerciseId": "high-knees",
               "reps": [20, 20]
             },
             {
@@ -125,7 +125,7 @@
               "reps": [10, 10]
             },
             {
-              "exerciseId": "bodyweight-squat",
+              "exerciseId": "glute-bridge",
               "reps": [10, 10]
             }
           ]
@@ -181,11 +181,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "downward-dog",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "supine-twist",
               "seconds": 45
             }
           ]
@@ -203,7 +203,7 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
+              "exerciseId": "90-90-hip-switch",
               "seconds": 30
             },
             {
@@ -211,7 +211,7 @@
               "reps": [20, 20]
             },
             {
-              "exerciseId": "bodyweight-squat",
+              "exerciseId": "glute-bridge",
               "reps": [10, 10]
             },
             {
@@ -277,11 +277,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "cobra-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 45
             }
           ]
@@ -299,7 +299,7 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "cat-cow",
+              "exerciseId": "90-90-hip-switch",
               "seconds": 30
             },
             {
@@ -311,8 +311,8 @@
               "reps": [10, 10]
             },
             {
-              "exerciseId": "bodyweight-squat",
-              "reps": [10, 10]
+              "exerciseId": "bodyweight-reverse-lunge",
+              "reps": [6, 6]
             }
           ]
         },
@@ -371,7 +371,7 @@
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 45
             }
           ]

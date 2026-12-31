@@ -109,7 +109,7 @@
           "restSec": 10,
           "items": [
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "butterfly-stretch",
               "seconds": 45
             },
             {
@@ -180,7 +180,7 @@
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 45
             }
           ]
