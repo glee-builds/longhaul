@@ -115,6 +115,7 @@
     },
     {
       "id": "lying-hamstring-stretch",
+      "retired": true,
       "name": "Lying hamstring stretch",
       "pattern": "mobility",
       "muscle": null,

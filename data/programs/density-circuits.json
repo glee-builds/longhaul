@@ -29,8 +29,8 @@
               "reps": [10, 10]
             },
             {
-              "exerciseId": "good-morning",
-              "reps": [10, 10]
+              "exerciseId": "incline-push-up",
+              "reps": [8, 8]
             }
           ]
         },
@@ -96,11 +96,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "half-kneeling-hip-flexor-stretch",
               "seconds": 45
             },
             {
@@ -109,10 +109,7 @@
             },
             {
               "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
+              "reps": [6, 6]
             }
           ]
         }
@@ -208,11 +205,11 @@
           "restSec": 0,
           "items": [
             {
-              "exerciseId": "half-kneeling-hip-flexor-stretch",
+              "exerciseId": "seated-forward-fold",
               "seconds": 45
             },
             {
-              "exerciseId": "lying-hamstring-stretch",
+              "exerciseId": "cross-body-shoulder-stretch",
               "seconds": 45
             },
             {
@@ -221,10 +218,7 @@
             },
             {
               "exerciseId": "open-book",
-              "reps": [
-                6,
-                6
-              ]
+              "reps": [6, 6]
             }
           ]
         }
